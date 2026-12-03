@@ -82,15 +82,15 @@ def test_set_values_reach_storage_scale_tests_inputs(perf: InProcess, launcher: 
     """End to end: --set values -> rendered args -> env.sh and the files storage-scale-test reads."""
     results = tmp_path / "results"
     sets = [
-        "tests.settings.perf_claim=perf-ns/perf-claim",
-        "tests.settings.perf_node_selector=pool=perf",
-        "tests.settings.perf_nodes=2",
-        "tests.settings.perf_io_sizes=r64K,4M",
-        "tests.settings.perf_threads=4",
-        "tests.settings.perf_iodepth=1,4",
-        "tests.settings.perf_duration_s=30",
-        "tests.settings.perf_live_interval_ms=500",
-        f"tests.settings.perf_results_dir={results}",
+        "tests.settings.storage_perf_claim=perf-ns/perf-claim",
+        "tests.settings.storage_perf_node_selector=pool=perf",
+        "tests.settings.storage_perf_nodes=2",
+        "tests.settings.storage_perf_io_sizes=r64K,4M",
+        "tests.settings.storage_perf_threads=4",
+        "tests.settings.storage_perf_iodepth=1,4",
+        "tests.settings.storage_perf_duration_s=30",
+        "tests.settings.storage_perf_live_interval_ms=500",
+        f"tests.settings.storage_perf_results_dir={results}",
     ]
 
     rc, out = perf("run_storage_test", *_render("run_storage_test", sets, {}), f"--scale-test-base={launcher.base}")
@@ -119,7 +119,7 @@ def test_set_values_reach_storage_scale_tests_inputs(perf: InProcess, launcher: 
 
 def test_set_values_reach_the_evaluate_step() -> None:
     """The floors and the run step's output reach evaluate_storage_test."""
-    sets = ["tests.settings.perf_min_mbps=500", "tests.settings.perf_min_iops=2000"]
+    sets = ["tests.settings.storage_perf_min_mbps=500", "tests.settings.storage_perf_min_iops=2000"]
 
     args = _render("evaluate_storage_test", sets, {"run_storage_test": {"state": "SUCCESS"}})
 
@@ -127,11 +127,65 @@ def test_set_values_reach_the_evaluate_step() -> None:
     assert json.loads(_flag(args, "--run")) == {"state": "SUCCESS"}
 
 
+@pytest.mark.parametrize(
+    ("step", "setting", "flag", "value"),
+    [
+        ("evaluate_storage_test", "min_mbps", "--min-mbps", "500"),
+        ("evaluate_storage_test", "min_iops", "--min-iops", "2000"),
+        ("run_storage_test", "claim", "--claim", "old-ns/old-claim"),
+        ("run_storage_test", "nodes", "--nodes", "2"),
+        ("run_storage_test", "duration_s", "--duration", "30"),
+        ("run_storage_test", "groups", "--groups", '[{"io_sizes": "1M"}]'),
+        ("preflight_storage_test", "results_dir", "--results-dir", "/old/results"),
+        ("release_storage_test", "results_dir", "--results-dir", "/old/results"),
+    ],
+)
+def test_an_old_perf_setting_name_still_applies(step: str, setting: str, flag: str, value: str) -> None:
+    """A perf_* name from before the rename still reaches the step, over the storage_perf_* default."""
+    sets = [f"tests.settings.perf_{setting}={value}"]
+
+    args = _render(step, sets, {"run_storage_test": {"state": "SUCCESS"}, "setup_cluster": {}})
+
+    assert _flag(args, flag) == value
+
+
+def test_without_old_names_the_storage_perf_settings_apply() -> None:
+    """With no perf_* name set, each argument takes its storage_perf_* setting."""
+    sets = ["tests.settings.storage_perf_min_mbps=150", "tests.settings.storage_perf_nodes=1,2"]
+
+    evaluate = _render("evaluate_storage_test", sets, {"run_storage_test": {}})
+    run = _render("run_storage_test", sets)
+
+    assert (_flag(evaluate, "--min-mbps"), _flag(run, "--nodes")) == ("150", "1,2")
+    assert _flag(run, "--groups") == ""
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        pytest.param("[]", "[]", id="yaml-empty-list"),
+        pytest.param('"[]"', "[]", id="json-empty-list"),
+        pytest.param('[{io_sizes: "1M", min_mbps: 5}]', '[{"io_sizes": "1M", "min_mbps": 5}]', id="yaml-list"),
+        pytest.param('""', "", id="empty-string"),
+        pytest.param("", "", id="null"),
+    ],
+)
+def test_groups_render_as_json_and_only_an_unset_value_means_a_plain_sweep(value: str, expected: str) -> None:
+    """An empty list, as YAML or JSON, reaches the step (which rejects a batch of no groups); it is
+    not mistaken for no groups. Only an empty or null setting runs a plain sweep."""
+    args = _render("run_storage_test", [f"tests.settings.storage_perf_groups={value}"])
+
+    assert _flag(args, "--groups") == expected
+
+
 def test_empty_set_values_render_empty_not_none(monkeypatch: pytest.MonkeyPatch) -> None:
     """`--set tests.settings.<name>=` makes the setting null; it renders empty, never "None"."""
     for name in ("STORAGE_PERF_CLAIM", "STORAGE_PERF_NODE_SELECTOR"):
         monkeypatch.delenv(name, raising=False)
-    sets = [f"tests.settings.{n}=" for n in ("perf_claim", "perf_node_selector", "perf_min_mbps", "perf_min_iops")]
+    sets = [
+        f"tests.settings.{n}="
+        for n in ("storage_perf_claim", "storage_perf_node_selector", "storage_perf_min_mbps", "storage_perf_min_iops")
+    ]
 
     run = _render("run_storage_test", sets, {"setup_cluster": {}})
     evaluate = _render("evaluate_storage_test", sets, {"setup_cluster": {}})
@@ -244,10 +298,11 @@ def test_preflight_checks_what_the_run_sweeps() -> None:
         assert _flag(preflight, flag) == _flag(run, flag)
 
 
-def test_preflight_runs_before_the_sweep_and_stops_the_phase_when_it_fails() -> None:
-    """It is the test phase's first perf step and not continue_on_failure, so a failure skips the sweep."""
-    steps = [s for s in _config().commands["storage"].steps if s.phase == "test"]
-    names = [s.name for s in steps]
+def test_preflight_runs_in_setup_so_a_failure_skips_the_sweep() -> None:
+    """It runs in setup after setup_cluster, not continue_on_failure: a failure fails setup and skips the test phase."""
+    steps = _config().commands["storage"].steps
+    setup = [s.name for s in steps if s.phase == "setup"]
+    preflight = next(s for s in steps if s.name == "preflight_storage_test")
 
-    assert names.index("preflight_storage_test") < names.index("run_storage_test")
-    assert next(s for s in steps if s.name == "preflight_storage_test").continue_on_failure is False
+    assert setup.index("setup_cluster") < setup.index("preflight_storage_test")
+    assert preflight.continue_on_failure is False

@@ -265,6 +265,20 @@ def test_release_asks_again_when_one_status_goes_unanswered(perf: InProcess, lau
     assert launcher.operations()[:3] == ["--status", "--status", "--collect"]
 
 
+@pytest.mark.parametrize("answer", [SUBMISSION_FAILED, COMPLETE], ids=["rolled-back", "collected"])
+def test_release_takes_a_retry_that_finds_nothing_held_as_released(
+    answer: str, perf: InProcess, launcher: FakeLauncher
+) -> None:
+    """A --status that answers on a retry can finish a rollback; nothing is left to cancel or collect."""
+    launcher.statuses = ["FAIL", answer]
+    left_behind(launcher.base)
+
+    rc, out = release_step(perf, launcher.base)
+
+    assert rc == 0 and out["released"] is True, out
+    assert launcher.operations() == ["--status", "--status"]
+
+
 def test_release_never_cancels_while_another_run_holds_the_lock(perf: InProcess, launcher: FakeLauncher) -> None:
     """The sweep may be the lock holder's, still running: release touches nothing."""
     results = launcher.base / "results"

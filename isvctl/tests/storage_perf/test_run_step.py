@@ -372,9 +372,9 @@ def test_a_lifecycle_call_gives_up_on_a_lock_held_past_its_window(
 # --- Before submit: arguments, size, tree ---
 
 WAIT = "it must be auto or a number of seconds from 1 to 43200"
-CLAIM = "it must name an existing claim as namespace/claim: set STORAGE_PERF_CLAIM (the perf_claim setting)"
+CLAIM = "it must name an existing claim as namespace/claim: set STORAGE_PERF_CLAIM (the storage_perf_claim setting)"
 SELECTOR = (
-    "the sweep runs only on labelled nodes: set STORAGE_PERF_NODE_SELECTOR (the perf_node_selector setting), "
+    "the sweep runs only on labelled nodes: set STORAGE_PERF_NODE_SELECTOR (the storage_perf_node_selector setting), "
     "e.g. storage-test=true"
 )
 
@@ -411,7 +411,7 @@ def test_a_sweep_that_cannot_work_is_rejected_before_submit(
 
 
 def test_a_missing_claim_is_rejected_and_the_log_says_why(perf: InProcess, launcher: FakeLauncher) -> None:
-    """perf_claim is required: an empty one is rejected before the plan, and the log says why nothing ran."""
+    """storage_perf_claim is required: an empty one is rejected before the plan, and the log says why nothing ran."""
     rc, out = run_step(perf, launcher.base, "--claim", "")
 
     assert rc == 1 and out["error"] == f"--claim is empty; {CLAIM}"
@@ -821,7 +821,7 @@ def test_a_batch_holds_the_checkout_for_all_its_calls(perf: InProcess, launcher:
     assert rc == 0, out
     assert held[:3] == [True, True, True]
     assert lock_is_free(launcher.base / SST.CHECKOUT_LOCK)
-    assert RUN.SUBMIT_WAIT_S >= (RUN.MAX_GROUPS + 1) * SST.COMMAND_TIMEOUT_S
+    assert SST.CHECKOUT_WAIT_S >= (RUN.MAX_GROUPS + 1) * SST.COMMAND_TIMEOUT_S
 
 
 def test_bad_groups_are_logged_as_not_submitted(perf: InProcess, launcher: FakeLauncher) -> None:

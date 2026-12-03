@@ -64,7 +64,7 @@ def test_a_passing_sweep_reports_every_stage_with_its_numbers() -> None:
 
 def test_a_stage_with_no_floor_passes_with_the_numbers() -> None:
     """A floor of 0 only reports: the check passes and the subtest message keeps the measured numbers."""
-    message = "no floor set (perf_min_mbps); 7123.0 MB/s measured (write 7123.0 MB/s, read 7628.4 MB/s)"
+    message = "no floor set (storage_perf_min_mbps); 7123.0 MB/s measured (write 7123.0 MB/s, read 7628.4 MB/s)"
 
     result = _run(bandwidth_meets_min={"passed": True, "message": message})
 

@@ -53,10 +53,10 @@ def test_evaluate_reports_a_floor_of_zero_with_the_numbers() -> None:
     }
     assert out["tests"]["bandwidth_meets_min"] == {
         "passed": True,
-        "message": "no floor set (perf_min_mbps); 104.9 MB/s measured (write 104.9 MB/s, read 157.3 MB/s)",
+        "message": "no floor set (storage_perf_min_mbps); 104.9 MB/s measured (write 104.9 MB/s, read 157.3 MB/s)",
     }
     assert out["tests"]["iops_meets_min"]["message"] == (
-        "no floor set (perf_min_iops); 200.0 IOPS measured (write 200.0 IOPS, read 300.0 IOPS)"
+        "no floor set (storage_perf_min_iops); 200.0 IOPS measured (write 200.0 IOPS, read 300.0 IOPS)"
     )
     assert_schema("evaluate_storage_test", out)
 
@@ -189,7 +189,7 @@ def test_evaluate_fails_a_bandwidth_without_a_real_iops(ops: Any) -> None:
 
 
 def test_an_empty_floor_means_no_floor() -> None:
-    """An empty perf_min_mbps or perf_min_iops means no floor, like 0."""
+    """An empty storage_perf_min_mbps or storage_perf_min_iops means no floor, like 0."""
     args = EVALUATE._parse_args(["--scale-test-base=/x", "--min-mbps=", "--min-iops="])
 
     assert (args.min_mbps, args.min_iops) == (0.0, 0.0)
@@ -444,12 +444,12 @@ def test_evaluate_does_not_extract_a_run_that_was_never_submitted(
     assert rc == 1
     assert out["tests"]["results_present"] == {
         "passed": False,
-        "error": "nothing ran: the run step rejected the sweep before submitting it",
+        "error": "nothing to report: the run step did not get the sweep running (bad)",
     }
 
 
 def test_a_sweep_wide_floor_is_reported_with_the_group_floors() -> None:
-    """With perf_min_iops set too, the IOPS check reports the sweep-wide verdict, then each group's."""
+    """With storage_perf_min_iops set too, the IOPS check reports the sweep-wide verdict, then each group's."""
     run = {**RUN_OK, "groups": [{"group_id": "0001", "min_iops": 1000.0}, {"group_id": "0002"}]}
 
     out = EVALUATE._evaluate(run, _two_groups(), 0.0, 400.0)

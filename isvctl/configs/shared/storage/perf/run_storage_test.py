@@ -35,7 +35,7 @@ The step needs no isvctl timeout: every storage-scale-test call has its own limi
 (the estimate, submit, each status check, cancel and collect) goes to a log under
 <results-dir>/run-logs/, whose path the result reports as progress_log.
 
-With --groups (the perf_groups setting) it runs a storage-scale-test batch instead: one workload
+With --groups (the storage_perf_groups setting) it runs a storage-scale-test batch instead: one workload
 override file per group, --batch with the first group, --append for each further one, then
 --start; the wait, cancel and collect are the same on the batch directory. The result then
 lists each group (group_id, its settings and floors) under "groups" for the evaluate step.
@@ -89,14 +89,13 @@ FLOOR_KEYS = ("min_mbps", "min_iops")
 GROUP_KEYS = frozenset(WORKLOAD_KEYS + FLOOR_KEYS)
 # A batch makes one launcher call per group plus one to start it, all under the checkout lock, so
 # another run waits for up to that many calls.
-MAX_GROUPS = 20
-SUBMIT_WAIT_S = (MAX_GROUPS + 1) * (sst.COMMAND_TIMEOUT_S + sst.TERM_GRACE_S + sst.DRAIN_S)
+MAX_GROUPS = sst.MAX_GROUPS
 REFUSED = "REFUSED"
 AUTO = "auto"
 # Submit fails in this phase while an earlier sweep still holds the claim's Lease.
 CLAIM_LEASE_PHASE = "pvc-lease"
 SETTINGS_HINT = (
-    "storage-scale-test names its own variables (ELBENCHO_*); the perf_* settings set them "
+    "storage-scale-test names its own variables (ELBENCHO_*); the storage_perf_* settings set them "
     "(see isvctl/configs/shared/storage/perf/README.md#settings)"
 )
 GROUP_HINT = (
@@ -229,12 +228,12 @@ def _validate(args: argparse.Namespace) -> str | None:
     if not args.claim.strip():
         return (
             "--claim is empty; it must name an existing claim as namespace/claim: set STORAGE_PERF_CLAIM "
-            "(the perf_claim setting)"
+            "(the storage_perf_claim setting)"
         )
     if not args.node_selector.strip():
         return (
             "--node-selector is empty; the sweep runs only on labelled nodes: set STORAGE_PERF_NODE_SELECTOR "
-            "(the perf_node_selector setting), e.g. storage-test=true"
+            "(the storage_perf_node_selector setting), e.g. storage-test=true"
         )
     if args.wait_timeout != AUTO and not (
         _is_whole_number(args.wait_timeout) and 1 <= int(args.wait_timeout) <= sst.WAIT_CAP_S
@@ -438,7 +437,7 @@ def _run_locked(
     env = sst.child_env(args.kubeconfig)
     # env.sh lives in the checkout, which runs from other working directories may share, and
     # the submitting calls (a submit, or a batch's --batch, --appends and --start) read it.
-    checkout = sst.checkout_lock(base, SUBMIT_WAIT_S)
+    checkout = sst.checkout_lock(base, sst.CHECKOUT_WAIT_S)
     if checkout is None:
         result["state"] = REFUSED
         result["error"] = f"another run is still submitting from {base}; try again once it has"

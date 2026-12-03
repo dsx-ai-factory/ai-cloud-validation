@@ -565,7 +565,7 @@ tests:
     # a subtest - sweep_completed (from the run step's result), results_present,
     # bandwidth_meets_min and iops_meets_min - with the measured numbers in each.
     # Before the sweep, not a requirement (test_id N/A): storage-scale-test's validate_env.sh
-    # for the claim and nodes. When it fails, the sweep is not run (the step stops the phase).
+    # for the claim and nodes, in the setup phase. When it fails, setup fails and the sweep is not run.
     perf_preflight:
       step: preflight_storage_test
       checks:

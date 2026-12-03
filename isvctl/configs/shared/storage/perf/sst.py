@@ -98,6 +98,11 @@ INTERRUPT_GRACE_S = 0.5
 # and up to about 100 s. Submit and cancel get COMMAND_TIMEOUT_S each. The wait polls every
 # POLL_INTERVAL_S.
 COMMAND_TIMEOUT_S = 600
+# The most groups one batch takes (storage-scale-test's own limit is higher).
+MAX_GROUPS = 20
+# How long a step waits for the checkout: the longest a submit can hold it, a batch's --batch,
+# its --appends and its --start, each with its timeout, grace and drain.
+CHECKOUT_WAIT_S = (MAX_GROUPS + 1) * (COMMAND_TIMEOUT_S + TERM_GRACE_S + DRAIN_S)
 STATUS_TIMEOUT_S = 300
 POLL_INTERVAL_S = 60
 

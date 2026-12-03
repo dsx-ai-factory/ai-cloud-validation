@@ -46,7 +46,7 @@ Output JSON:
         "sweep_completed": {"passed": true, "message": "SUCCESS, 2/2 executions"},
         "results_present": {"passed": true, "message": "2 executions complete: write 180.2 MB/s, ..."},
         "bandwidth_meets_min": {"passed": true, "message": "180.2 MB/s >= floor 100.0 MB/s (write ..., read ...)"},
-        "iops_meets_min": {"passed": true, "message": "no floor set (perf_min_iops); 171.0 IOPS measured (write ..., read ...)"}
+        "iops_meets_min": {"passed": true, "message": "no floor set (storage_perf_min_iops); 171.0 IOPS measured (write ..., read ...)"}
     }
 }
 A failed test has "passed": false and an "error" saying why; a failed run adds a top-level "error".
@@ -74,7 +74,7 @@ BATCH_MANIFEST = "batch-manifest.tsv"
 BATCH_REPORTS = "reports"
 RESULTS_SCHEMA = "storage-scale-test/filesystem-batch-results"
 # Each floor's unit as shown, and the setting that sets it (isvctl/configs/shared/storage/perf/README.md).
-FLOORS = {"mbps": ("MB/s", "perf_min_mbps"), "iops": ("IOPS", "perf_min_iops")}
+FLOORS = {"mbps": ("MB/s", "storage_perf_min_mbps"), "iops": ("IOPS", "storage_perf_min_iops")}
 # The extractor's default limit: EXTRACT_S_PER_CELL per cell of the sweep, at least
 # EXTRACT_FLOOR_S. It takes about 1 s per cell, plus setting up its Python environment the
 # first time it runs.
@@ -442,8 +442,11 @@ def main(argv: list[str] | None = None) -> int:
         return sst.emit({**failure, "error": f"--run is not a JSON object: {args.run}"})
     document, report_error = None, "the run step reported no results_dir"
     if run.get("state") == NOT_SUBMITTED:
-        # Rejected before it ran (bad input, say): a batch's draft directory has nothing to report.
-        report_error = "nothing ran: the run step rejected the sweep before submitting it"
+        # Rejected before submit, or its submit (a batch's --start, say) failed: nothing ran to
+        # completion and nothing was collected, so a batch's directory has no results to report.
+        # The teardown step releases anything a failed submit left.
+        why = run.get("error") or "no error reported"
+        report_error = f"nothing to report: the run step did not get the sweep running ({why})"
     elif run.get("results_dir"):
         timeout = _extract_timeout(args.extract_timeout, run)
         # The extractor holds nothing in the cluster, so an interrupt needs no teardown hint.

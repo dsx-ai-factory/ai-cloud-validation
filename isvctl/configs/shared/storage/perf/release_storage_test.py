@@ -107,6 +107,12 @@ def _release(base: Path, sweep_dir: str, env: dict[str, str], kind: str, status:
         # Cancel and collect would only use up their own timeouts.
         reason = status.get("DIAGNOSTIC_REASON", "status timed out")
         return f"cannot read the state of {sweep_dir} ({reason}); rerun `--phase teardown` once the cluster answers"
+    if kind == "ok" and (
+        status.get("STATE") == sst.SUBMISSION_FAILED or status.get("RESULT_COLLECTION") == sst.COLLECTION_COMPLETE
+    ):
+        # A retry's answer can show what sst.unreleased would have skipped: a --status that
+        # answers finishes a rollback, and collect reports only a collection it made.
+        return None
     if kind != "ok" or status.get("NEXT_ACTION") == sst.NEXT_WAIT or status.get("STATE") == sst.CANCEL_REQUESTED:
         # Collect refuses a running sweep, so one that may still run is cancelled first. The
         # cluster answers even when the state is unreadable; cancel checks for itself.

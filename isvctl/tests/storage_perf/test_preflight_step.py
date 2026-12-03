@@ -138,6 +138,21 @@ def test_preflight_names_a_missing_tree(perf: InProcess, tmp_path: Path) -> None
     assert rc == 1 and out["error"].startswith(f"no storage-scale-test at {(tmp_path / 'nowhere').resolve()}")
 
 
+def test_preflight_waits_for_the_checkout_as_long_as_the_run_step(
+    perf: InProcess, base: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Another run's batch submit can hold the checkout for all its calls; preflight waits that long."""
+    fake_validate(monkeypatch, ran(stdout=PASSED_OUTPUT))
+    waits: list[float] = []
+    real = SST.checkout_lock
+    monkeypatch.setattr(SST, "checkout_lock", lambda b, wait_s: waits.append(wait_s) or real(b, wait_s))
+
+    rc, out = preflight(perf, base)
+
+    assert rc == 0, out
+    assert waits == [SST.CHECKOUT_WAIT_S]
+
+
 def test_preflight_waits_for_another_runs_submit(perf: InProcess, base: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Another run holding the checkout (writing env.sh, submitting) past one call's time fails the step."""
     calls = fake_validate(monkeypatch, ran(stdout=PASSED_OUTPUT))

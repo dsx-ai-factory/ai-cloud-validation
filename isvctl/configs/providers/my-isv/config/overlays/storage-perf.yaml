@@ -35,16 +35,20 @@ commands:
   storage:
     # Arguments are "--flag", "value" pairs, except "--flag=value" where the value can
     # render empty: isvctl drops an empty argument, which would leave the flag without its
-    # value. A setting given an empty value (`--set tests.settings.perf_claim=`) is null, so
-    # those render through default('', true) rather than as "None". Every step, setup
+    # value. A setting given an empty value (`--set tests.settings.storage_perf_claim=`) is
+    # null, so those render through default('', true) rather than as "None". Every step, setup
     # included, uses KUBECONFIG (kubectl's current context when unset), unless setup_cluster
     # reports a kubeconfig_path: run `--phase teardown` with the same kubeconfig and context
     # as the run, or point KUBECONFIG at a file to keep the whole run on one cluster.
+    #
+    # The settings were named perf_* before; an old name that is still set (perf_min_mbps,
+    # say) wins over its storage_perf_* setting, so existing overrides keep working. isvctl
+    # ignores settings it does not know, so without this an old floor would silently be 0.
     steps:
       # The current cluster's inventory; it creates nothing. A provider that creates its
       # cluster replaces this with its own, reporting kubeconfig_path, and may also report
       # a storage_perf block (claim as namespace/claim, node_selector) from its own APIs.
-      # Each value it leaves out falls back to the matching perf_* setting.
+      # Each value it leaves out falls back to the matching storage_perf_* setting.
       - name: setup_cluster
         phase: setup
         command: "../scripts/k8s/setup.sh"
@@ -52,48 +56,52 @@ commands:
         output_schema: generic
         timeout: 120
 
-      # Submit, wait, collect. continue_on_failure lets evaluate_storage_test report what
-      # a failed sweep left behind.
-      # storage-scale-test's validate_env.sh: fails fast (and skips the sweep) when the claim,
-      # its test directory, the image or the nodes cannot run it.
+      # storage-scale-test's validate_env.sh: fails setup when the claim, its test directory,
+      # the image or the nodes cannot run the sweep, so the test phase (and the sweep) is
+      # skipped. Teardown still runs.
       - name: preflight_storage_test
-        phase: test
+        phase: setup
         command: "python ../../../shared/storage/perf/preflight_storage_test.py"
         requires: [kubernetes]
         args:
           - "--kubeconfig={{steps.setup_cluster.kubeconfig_path | default('', true)}}"
-          - "--claim={{steps.setup_cluster.storage_perf.claim | default(perf_claim, true) | default('', true)}}"
-          - "--node-selector={{steps.setup_cluster.storage_perf.node_selector | default(perf_node_selector, true) | default('', true)}}"
+          - "--claim={{steps.setup_cluster.storage_perf.claim | default((perf_claim if perf_claim is defined else storage_perf_claim), true) | default('', true)}}"
+          - "--node-selector={{steps.setup_cluster.storage_perf.node_selector | default((perf_node_selector if perf_node_selector is defined else storage_perf_node_selector), true) | default('', true)}}"
           - "--results-dir"
-          - "{{perf_results_dir}}"
+          - "{{(perf_results_dir if perf_results_dir is defined else storage_perf_results_dir)}}"
         output_schema: storage_perf_preflight
         timeout: null
+
+      # Submit, wait, collect. continue_on_failure lets evaluate_storage_test report what
+      # a failed sweep left behind.
       - name: run_storage_test
         phase: test
         command: "python ../../../shared/storage/perf/run_storage_test.py"
         requires: [kubernetes]
         args:
           - "--kubeconfig={{steps.setup_cluster.kubeconfig_path | default('', true)}}"
-          - "--claim={{steps.setup_cluster.storage_perf.claim | default(perf_claim, true) | default('', true)}}"
-          - "--node-selector={{steps.setup_cluster.storage_perf.node_selector | default(perf_node_selector, true) | default('', true)}}"
+          - "--claim={{steps.setup_cluster.storage_perf.claim | default((perf_claim if perf_claim is defined else storage_perf_claim), true) | default('', true)}}"
+          - "--node-selector={{steps.setup_cluster.storage_perf.node_selector | default((perf_node_selector if perf_node_selector is defined else storage_perf_node_selector), true) | default('', true)}}"
           - "--nodes"
-          - "{{perf_nodes}}"
+          - "{{(perf_nodes if perf_nodes is defined else storage_perf_nodes)}}"
           - "--io-sizes"
-          - "{{perf_io_sizes}}"
+          - "{{(perf_io_sizes if perf_io_sizes is defined else storage_perf_io_sizes)}}"
           - "--threads"
-          - "{{perf_threads}}"
+          - "{{(perf_threads if perf_threads is defined else storage_perf_threads)}}"
           - "--iodepth"
-          - "{{perf_iodepth}}"
+          - "{{(perf_iodepth if perf_iodepth is defined else storage_perf_iodepth)}}"
           - "--duration"
-          - "{{perf_duration_s}}"
+          - "{{(perf_duration_s if perf_duration_s is defined else storage_perf_duration_s)}}"
           - "--results-dir"
-          - "{{perf_results_dir}}"
+          - "{{(perf_results_dir if perf_results_dir is defined else storage_perf_results_dir)}}"
           - "--wait-timeout"
-          - "{{perf_wait_timeout_s}}"
+          - "{{(perf_wait_timeout_s if perf_wait_timeout_s is defined else storage_perf_wait_timeout_s)}}"
           - "--live-interval-ms"
-          - "{{perf_live_interval_ms}}"
+          - "{{(perf_live_interval_ms if perf_live_interval_ms is defined else storage_perf_live_interval_ms)}}"
           # A YAML list of groups, or the same as a JSON string: either reaches the step as JSON.
-          - "--groups={{(perf_groups | default('', true)) if (perf_groups | default('', true)) is string else (perf_groups | tojson)}}"
+          # Only an unset, null or empty-string setting means a plain sweep; an empty list is a
+          # batch of no groups, which the step rejects.
+          - "{% set groups = (perf_groups if perf_groups is defined else storage_perf_groups) %}--groups={{'' if groups is none or groups is undefined else (groups if groups is string else groups | tojson)}}"
         output_schema: storage_perf_run
         continue_on_failure: true
         # Self-limiting (see the step's docstring); no isvctl timeout.
@@ -106,8 +114,8 @@ commands:
         requires: [kubernetes]
         args:
           - "--run={{steps.run_storage_test | default({}, true) | tojson}}"
-          - "--min-mbps={{perf_min_mbps | default('', true)}}"
-          - "--min-iops={{perf_min_iops | default('', true)}}"
+          - "--min-mbps={{(perf_min_mbps if perf_min_mbps is defined else storage_perf_min_mbps) | default('', true)}}"
+          - "--min-iops={{(perf_min_iops if perf_min_iops is defined else storage_perf_min_iops) | default('', true)}}"
         output_schema: storage_perf_evaluate
         # Self-limiting (see the step's docstring); no isvctl timeout.
         timeout: null
@@ -121,7 +129,7 @@ commands:
         requires: [kubernetes]
         args:
           - "--results-dir"
-          - "{{perf_results_dir}}"
+          - "{{(perf_results_dir if perf_results_dir is defined else storage_perf_results_dir)}}"
           - "--kubeconfig={{steps.setup_cluster.kubeconfig_path | default('', true)}}"
         output_schema: storage_perf_release
         # Self-limiting (see the step's docstring); no isvctl timeout.
@@ -139,32 +147,32 @@ tests:
     # What the sweep uses on the cluster, from whoever knows it: the environment, --set,
     # or an -f override file. A storage_perf value setup_cluster reports wins over these.
     # Both are required: an existing Bound ReadWriteMany claim, and the worker node labels.
-    perf_claim: "{{env.STORAGE_PERF_CLAIM | default('', true)}}"
-    perf_node_selector: "{{env.STORAGE_PERF_NODE_SELECTOR | default('', true)}}"
+    storage_perf_claim: "{{env.STORAGE_PERF_CLAIM | default('', true)}}"
+    storage_perf_node_selector: "{{env.STORAGE_PERF_NODE_SELECTOR | default('', true)}}"
     # Everything a run generates - the target and workload files beside storage-scale-test's
     # results and logs - goes under _output/, which git ignores, in the directory isvctl runs
     # from.
-    perf_results_dir: "{{env.PWD | default('.', true)}}/_output/storage-perf/results"
+    storage_perf_results_dir: "{{env.PWD | default('.', true)}}/_output/storage-perf/results"
     # Smoke sweep: 2 cells, 10 s per phase.
-    perf_nodes: "1"
+    storage_perf_nodes: "1"
     # Comma-separated IO sizes (r prefix = random); no WRITE,READ pairs (see the guide).
-    perf_io_sizes: "r4K,1M"
-    perf_threads: "1"
-    perf_iodepth: "1"
-    perf_duration_s: "10"
+    storage_perf_io_sizes: "r4K,1M"
+    storage_perf_threads: "1"
+    storage_perf_iodepth: "1"
+    storage_perf_duration_s: "10"
     # Wait for the sweep: "auto" (sized from its cells and phase duration) or seconds; at
     # most 12 h either way. At the deadline the run cancels and collects the sweep.
-    perf_wait_timeout_s: "auto"
+    storage_perf_wait_timeout_s: "auto"
     # elbencho's live statistics interval. Its per-interval CSVs feed storage-scale-test's own
     # reports; they are what grows a collect.
-    perf_live_interval_ms: "1000"
-    # Empty: one sweep from the perf_* settings above. A list of 1 to 20 groups runs a
+    storage_perf_live_interval_ms: "1000"
+    # Empty: one sweep from the storage_perf_* settings above. A list of 1 to 20 groups runs a
     # storage-scale-test batch, one group per entry; each entry may set nodes, io_sizes,
-    # threads, iodepth and duration (any it leaves out takes the perf_* setting), and its own
+    # threads, iodepth and duration (any it leaves out takes the storage_perf_* setting), and its own
     # floors min_mbps and min_iops. For example:
-    #   perf_groups: [{io_sizes: "r4K", min_iops: 1000}, {io_sizes: "1M", threads: "1,2"}]
-    perf_groups: ""
+    #   storage_perf_groups: [{io_sizes: "r4K", min_iops: 1000}, {io_sizes: "1M", threads: "1,2"}]
+    storage_perf_groups: ""
     # No floor: 0 (or empty) passes that floor's subtest and only reports the measured
     # numbers. Set to your own expectations to enforce a floor.
-    perf_min_mbps: "0"
-    perf_min_iops: "0"
+    storage_perf_min_mbps: "0"
+    storage_perf_min_iops: "0"

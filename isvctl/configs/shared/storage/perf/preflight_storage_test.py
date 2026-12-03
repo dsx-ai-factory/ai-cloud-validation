@@ -16,9 +16,9 @@
 
 """Check the cluster can run the sweep, with storage-scale-test's own validate_env.sh.
 
-Runs before run_storage_test and fails fast: a claim that does not mount, a test directory
-the workload's UID/GID cannot write, an image the nodes cannot pull, a node selector that
-matches no node, or missing RBAC. validate_env.sh checks each claim and runs one short,
+Runs in the setup phase, so a failure skips the test phase and the sweep. It fails fast on
+a claim that does not mount, a test directory the workload's UID/GID cannot write, an image
+the nodes cannot pull, a node selector that matches no node, or missing RBAC. validate_env.sh checks each claim and runs one short,
 deadline-bounded validation Job that mounts them (it sets runAsUser/runAsGroup, never
 fsGroup); the Job cleans itself up. Nothing is left on the cluster.
 
@@ -94,7 +94,10 @@ def _errors(ran: sst.Ran) -> str:
 
 def _check(args: argparse.Namespace, result: dict[str, Any]) -> None:
     """Write env.sh for the claim and run validate_env.sh under the checkout's lock."""
-    for value, setting in ((args.claim, "--claim (perf_claim)"), (args.node_selector, "--node-selector")):
+    for value, setting in (
+        (args.claim, "--claim (storage_perf_claim)"),
+        (args.node_selector, "--node-selector (storage_perf_node_selector)"),
+    ):
         if not value.strip():
             result["error"] = f"{setting} is empty; set STORAGE_PERF_CLAIM and STORAGE_PERF_NODE_SELECTOR"
             return
@@ -102,7 +105,8 @@ def _check(args: argparse.Namespace, result: dict[str, Any]) -> None:
     if not (base / sst.VALIDATE_ENV).is_file():
         result["error"] = sst.missing_tree(base)
         return
-    checkout = sst.checkout_lock(base, sst.COMMAND_TIMEOUT_S + sst.TERM_GRACE_S + sst.DRAIN_S)
+    # As long as the run step waits: another run's batch submit can hold it that long.
+    checkout = sst.checkout_lock(base, sst.CHECKOUT_WAIT_S)
     if checkout is None:
         result["error"] = f"another run is still submitting from {base}; try again once it has"
         return
