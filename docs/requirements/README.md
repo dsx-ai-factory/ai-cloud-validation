@@ -11,7 +11,7 @@ reconciles all of these different goals.
 | `../test-plan.yaml` | **Primary source of truth** for tests (lives one level up). |
 | `offtake-requirements.yaml` | **Source of record** for offtake requirements (curated in-repo copy of `docs/references/requirements-for-ai-clouds-v2.4.md`). |
 | `offtake-requirements.md` | Generated, publishable rendering of the offtake YAML (`make plan`). |
-| `software-reference-requirements.yaml` | **Source of record** for the NSRG-derived reference requirements. |
+| `software-reference-requirements.yaml` | **Source of record** for reference requirements quoted from the *NCP Software Reference Guide* v0.7 (`docs/references/ncp-software-reference-guide-v0.7.md`). |
 | `software-reference-requirements.md` | Generated rendering of the reference YAML (`make plan`); one contributing requirements doc among several. |
 | `storage-acceptance-requirements.yaml` | **Source of record** for the DGXC Storage Acceptance Test requirements (PRD-ref namespace). |
 | `storage-acceptance-requirements.md` | Generated rendering of the storage YAML (`make plan`). |
@@ -47,7 +47,7 @@ reconciles all of these different goals.
 **Format.** A test id is `<req_id>-<seq>` (e.g. `BOOT01-01`, `OBS01-01`). A
 requirement id is `<PREFIX><NN>` (offtake style, no internal separator). Because
 a requirement can have several tests, `seq` disambiguates them; today most
-reference reqs are 1:1, so `seq` is `01`.
+reference sub-requirements are 1:1, so `seq` is `01`.
 
 **Uniqueness (primary keys).** `test_id`s and `req_id`s must each be **globally
 unique across all documents**. A `test_id` must never equal a `req_id`. These
@@ -76,10 +76,16 @@ test `K8S32-01` is now `K8S42-01` (`legacy_ids` keeps `K8S32-01`).
 
 ### Prefix registry
 
+`NSRG` requirements quote the guide. The other `reference` prefixes name
+sub-requirements written from test summaries; each one's `nsrg` field names
+the guide statement it implements, and entries with no `nsrg` have no
+matching guide statement.
+
 | Prefix | Owner | Concern |
 | ------ | ----- | ------- |
 | `CNP` `BOOT` `SDN` `K8S` `SEC` `BFX` `DIR` `HSS` `DMS` `STG` `NET` `CAP` `BM` | offtake | offtake functional requirement domains (see offtake doc) |
 | `OST` `OIE` `OSB` `OSH` `OCR` `OFM` `OAL` `OVP` `OMA` `OCA` `OSL` `ODR` `OPO` | offtake | v2.4 operational requirement domains |
+| `NSRG` | reference | NCP Software Reference Guide v0.7 statements, numbered in document order (`NSRG001`+) |
 | `IMG` | reference | image registry / golden images |
 | `AUTH` | reference | key & secret mgmt |
 | `IAM` | reference | identity & access mgmt |
@@ -150,6 +156,9 @@ belonging to a given requirements document*. We keep the data flexible for this:
 - Therefore membership is **derived, not duplicated** by default. Materialized
   convenience labels may be produced from the index, but the index stays the
   source of truth.
+- `NSRG` edge coverage reflects how clearly the guide states what the test
+  checks: `full` when it states it directly, `partial` when it implies it. The
+  matrix `annotations` give the reason for each edge.
 
 ### Materialized labels
 

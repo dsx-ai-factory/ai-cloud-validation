@@ -62,7 +62,7 @@ tests:
       checks:
         VmCreatedCheck:
           test_id: "CNP01-09"
-          labels: ["offtake", "vm"]
+          labels: ["iaas", "nv_cloud_ready", "offtake", "vm"]
           expected_state: "running"
           description: "Check the VM is created and reaches the running state"
           compose:
@@ -74,21 +74,21 @@ tests:
       checks:
         VmLaunchedWithSpecifiedKeyCheck:
           test_id: "AUTH02-01"
-          labels: ["vm", "iam"]
+          labels: ["iaas", "iam", "nv_cloud_ready", "vm"]
 
     component_key_access:
       step: component_key_access
       checks:
         VmComponentKeyAccessCheck:
           test_id: "AUTH03-01"
-          labels: ["bare_metal", "iam", "security", "vm"]
+          labels: ["bare_metal", "iaas", "iam", "minicloud", "nv_cloud_ready", "security", "vm"]
 
     list_instances:
       step: list_instances
       checks:
         VmListedCheck:
           test_id: "CNP01-11"
-          labels: ["offtake", "vm"]
+          labels: ["iaas", "nv_cloud_ready", "offtake", "vm"]
           min_count: 1
           target_instance: "{{steps.launch_instance.instance_id}}"
           description: "Check the VM appears when instances are listed"
@@ -100,7 +100,7 @@ tests:
       checks:
         VmTaggedCheck:
           test_id: "CNP05-02"
-          labels: ["offtake", "vm"]
+          labels: ["iaas", "nv_cloud_ready", "offtake", "vm"]
           required_keys: ["Name", "CreatedBy"]
           description: "Check the VM carries the required tags"
           compose:
@@ -111,7 +111,7 @@ tests:
       checks:
         VmSerialConsoleCheck:
           test_id: "CNP06-03"
-          labels: ["offtake", "vm"]
+          labels: ["iaas", "nv_cloud_ready", "offtake", "vm"]
           description: "Check the VM's serial console is reachable"
           compose:
             - SerialConsoleCheck
@@ -121,21 +121,21 @@ tests:
       checks:
         VmConsoleRbacCheck:
           test_id: "CNP01-16"
-          labels: ["iam", "offtake", "security", "vm"]
+          labels: ["iaas", "iam", "nv_cloud_ready", "offtake", "security", "vm"]
 
     virtual_device_hardening:
       step: virtual_device_hardening
       checks:
         VirtualDeviceHardeningCheck:
           test_id: "CNP01-17"
-          labels: ["offtake", "security", "vm"]
+          labels: ["iaas", "nv_cloud_ready", "offtake", "security", "vm"]
 
     cloud_init:
       step: launch_instance
       checks:
         VmCloudInitCheck:
           test_id: "BOOT02-02"
-          labels: ["offtake", "ssh", "vm"]
+          labels: ["iaas", "nv_cloud_ready", "offtake", "ssh", "vm"]
           description: "Check cloud-init completed on the VM"
           compose:
             - CloudInitCheck
@@ -148,7 +148,7 @@ tests:
       checks:
         VmStateReportedCheck:
           test_id: "CNP01-10"
-          labels: ["offtake", "vm"]
+          labels: ["iaas", "nv_cloud_ready", "offtake", "vm"]
           expected_state: "running"
           description: "Check the platform reports the VM as running when described"
           compose:
@@ -168,13 +168,13 @@ tests:
         # stay separate tests.
         VmReachableOverSshCheck:
           test_id: "VMAAS01-01"
-          labels: ["vm", "ssh"]
+          labels: ["iaas", "nv_cloud_ready", "ssh", "vm"]
           description: "Check the VM answers SSH and runs commands"
           compose:
             - ConnectivityCheck
         VmOsImageCheck:
           test_id: "VMAAS05-01"
-          labels: ["vm", "ssh"]
+          labels: ["iaas", "nv_cloud_ready", "ssh", "vm"]
           expected_os: "ubuntu"
           description: "Check the VM runs the expected OS image"
           compose:
@@ -185,7 +185,7 @@ tests:
       checks:
         VmGpusPresentCheck:
           test_id: "VMAAS06-01"
-          labels: ["vm", "ssh", "gpu"]
+          labels: ["gpu", "iaas", "nv_cloud_ready", "ssh", "vm"]
           expected_gpus: 1
           description: "Check the VM exposes the expected number of GPUs"
           compose:
@@ -196,7 +196,7 @@ tests:
       checks:
         VmComputeTopologyCheck:
           test_id: "VMAAS09-01"
-          labels: ["gpu", "ssh", "vm"]
+          labels: ["gpu", "iaas", "nv_cloud_ready", "ssh", "vm"]
           description: "Check the VM reports valid vCPU pinning, NUMA, and PCI/GPU topology"
           compose:
             - VcpuPinningCheck
@@ -204,7 +204,7 @@ tests:
                 expected_gpus: 1
         VmSoftwareStackCheck:
           test_id: "VMAAS07-01"
-          labels: ["gpu", "ssh", "vm"]
+          labels: ["gpu", "iaas", "nv_cloud_ready", "ssh", "vm"]
           description: "Check the VM reports a usable host, kernel, and GPU software stack"
           compose:
             - HostSoftwareCheck
@@ -215,7 +215,7 @@ tests:
       checks:
         VmCpuInfoCheck:
           test_id: "N/A"
-          labels: ["vm", "ssh"]
+          labels: ["iaas", "nv_cloud_ready", "ssh", "vm"]
           description: "Check the VM reports its CPU topology"
           compose:
             - CpuInfoCheck
@@ -225,7 +225,7 @@ tests:
       checks:
         VmContainerRuntimeCheck:
           test_id: "N/A"
-          labels: ["vm", "ssh", "gpu", "workload", "slow"]
+          labels: ["gpu", "iaas", "nv_cloud_ready", "slow", "ssh", "vm", "workload"]
           description: "Check the VM runs a GPU-enabled container"
           # Docker and containerd are detected automatically. For any other
           # runtime, override this check in the provider config with a command
@@ -241,7 +241,7 @@ tests:
       checks:
         VmStoppedCheck:
           test_id: "CNP01-14"
-          labels: ["offtake", "vm"]
+          labels: ["iaas", "nv_cloud_ready", "offtake", "vm"]
           description: "Check the VM stops on request"
           compose:
             - InstanceStopCheck
@@ -251,13 +251,13 @@ tests:
       checks:
         VmStartedCheck:
           test_id: "CNP01-15"
-          labels: ["offtake", "vm"]
+          labels: ["iaas", "nv_cloud_ready", "offtake", "vm"]
           description: "Check the VM starts again after being stopped"
           compose:
             - InstanceStartCheck
         VmIdentifierStableAfterStartCheck:
           test_id: "CNP08-03"
-          labels: ["offtake", "vm"]
+          labels: ["iaas", "nv_cloud_ready", "offtake", "vm"]
           reference_id: "{{steps.launch_instance.instance_id}}"
           description: "Check the VM keeps its identifier across a start"
           compose:
@@ -268,13 +268,13 @@ tests:
       checks:
         VmReachableOverSshAfterStartCheck:
           test_id: "VMAAS01-01"
-          labels: ["vm", "ssh"]
+          labels: ["iaas", "nv_cloud_ready", "ssh", "vm"]
           description: "Check the VM answers SSH after a start"
           compose:
             - ConnectivityCheck
         VmOsImageAfterStartCheck:
           test_id: "VMAAS05-01"
-          labels: ["vm", "ssh"]
+          labels: ["iaas", "nv_cloud_ready", "ssh", "vm"]
           expected_os: "ubuntu"
           description: "Check the VM still runs the expected OS image after a start"
           compose:
@@ -285,7 +285,7 @@ tests:
       checks:
         VmGpusPresentAfterStartCheck:
           test_id: "VMAAS06-01"
-          labels: ["vm", "ssh", "gpu"]
+          labels: ["gpu", "iaas", "nv_cloud_ready", "ssh", "vm"]
           expected_gpus: 1
           description: "Check the GPUs are still present after a start"
           compose:
@@ -296,14 +296,14 @@ tests:
       checks:
         VmRebootedCheck:
           test_id: "CNP01-13"
-          labels: ["offtake", "vm"]
+          labels: ["iaas", "nv_cloud_ready", "offtake", "vm"]
           max_uptime: 600
           description: "Check the VM reboots on request"
           compose:
             - InstanceRebootCheck
         VmIdentifierStableAfterRebootCheck:
           test_id: "N/A"
-          labels: ["vm"]
+          labels: ["iaas", "nv_cloud_ready", "vm"]
           reference_id: "{{steps.launch_instance.instance_id}}"
           description: "Check the VM keeps its identifier across a reboot"
           compose:
@@ -314,7 +314,7 @@ tests:
       checks:
         VmRunningAfterRebootCheck:
           test_id: "N/A"
-          labels: ["vm"]
+          labels: ["iaas", "nv_cloud_ready", "vm"]
           expected_state: "running"
           description: "Check the VM returns to the running state after a reboot"
           compose:
@@ -325,13 +325,13 @@ tests:
       checks:
         VmReachableOverSshAfterRebootCheck:
           test_id: "VMAAS01-01"
-          labels: ["vm", "ssh"]
+          labels: ["iaas", "nv_cloud_ready", "ssh", "vm"]
           description: "Check the VM answers SSH after a reboot"
           compose:
             - ConnectivityCheck
         VmOsImageAfterRebootCheck:
           test_id: "VMAAS05-01"
-          labels: ["vm", "ssh"]
+          labels: ["iaas", "nv_cloud_ready", "ssh", "vm"]
           expected_os: "ubuntu"
           description: "Check the VM still runs the expected OS image after a reboot"
           compose:
@@ -342,7 +342,7 @@ tests:
       checks:
         VmGpusPresentAfterRebootCheck:
           test_id: "VMAAS06-01"
-          labels: ["vm", "ssh", "gpu"]
+          labels: ["gpu", "iaas", "nv_cloud_ready", "ssh", "vm"]
           expected_gpus: 1
           description: "Check the GPUs are still present after a reboot"
           compose:
@@ -354,7 +354,7 @@ tests:
       checks:
         VmNimInferenceReadyCheck:
           test_id: "VMAAS12-01"
-          labels: ["vm", "ssh", "gpu", "workload", "slow"]
+          labels: ["gpu", "iaas", "nv_cloud_ready", "slow", "ssh", "vm", "workload"]
           description: "Check the deployed NIM is healthy, exposes its model, and answers an inference request"
           compose:
             - NimHealthCheck
@@ -369,7 +369,7 @@ tests:
       checks:
         VmNimDeploymentDeletedCheck:
           test_id: "N/A"
-          labels: ["vm"]
+          labels: ["iaas", "nv_cloud_ready", "vm"]
           description: "Check the NIM deployment on the VM is removed"
           compose:
             - StepSuccessCheck
@@ -379,7 +379,7 @@ tests:
       checks:
         VmResourcesDeletedCheck:
           test_id: "CNP01-12"
-          labels: ["offtake", "vm"]
+          labels: ["iaas", "nv_cloud_ready", "offtake", "vm"]
           description: "Check the VM and its associated resources are deleted"
           compose:
             - StepSuccessCheck

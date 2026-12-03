@@ -21,6 +21,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| BOOT01-01
+| Foundational Services
+| Image Registry
+| CRUD an custom OS image (iso file) (Upload an ISO file if supported, or remote URL if supported).
+| NSRG027
+| reference
+| partial
+|
+
 | [[BOOT01-02]]BOOT01-02
 | Foundational Services
 | Image Registry
@@ -28,6 +37,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | BOOT01
 | offtake
 | full
+|
+
+| BOOT01-02
+| Foundational Services
+| Image Registry
+| CRUD an OS install configuration (e.g. iPXE config like Carbide)
+| NSRG027
+| reference
+| partial
 |
 
 | [[BOOT03-01]]BOOT03-01
@@ -39,6 +57,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| BOOT03-01
+| Foundational Services
+| Image Registry
+| CRUD a custom VM image
+| NSRG027
+| reference
+| partial
+|
+
 | [[BOOT03-02]]BOOT03-02
 | Foundational Services
 | Image Registry
@@ -48,12 +75,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| BOOT03-02
+| Foundational Services
+| Image Registry
+| CRUD (get, list, create, delete) custom OS images for fast boot (raw, qcow2, img, etc) for BM/VM
+| NSRG027
+| reference
+| partial
+|
+
 | [[BOOT01-03]]BOOT01-03
 | Foundational Services
 | Image Registry
 | Check that an OS image can be installed on a BMaaS system
 | BOOT01
 | offtake
+| full
+|
+
+| BOOT01-03
+| Foundational Services
+| Image Registry
+| Check that an OS image can be installed on a BMaaS system
+| NSRG027
+| reference
 | full
 |
 
@@ -66,12 +111,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| BOOT01-04
+| Foundational Services
+| Image Registry
+| Check that an OS install configuration can be installed on a BMaaS system
+| NSRG027
+| reference
+| full
+|
+
 | [[BOOT01-05]]BOOT01-05
 | Foundational Services
 | Image Registry
 | Check that a VM image can be installed onto a VMaaS system
 | BOOT01
 | offtake
+| full
+|
+
+| BOOT01-05
+| Foundational Services
+| Image Registry
+| Check that a VM image can be installed onto a VMaaS system
+| NSRG027
+| reference
 | full
 |
 
@@ -84,6 +147,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| IMG01-01
+| Foundational Services
+| Image Registry
+| Verify that an OS image (iso file) with full NVIDIA support is readily available
+| NSRG027
+| reference
+| partial
+|
+
 | [[IMG02-01]]IMG02-01
 | Foundational Services
 | Image Registry
@@ -91,6 +163,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | IMG02
 | reference
 | full
+|
+
+| IMG02-01
+| Foundational Services
+| Image Registry
+| Verify that an OS install configuration (e.g. iPXE config like Carbide) with full NVIDIA support is readily available
+| NSRG027
+| reference
+| partial
 |
 
 | [[IMG03-01]]IMG03-01
@@ -102,6 +183,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| IMG03-01
+| Foundational Services
+| Image Registry
+| Verify that an VM image with full NVIDIA support is readily available
+| NSRG026
+| reference
+| partial
+|
+
 | [[AUTH01-01]]AUTH01-01
 | Foundational Services
 | Key Secret Mgmt
@@ -111,6 +201,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| AUTH01-01
+| Foundational Services
+| Key Secret Mgmt
+| CRUD an SSH/Teleport compatible public key for system login
+| NSRG015
+| reference
+| partial
+|
+
 | [[AUTH02-01]]AUTH02-01
 | Foundational Services
 | Key Secret Mgmt
@@ -118,6 +217,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | AUTH02
 | reference
 | full
+|
+
+| AUTH02-01
+| Foundational Services
+| Key Secret Mgmt
+| Spin up an instance which uses a specified key
+| NSRG017
+| reference
+| partial
 |
 
 | [[AUTH03-01]]AUTH03-01
@@ -138,11 +246,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| IAM01-01
+| Foundational Services
+| Identity and Asset Mgmt (IAM)
+| Create user and log in as that user
+| NSRG015
+| reference
+| full
+|
+
 | [[IAM02-01]]IAM02-01
 | Foundational Services
 | Identity and Asset Mgmt (IAM)
 | Delete user
 | IAM02
+| reference
+| full
+|
+
+| IAM02-01
+| Foundational Services
+| Identity and Asset Mgmt (IAM)
+| Delete user
+| NSRG015
 | reference
 | full
 |
@@ -156,11 +282,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| IAM03-01
+| Foundational Services
+| Identity and Asset Mgmt (IAM)
+| Validate that a user created can access the API and authorized resources
+| NSRG015
+| reference
+| full
+|
+
 | [[IPAM01-01]]IPAM01-01
 | Foundational Services
 | DDI
 | Check that IP addresses are managed by the platform, and that DHCP is able to provide IP addresses
 | IPAM01
+| reference
+| full
+|
+
+| IPAM01-01
+| Foundational Services
+| DDI
+| Check that IP addresses are managed by the platform, and that DHCP is able to provide IP addresses
+| NSRG031
 | reference
 | full
 |
@@ -174,6 +318,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| IPAM02-01
+| Foundational Services
+| DDI
+| Check that IP addresses are managed sensibly as VPCs are configured (Move to SDN section?)
+| NSRG031
+| reference
+| partial
+|
+
 | [[NETMGMT01-01]]NETMGMT01-01
 | Foundational Services
 | Network Underlay & Mgmt
@@ -181,6 +334,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | NETMGMT01
 | reference
 | full
+|
+
+| NETMGMT01-01
+| Foundational Services
+| Network Underlay & Mgmt
+| Verify that all switches in the are reachable and healthy (SSH, API, etc)
+| NSRG032
+| reference
+| partial
 |
 
 | [[RESDB01-01]]RESDB01-01
@@ -192,11 +354,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| RESDB01-01
+| Foundational Services
+| Resource Database
+| Verify that all resources assigned to the cluster are accounted for
+| NSRG025
+| reference
+| full
+|
+
 | [[CP03-01]]CP03-01
 | Infrastructure and Data Services
 | Control Plane accessible
 | Make sure we can ping the control plane, or get a heart beat/status code
 | CP03
+| reference
+| full
+|
+
+| CP03-01
+| Infrastructure and Data Services
+| Control Plane accessible
+| Make sure we can ping the control plane, or get a heart beat/status code
+| NSRG014
 | reference
 | full
 |
@@ -219,6 +399,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| CP05-01
+| Infrastructure and Data Services
+| Control Plane accessible
+| Access keys can be created, received, used to log in
+| NSRG015
+| reference
+| partial
+|
+
 | [[CP06-01]]CP06-01
 | Infrastructure and Data Services
 | Control Plane accessible
@@ -226,6 +415,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | CP06
 | reference
 | full
+|
+
+| CP06-01
+| Infrastructure and Data Services
+| Control Plane accessible
+| Access keys can expire or be disabled
+| NSRG015
+| reference
+| partial
 |
 
 | [[CP07-01]]CP07-01
@@ -237,6 +435,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| CP07-01
+| Infrastructure and Data Services
+| Control Plane accessible
+| Create tenants
+| NSRG001
+| reference
+| partial
+|
+
 | [[CP08-01]]CP08-01
 | Infrastructure and Data Services
 | Control Plane accessible
@@ -244,6 +451,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | CP08
 | reference
 | full
+|
+
+| CP08-01
+| Infrastructure and Data Services
+| Control Plane accessible
+| Retrieve list of tenants
+| NSRG001
+| reference
+| partial
 |
 
 | [[CP09-01]]CP09-01
@@ -255,6 +471,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| CP09-01
+| Infrastructure and Data Services
+| Control Plane accessible
+| Retrieve info about individual tenant
+| NSRG001
+| reference
+| partial
+|
+
 | [[CP10-01]]CP10-01
 | Infrastructure and Data Services
 | Control Plane accessible
@@ -264,11 +489,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| CP10-01
+| Infrastructure and Data Services
+| Control Plane accessible
+| Delete Tenant
+| NSRG001
+| reference
+| partial
+|
+
 | [[CP11-01]]CP11-01
 | Infrastructure and Data Services
 | Control Plane accessible
 | Add user to tenant
 | CP11
+| reference
+| full
+|
+
+| CP11-01
+| Infrastructure and Data Services
+| Control Plane accessible
+| Add user to tenant
+| NSRG015
 | reference
 | full
 |
@@ -282,6 +525,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| HWING01-01
+| Infrastructure and Data Services
+| Hardware ingestion
+| Makes sure that all hardware under test has been ingested, and matches the provided hardware
+| NSRG023
+| reference
+| full
+|
+
 | [[HWING02-01]]HWING02-01
 | Infrastructure and Data Services
 | Hardware ingestion
@@ -289,6 +541,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | HWING02
 | reference
 | full
+|
+
+| HWING02-01
+| Infrastructure and Data Services
+| Hardware ingestion
+| Make sure that a device can be removed from the system
+| NSRG023
+| reference
+| partial
 |
 
 | [[SEC22-01]]SEC22-01
@@ -300,11 +561,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SEC22-01
+| Infrastructure and Data Services
+| Attestation
+| Check that hardware passes nonce check
+| NSRG117
+| reference
+| full
+|
+
 | [[ATTEST01-01]]ATTEST01-01
 | Infrastructure and Data Services
 | Attestation
 | Check that OS is approved
 | ATTEST01
+| reference
+| full
+|
+
+| ATTEST01-01
+| Infrastructure and Data Services
+| Attestation
+| Check that OS is approved
+| NSRG116
 | reference
 | full
 |
@@ -318,11 +597,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SEC22-02
+| Infrastructure and Data Services
+| Attestation
+| Check that TPM Configuration can be set per host
+| NSRG115
+| reference
+| partial
+|
+
 | [[ATTEST02-01]]ATTEST02-01
 | Infrastructure and Data Services
 | Attestation
 | Check that an updated BIOS is installed on all hardware
 | ATTEST02
+| reference
+| full
+|
+
+| ATTEST02-01
+| Infrastructure and Data Services
+| Attestation
+| Check that an updated BIOS is installed on all hardware
+| NSRG022
 | reference
 | full
 |
@@ -336,12 +633,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| CNP09-01
+| Infrastructure and Data Services
+| Attestation
+| Check that the updated firmware is installed
+| NSRG022
+| reference
+| full
+|
+
 | [[CNP09-02]]CNP09-02
 | Infrastructure and Data Services
 | Attestation
 | Verify all firmware is cryptographically signed and attested during boot
 | CNP09
 | offtake
+| full
+|
+
+| CNP09-02
+| Infrastructure and Data Services
+| Attestation
+| Verify all firmware is cryptographically signed and attested during boot
+| NSRG114
+| reference
 | full
 |
 
@@ -354,12 +669,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SEC22-03
+| Infrastructure and Data Services
+| Attestation
+| TPM Secure Boot in BIOS
+| NSRG115
+| reference
+| partial
+|
+
 | [[CNP01-01]]CNP01-01
 | Infrastructure and Data Services
 | Compute Services: BMaaS
 | Create a Bare Metal node
 | CNP01
 | offtake
+| full
+|
+
+| CNP01-01
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| Create a Bare Metal node
+| NSRG017
+| reference
 | full
 |
 
@@ -381,12 +714,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| CNP01-02
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| Supports the basic lifecycle of Bare Metal nodes, following the standard CRUD pattern
+| NSRG017
+| reference
+| full
+|
+
 | [[CNP01-03]]CNP01-03
 | Infrastructure and Data Services
 | Compute Services: BMaaS
 | Delete a Bare Metal node
 | CNP01
 | offtake
+| full
+|
+
+| CNP01-03
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| Delete a Bare Metal node
+| NSRG017
+| reference
 | full
 |
 
@@ -399,12 +750,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SEC21-01
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| Confirm sanitization on delete - Tenant View
+| NSRG021
+| reference
+| full
+|
+
 | [[SEC21-02]]SEC21-02
 | Infrastructure and Data Services
 | Compute Services: BMaaS
 | Confirm sanitization on delete - Low Level
 | SEC21
 | offtake
+| full
+|
+
+| SEC21-02
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| Confirm sanitization on delete - Low Level
+| NSRG021
+| reference
 | full
 |
 
@@ -417,6 +786,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| CNP01-04
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| Topology-based placement
+| NSRG022
+| reference
+| full
+|
+
 | [[BMAAS01-01]]BMAAS01-01
 | Infrastructure and Data Services
 | Compute Services: BMaaS
@@ -426,11 +804,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| BMAAS01-01
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| Node attached storage
+| NSRG045
+| reference
+| partial
+|
+
 | [[BMAAS02-01]]BMAAS02-01
 | Infrastructure and Data Services
 | Compute Services: BMaaS
 | Storage: Config/default/access to local NVME drives
 | BMAAS02
+| reference
+| full
+|
+
+| BMAAS02-01
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| Storage: Config/default/access to local NVME drives
+| NSRG105
 | reference
 | full
 |
@@ -444,6 +840,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| BMAAS03-01
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| A running node can be accessed via SSH/Teleport for further configuration (Bare Metal)
+| NSRG008
+| reference
+| partial
+|
+
 | [[CNP01-05]]CNP01-05
 | Infrastructure and Data Services
 | Compute Services: BMaaS
@@ -453,12 +858,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| CNP01-05
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| A running node can be rebooted in case of issue (Bare Metal)
+| NSRG017
+| reference
+| full
+|
+
 | [[CNP01-06]]CNP01-06
 | Infrastructure and Data Services
 | Compute Services: BMaaS
 | A running node can be power-cycled in case of issue
 | CNP01
 | offtake
+| full
+|
+
+| CNP01-06
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| A running node can be power-cycled in case of issue
+| NSRG017
+| reference
 | full
 |
 
@@ -480,12 +903,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| CNP01-07
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| A running node can be powered off (Without being destroyed)
+| NSRG017
+| reference
+| full
+|
+
 | [[BOOT02-01]]BOOT02-01
 | Infrastructure and Data Services
 | Compute Services: BMaaS
 | Support for cloud-init and instance metadata discovery via link-local addresses (e.g. 169.254.169.254) or virtual devices (Bare Metal)
 | BOOT02
 | offtake
+| full
+|
+
+| BOOT02-01
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| Support for cloud-init and instance metadata discovery via link-local addresses (e.g. 169.254.169.254) or virtual devices (Bare Metal)
+| NSRG042
+| reference
 | full
 |
 
@@ -498,6 +939,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| CNP01-08
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| A powered off node can be powered back on
+| NSRG017
+| reference
+| full
+|
+
 | [[CNP05-01]]CNP05-01
 | Infrastructure and Data Services
 | Compute Services: BMaaS
@@ -507,11 +957,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| CNP05-01
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| Support for user-defined tags/labels and cloud-init metadata on instances. (Bare Metal)
+| NSRG042
+| reference
+| partial
+|
+
 | [[BMAAS05-01]]BMAAS05-01
 | Infrastructure and Data Services
 | Compute Services: BMaaS
 | Check the health and status of the DPU on instantiation
 | BMAAS05
+| reference
+| full
+|
+
+| BMAAS05-01
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| Check the health and status of the DPU on instantiation
+| NSRG096
 | reference
 | full
 |
@@ -525,11 +993,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| BMAAS06-01
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| Nodes can communicate across ethernet, infiniband, and NVLink (Bare Metal)
+| NSRG003
+| reference
+| full
+|
+
 | [[BMAAS07-01]]BMAAS07-01
 | Infrastructure and Data Services
 | Compute Services: BMaaS
 | Check for any per-host status log over time.
 | BMAAS07
+| reference
+| full
+|
+
+| BMAAS07-01
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| Check for any per-host status log over time.
+| NSRG019
 | reference
 | full
 |
@@ -543,11 +1029,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| CNP06-01
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| Serial console access is required (read-only sufficient, interactive preferred) (Bare Metal)
+| NSRG019
+| reference
+| partial
+|
+
 | [[BMAAS08-01]]BMAAS08-01
 | Infrastructure and Data Services
 | Compute Services: BMaaS
 | Verify NVIDIA hardware
 | BMAAS08
+| reference
+| full
+|
+
+| BMAAS08-01
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| Verify NVIDIA hardware
+| NSRG095
 | reference
 | full
 |
@@ -561,6 +1065,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| BMAAS09-01
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| GPU Stress workload (Bare Metal)
+| NSRG098
+| reference
+| full
+|
+
 | [[BMAAS10-01]]BMAAS10-01
 | Infrastructure and Data Services
 | Compute Services: BMaaS
@@ -570,11 +1083,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| BMAAS10-01
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| Nim Inference jobs (Bare Metal)
+| NSRG071
+| reference
+| partial
+|
+
 | [[BMAAS11-01]]BMAAS11-01
 | Infrastructure and Data Services
 | Compute Services: BMaaS
 | NCCL tests
 | BMAAS11
+| reference
+| full
+|
+
+| BMAAS11-01
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| NCCL tests
+| NSRG100
 | reference
 | full
 |
@@ -588,6 +1119,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| BMAAS12-01
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| Training workload test
+| NSRG100
+| reference
+| partial
+|
+
 | [[CNP06-02]]CNP06-02
 | Infrastructure and Data Services
 | Compute Services: BMaaS
@@ -595,6 +1135,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | CNP06
 | offtake
 | full
+|
+
+| CNP06-02
+| Infrastructure and Data Services
+| Compute Services: BMaaS
+| Verify that serial console output is logged and queryable for at least 1 month of history
+| NSRG019
+| reference
+| partial
 |
 
 | [[CNP08-01]]CNP08-01
@@ -624,6 +1173,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| CNP01-09
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| Create a VM node
+| NSRG017
+| reference
+| full
+|
+
 | [[CNP01-10]]CNP01-10
 | Infrastructure and Data Services
 | Compute Service: VMaaS
@@ -642,12 +1200,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| CNP01-10
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| Get info about a specific VM node, including if it is ready for use
+| NSRG017
+| reference
+| full
+|
+
 | [[CNP01-11]]CNP01-11
 | Infrastructure and Data Services
 | Compute Service: VMaaS
 | Get a list of all VM nodes in a VPC
 | CNP01
 | offtake
+| full
+|
+
+| CNP01-11
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| Get a list of all VM nodes in a VPC
+| NSRG017
+| reference
 | full
 |
 
@@ -660,12 +1236,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| CNP01-12
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| Delete a VM node
+| NSRG017
+| reference
+| full
+|
+
 | [[SEC21-03]]SEC21-03
 | Infrastructure and Data Services
 | Compute Service: VMaaS
 | Confirm sanitization on delete
 | SEC21
 | offtake
+| full
+|
+
+| SEC21-03
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| Confirm sanitization on delete
+| NSRG021
+| reference
 | full
 |
 
@@ -678,12 +1272,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| VMAAS01-01
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| A running node can be accessed via SSH/Teleport for further configuration (VM)
+| NSRG008
+| reference
+| partial
+|
+
 | [[CNP01-13]]CNP01-13
 | Infrastructure and Data Services
 | Compute Service: VMaaS
 | A running node can be rebooted in case of issue (VM)
 | CNP01
 | offtake
+| full
+|
+
+| CNP01-13
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| A running node can be rebooted in case of issue (VM)
+| NSRG017
+| reference
 | full
 |
 
@@ -705,12 +1317,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| CNP01-14
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| A running VM can be stopped (Without being destroyed)
+| NSRG017
+| reference
+| full
+|
+
 | [[CNP01-15]]CNP01-15
 | Infrastructure and Data Services
 | Compute Service: VMaaS
 | A powered off VM can be started
 | CNP01
 | offtake
+| full
+|
+
+| CNP01-15
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| A powered off VM can be started
+| NSRG017
+| reference
 | full
 |
 
@@ -723,6 +1353,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| CNP05-02
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| Support for user-defined tags/labels and cloud-init metadata on instances. (VM)
+| NSRG042
+| reference
+| partial
+|
+
 | [[BOOT02-02]]BOOT02-02
 | Infrastructure and Data Services
 | Compute Service: VMaaS
@@ -732,11 +1371,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| BOOT02-02
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| Support for cloud-init and instance metadata discovery via link-local addresses (e.g. 169.254.169.254) or virtual devices (VM)
+| NSRG042
+| reference
+| full
+|
+
 | [[VMAAS03-01]]VMAAS03-01
 | Infrastructure and Data Services
 | Compute Service: VMaaS
 | Noisy Neighbor CPU/GPU tests
 | VMAAS03
+| reference
+| full
+|
+
+| VMAAS03-01
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| Noisy Neighbor CPU/GPU tests
+| NSRG109
 | reference
 | full
 |
@@ -750,6 +1407,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| VMAAS04-01
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| Tenant cannot allocate more VMs than their quota allows
+| NSRG016
+| reference
+| full
+|
+
 | [[VMAAS05-01]]VMAAS05-01
 | Infrastructure and Data Services
 | Compute Service: VMaaS
@@ -759,11 +1425,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| VMAAS05-01
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| Check that the host OS is a known acceptable image (like Ubuntu/DGXOS)
+| NSRG022
+| reference
+| partial
+|
+
 | [[VMAAS06-01]]VMAAS06-01
 | Infrastructure and Data Services
 | Compute Service: VMaaS
 | Check that the GPU is visible and accessible from the VM
 | VMAAS06
+| reference
+| full
+|
+
+| VMAAS06-01
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| Check that the GPU is visible and accessible from the VM
+| NSRG103
 | reference
 | full
 |
@@ -777,6 +1461,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| VMAAS07-01
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| Check that the correct Linux Kernel, libvirt, sbios, and NVIDIA drivers are installed
+| NSRG103
+| reference
+| full
+|
+
 | [[VMAAS08-01]]VMAAS08-01
 | Infrastructure and Data Services
 | Compute Service: VMaaS
@@ -784,6 +1477,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | VMAAS08
 | reference
 | full
+|
+
+| VMAAS08-01
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| Check that vEGM is configured correctly
+| NSRG103
+| reference
+| partial
 |
 
 | [[VMAAS09-01]]VMAAS09-01
@@ -795,11 +1497,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| VMAAS09-01
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| Check that vCPU pinning is set correctly, PCI bus is configured correctly
+| NSRG102
+| reference
+| partial
+|
+
 | [[VMAAS10-01]]VMAAS10-01
 | Infrastructure and Data Services
 | Compute Service: VMaaS
 | TODO: More things from the "NVIDIA Grace I/O Virtualization Guide"
 | VMAAS10
+| reference
+| partial
+|
+
+| VMAAS10-01
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| TODO: More things from the "NVIDIA Grace I/O Virtualization Guide"
+| NSRG103
 | reference
 | partial
 |
@@ -813,6 +1533,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| VMAAS11-01
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| GPU Stress workload (VM)
+| NSRG098
+| reference
+| full
+|
+
 | [[VMAAS12-01]]VMAAS12-01
 | Infrastructure and Data Services
 | Compute Service: VMaaS
@@ -822,11 +1551,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| VMAAS12-01
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| Nim Inference jobs (VM)
+| NSRG071
+| reference
+| partial
+|
+
 | [[VMAAS13-01]]VMAAS13-01
 | Infrastructure and Data Services
 | Compute Service: VMaaS
 | Run NCCL tests
 | VMAAS13
+| reference
+| full
+|
+
+| VMAAS13-01
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| Run NCCL tests
+| NSRG100
 | reference
 | full
 |
@@ -840,6 +1587,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| VMAAS14-01
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| Nodes can communicate across ethernet, infiniband, and NVLink (VM)
+| NSRG003
+| reference
+| full
+|
+
 | [[CNP06-03]]CNP06-03
 | Infrastructure and Data Services
 | Compute Service: VMaaS
@@ -847,6 +1603,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | CNP06
 | offtake
 | full
+|
+
+| CNP06-03
+| Infrastructure and Data Services
+| Compute Service: VMaaS
+| Serial console access is required (read-only sufficient, interactive preferred) (VM)
+| NSRG019
+| reference
+| partial
 |
 
 | [[CNP08-03]]CNP08-03
@@ -894,12 +1659,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SDN01-01
+| Infrastructure and Data Services
+| SDN Controller
+| Create a VPC
+| NSRG035
+| reference
+| full
+|
+
 | [[SDN01-02]]SDN01-02
 | Infrastructure and Data Services
 | SDN Controller
 | Retrieve a VPC
 | SDN01
 | offtake
+| full
+|
+
+| SDN01-02
+| Infrastructure and Data Services
+| SDN Controller
+| Retrieve a VPC
+| NSRG035
+| reference
 | full
 |
 
@@ -912,12 +1695,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SDN01-03
+| Infrastructure and Data Services
+| SDN Controller
+| Update a VPC
+| NSRG035
+| reference
+| full
+|
+
 | [[SDN01-04]]SDN01-04
 | Infrastructure and Data Services
 | SDN Controller
 | Delete a VPC
 | SDN01
 | offtake
+| full
+|
+
+| SDN01-04
+| Infrastructure and Data Services
+| SDN Controller
+| Delete a VPC
+| NSRG035
+| reference
 | full
 |
 
@@ -930,6 +1731,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SDN04-01
+| Infrastructure and Data Services
+| SDN Controller
+| Verify that a VPC has an exclusive subnet
+| NSRG030
+| reference
+| partial
+|
+
 | [[SDN04-02]]SDN04-02
 | Infrastructure and Data Services
 | SDN Controller
@@ -939,12 +1749,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SDN04-02
+| Infrastructure and Data Services
+| SDN Controller
+| Verify that nodes in two VPCs cannot communicate over the N/S (TAN) network
+| NSRG037
+| reference
+| full
+|
+
 | [[SDN04-03]]SDN04-03
 | Infrastructure and Data Services
 | SDN Controller
 | Verify that nodes in two VPCs cannot communicate over the E/W (CIN) network
 | SDN04
 | offtake
+| full
+|
+
+| SDN04-03
+| Infrastructure and Data Services
+| SDN Controller
+| Verify that nodes in two VPCs cannot communicate over the E/W (CIN) network
+| NSRG038
+| reference
 | full
 |
 
@@ -966,6 +1794,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| NET03-01
+| Infrastructure and Data Services
+| SDN Controller
+| Support non-conflicting Bring-Your-Own-IP (including 7.0.0.0/8)
+| NSRG030
+| reference
+| partial
+|
+
 | [[SDN11-01]]SDN11-01
 | Infrastructure and Data Services
 | SDN Controller
@@ -975,6 +1812,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SDN11-01
+| Infrastructure and Data Services
+| SDN Controller
+| Support Stable Private IP allocations, where if a VM crashes and restarts the same IP address remains pinned until the node is deleted
+| NSRG031
+| reference
+| partial
+|
+
 | [[SDN05-01]]SDN05-01
 | Infrastructure and Data Services
 | SDN Controller
@@ -982,6 +1828,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | SDN05
 | offtake
 | full
+|
+
+| SDN05-01
+| Infrastructure and Data Services
+| SDN Controller
+| Atomically switch a floating private IP between nodes via API within <10 seconds without requiring an instance reboot.
+| NSRG020
+| reference
+| partial
 |
 
 | [[SDN06-01]]SDN06-01
@@ -1083,11 +1938,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| CNP03-01
+| Infrastructure and Data Services
+| SDN Controller
+| NVLink Partitioning
+| NSRG043
+| reference
+| full
+|
+
 | [[SDN12-01]]SDN12-01
 | Infrastructure and Data Services
 | SDN Controller
 | NVLink: Create a new partition; verify success response with partition key.
 | SDN12
+| reference
+| full
+|
+
+| SDN12-01
+| Infrastructure and Data Services
+| SDN Controller
+| NVLink: Create a new partition; verify success response with partition key.
+| NSRG043
 | reference
 | full
 |
@@ -1101,11 +1974,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SDN13-01
+| Infrastructure and Data Services
+| SDN Controller
+| NVLink: List partitions; retrieve a specific partition by partition ID
+| NSRG043
+| reference
+| full
+|
+
 | [[SDN14-01]]SDN14-01
 | Infrastructure and Data Services
 | SDN Controller
 | NVLink: Delete an empty partition (no instances); retrieve by ID and verify not found.
 | SDN14
+| reference
+| full
+|
+
+| SDN14-01
+| Infrastructure and Data Services
+| SDN Controller
+| NVLink: Delete an empty partition (no instances); retrieve by ID and verify not found.
+| NSRG043
 | reference
 | full
 |
@@ -1119,11 +2010,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SDN15-01
+| Infrastructure and Data Services
+| SDN Controller
+| NVLink: Create a partition, create instance in that partition, make sure the instance becomes ready, delete instance, verify GPUs removed from partition.
+| NSRG043
+| reference
+| full
+|
+
 | [[SDN16-01]]SDN16-01
 | Infrastructure and Data Services
 | SDN Controller
 | NVLink: Create partition, create 2 instances, verify both share the same nvlink_partition_id and both GPUs are reported for that partition
 | SDN16
+| reference
+| full
+|
+
+| SDN16-01
+| Infrastructure and Data Services
+| SDN Controller
+| NVLink: Create partition, create 2 instances, verify both share the same nvlink_partition_id and both GPUs are reported for that partition
+| NSRG043
 | reference
 | full
 |
@@ -1137,11 +2046,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SDN17-01
+| Infrastructure and Data Services
+| SDN Controller
+| IMEX: Assert nvidia-imex and nvidia-imex-ctl packages are installed and nvidia-imex.service unit is registered with systemd.
+| NSRG060
+| reference
+| partial
+|
+
 | [[SDN17-02]]SDN17-02
 | Infrastructure and Data Services
 | SDN Controller
 | IMEX (Kubernetes DRA): On a cluster offering multi-node NVLink through the resource-allocation driver, assert the compute-domain device classes are registered and every GPU node in an NVLink clique publishes compute-domain resources through the driver's per-node plugin, without tenant installation.
 | SDN17
+| reference
+| full
+| The Kubernetes DRA reading of SDN17; SDN17-01 covers the host reading.
+
+| SDN17-02
+| Infrastructure and Data Services
+| SDN Controller
+| IMEX (Kubernetes DRA): On a cluster offering multi-node NVLink through the resource-allocation driver, assert the compute-domain device classes are registered and every GPU node in an NVLink clique publishes compute-domain resources through the driver's per-node plugin, without tenant installation.
+| NSRG069
 | reference
 | full
 | The Kubernetes DRA reading of SDN17; SDN17-01 covers the host reading.
@@ -1155,11 +2082,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SDN18-01
+| Infrastructure and Data Services
+| SDN Controller
+| IMEX: Start nvidia-imex via systemctl start nvidia-imex and assert the service reaches active/ready state.
+| NSRG060
+| reference
+| partial
+|
+
 | [[SDN18-02]]SDN18-02
 | Infrastructure and Data Services
 | SDN Controller
 | IMEX (Kubernetes DRA): On a cluster where the resource-allocation driver owns the IMEX daemon, assert every node of an allocated compute domain runs a driver-started daemon and is a ready domain member, then terminate one daemon in place and assert the driver restores that node to ready membership unaided within a bounded time.
 | SDN18
+| reference
+| full
+| The Kubernetes DRA reading of SDN18; SDN18-01 covers the host reading.
+
+| SDN18-02
+| Infrastructure and Data Services
+| SDN Controller
+| IMEX (Kubernetes DRA): On a cluster where the resource-allocation driver owns the IMEX daemon, assert every node of an allocated compute domain runs a driver-started daemon and is a ready domain member, then terminate one daemon in place and assert the driver restores that node to ready membership unaided within a bounded time.
+| NSRG069
 | reference
 | full
 | The Kubernetes DRA reading of SDN18; SDN18-01 covers the host reading.
@@ -1173,11 +2118,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SDN19-01
+| Infrastructure and Data Services
+| SDN Controller
+| IMEX: Stop nvidia-imex via systemctl stop nvidia-imex and assert clean shutdown (other nodes show disabled node status).
+| NSRG060
+| reference
+| partial
+|
+
 | [[SDN19-02]]SDN19-02
 | Infrastructure and Data Services
 | SDN Controller
 | IMEX (Kubernetes DRA): Remove one node from an allocated compute domain on purpose, and assert its driver-managed daemon exits cleanly, a surviving member reports the node unavailable within a bounded time, and the domain stays operational among the nodes that remain.
 | SDN19
+| reference
+| full
+| The Kubernetes DRA reading of SDN19; SDN19-01 covers the host reading.
+
+| SDN19-02
+| Infrastructure and Data Services
+| SDN Controller
+| IMEX (Kubernetes DRA): Remove one node from an allocated compute domain on purpose, and assert its driver-managed daemon exits cleanly, a surviving member reports the node unavailable within a bounded time, and the domain stays operational among the nodes that remain.
+| NSRG069
 | reference
 | full
 | The Kubernetes DRA reading of SDN19; SDN19-01 covers the host reading.
@@ -1191,6 +2154,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SDN20-01
+| Infrastructure and Data Services
+| SDN Controller
+| IMEX: Enable IMEX at boot with systemctl enable nvidia-imex, reboot, and confirm IMEX starts automatically.
+| NSRG060
+| reference
+| partial
+|
+
 | [[SDN21-01]]SDN21-01
 | Infrastructure and Data Services
 | SDN Controller
@@ -1198,6 +2170,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | SDN21
 | reference
 | full
+|
+
+| SDN21-01
+| Infrastructure and Data Services
+| SDN Controller
+| IMEX: After all nodes start IMEX, query domain state via nvidia-imex-ctl -N and assert state is UP, fully connected matrix
+| NSRG060
+| reference
+| partial
 |
 
 | [[SDN22-01]]SDN22-01
@@ -1209,6 +2190,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SDN22-01
+| Infrastructure and Data Services
+| SDN Controller
+| IMEX: With IMEX_ENABLE_AUTH_ENCRYPTION=0, form a multi-node domain and assert connectivity without any auth/encryption.
+| NSRG060
+| reference
+| partial
+|
+
 | [[SDN23-01]]SDN23-01
 | Infrastructure and Data Services
 | SDN Controller
@@ -1216,6 +2206,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | SDN23
 | reference
 | full
+|
+
+| SDN23-01
+| Infrastructure and Data Services
+| SDN Controller
+| IMEX: Enable IMEX_ENABLE_AUTH_ENCRYPTION=1 with SSL_TLS mode, provide valid server/client certs, and assert mutual authentication and encrypted communication.
+| NSRG060
+| reference
+| partial
 |
 
 | [[SDN24-01]]SDN24-01
@@ -1227,11 +2226,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SDN24-01
+| Infrastructure and Data Services
+| SDN Controller
+| IMEX: Enable GSSAPI/Kerberos mode (GSS_AUTH_ENCRYPT), configure KDC/keytabs, and assert mutual auth + encryption between nodes.
+| NSRG060
+| reference
+| partial
+|
+
 | [[SDN25-01]]SDN25-01
 | Infrastructure and Data Services
 | SDN Controller
 | IMEX: IMEX/K8s: Submit a workload requesting a ComputeDomain; assert ComputeDomain pods are created on each allocated node.
 | SDN25
+| reference
+| full
+|
+
+| SDN25-01
+| Infrastructure and Data Services
+| SDN Controller
+| IMEX: IMEX/K8s: Submit a workload requesting a ComputeDomain; assert ComputeDomain pods are created on each allocated node.
+| NSRG069
 | reference
 | full
 |
@@ -1245,11 +2262,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SDN26-01
+| Infrastructure and Data Services
+| SDN Controller
+| IMEX: From workload pods in a ComputeDomain run nvbandwidth-test-job
+| NSRG069
+| reference
+| full
+|
+
 | [[SDN27-01]]SDN27-01
 | Infrastructure and Data Services
 | SDN Controller
 | IMEX: After workload completes, assert ComputeDomain and associated IMEX resources are cleaned up.
 | SDN27
+| reference
+| full
+|
+
+| SDN27-01
+| Infrastructure and Data Services
+| SDN Controller
+| IMEX: After workload completes, assert ComputeDomain and associated IMEX resources are cleaned up.
+| NSRG069
 | reference
 | full
 |
@@ -1335,12 +2370,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SDN09-01
+| Infrastructure and Data Services
+| SDN Controller
+| Verify logging is available for network hardware faults
+| NSRG075
+| reference
+| full
+|
+
 | [[SDN09-02]]SDN09-02
 | Infrastructure and Data Services
 | SDN Controller
 | Verify logging captures latency/performance fluctuations
 | SDN09
 | offtake
+| full
+|
+
+| SDN09-02
+| Infrastructure and Data Services
+| SDN Controller
+| Verify logging captures latency/performance fluctuations
+| NSRG075
+| reference
 | full
 |
 
@@ -1367,6 +2420,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | Cloud Control Plane
 | Needs to have an API we can access from our tests to do actions
 | CTRL01
+| reference
+| full
+|
+
+| CTRL01-01
+| Infrastructure and Data Services
+| Cloud Control Plane
+| Needs to have an API we can access from our tests to do actions
+| NSRG014
 | reference
 | full
 |
@@ -1443,6 +2505,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| BFX04-01
+| Infrastructure and Data Services
+| Break-Fix
+| Check that a GPU health monitoring process is running (e.g. NV Sentinel or GPUd as of Aug 2026)
+| NSRG098
+| reference
+| full
+|
+
 | [[BFX05-01]]BFX05-01
 | Infrastructure and Data Services
 | Break-Fix
@@ -1461,12 +2532,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| BFX06-01
+| Infrastructure and Data Services
+| Break-Fix
+| Verify that Tenants can be notified, by some communication system, of immediate node failure
+| NSRG099
+| reference
+| partial
+|
+
 | [[BFX01-01]]BFX01-01
 | Infrastructure and Data Services
 | Break-Fix
 | Request a reset of GPUs on an operator-managed node
 | BFX01
 | offtake
+| full
+|
+
+| BFX01-01
+| Infrastructure and Data Services
+| Break-Fix
+| Request a reset of GPUs on an operator-managed node
+| NSRG093
+| reference
 | full
 |
 
@@ -1494,6 +2583,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | Cordon a node (mark unschedulable); verify no new workloads are placed; verify existing workloads continue
 | BFX01
 | offtake
+| full
+|
+
+| BFX01-04
+| Infrastructure and Data Services
+| Break-Fix
+| Cordon a node (mark unschedulable); verify no new workloads are placed; verify existing workloads continue
+| NSRG097
+| reference
 | full
 |
 
@@ -1551,6 +2649,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| BFX03-01
+| Infrastructure and Data Services
+| Break-Fix
+| Query serial numbers of installed hardware (chassis, baseboard, NICs, CPU, GPU) — obfuscated but stable IDs are OK
+| NSRG089
+| reference
+| partial
+|
+
 | [[BFX03-02]]BFX03-02
 | Infrastructure and Data Services
 | Break-Fix
@@ -1558,6 +2665,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | BFX03
 | offtake
 | full
+|
+
+| BFX03-02
+| Infrastructure and Data Services
+| Break-Fix
+| Inspect firmware versions of NV switch trays
+| NSRG022
+| reference
+| partial
 |
 
 | [[BFX03-03]]BFX03-03
@@ -1569,6 +2685,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| BFX03-03
+| Infrastructure and Data Services
+| Break-Fix
+| Query a node's log history through a telemetry endpoint
+| NSRG089
+| reference
+| partial
+|
+
 | [[HSS01-01]]HSS01-01
 | Data Services
 | SDS Controller
@@ -1578,12 +2703,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| HSS01-01
+| Data Services
+| SDS Controller
+| Verify storage provisioning via vendor/NCP API
+| NSRG046
+| reference
+| full
+|
+
 | [[HSS02-01]]HSS02-01
 | Data Services
 | SDS Controller
 | Verify QoS — provisioned throughput meets requested minimum bandwidth and IOPS
 | HSS02
 | offtake
+| full
+|
+
+| HSS02-01
+| Data Services
+| SDS Controller
+| Verify QoS — provisioned throughput meets requested minimum bandwidth and IOPS
+| NSRG047
+| reference
 | full
 |
 
@@ -1614,12 +2757,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| HSS03-01
+| Data Services
+| SDS Controller
+| Verify K8s CSI integration for storage
+| NSRG063
+| reference
+| full
+|
+
 | [[HSS04-01]]HSS04-01
 | Data Services
 | SDS Controller
 | Verify quota limits can be set on user workloads/volumes
 | HSS04
 | offtake
+| full
+|
+
+| HSS04-01
+| Data Services
+| SDS Controller
+| Verify quota limits can be set on user workloads/volumes
+| NSRG047
+| reference
 | full
 |
 
@@ -1632,11 +2793,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| HSS05-01
+| Data Services
+| SDS Controller
+| Verify non-disruptive upgrades (NVIDIA can defer maintenance up to 2 weeks)
+| NSRG049
+| reference
+| partial
+|
+
 | [[STOR01-01]]STOR01-01
 | Data Services
 | SDS Controller
 | Storage: Config/default/access to network provided storage
 | STOR01
+| reference
+| full
+|
+
+| STOR01-01
+| Data Services
+| SDS Controller
+| Storage: Config/default/access to network provided storage
+| NSRG046
 | reference
 | full
 |
@@ -1650,6 +2829,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| DIR02-01
+| Data Services
+| SDS Controller
+| Verify NFS protocol shared storage is available
+| NSRG106
+| reference
+| full
+|
+
 | [[DIR01-01]]DIR01-01
 | Data Services
 | SDS Controller
@@ -1659,12 +2847,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| DIR01-01
+| Data Services
+| SDS Controller
+| Verify configurable filesystem-wide quota limits
+| NSRG047
+| reference
+| full
+|
+
 | [[DIR01-02]]DIR01-02
 | Data Services
 | SDS Controller
 | Verify usage accounting for uid/gids
 | DIR01
 | offtake
+| full
+|
+
+| DIR01-02
+| Data Services
+| SDS Controller
+| Verify usage accounting for uid/gids
+| NSRG047
+| reference
 | full
 |
 
@@ -1731,6 +2937,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| STG04-01
+| Data Services
+| SDS Controller
+| Verify out-of-band failure detection (device, network, memory, drive)
+| NSRG096
+| reference
+| partial
+|
+
 | [[STG05-01]]STG05-01
 | Data Services
 | SDS Controller
@@ -1749,6 +2964,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SEC04-01
+| Data Services
+| SDS Controller
+| Verify least-privilege access policies (resource-based and user-based)
+| NSRG119
+| reference
+| partial
+|
+
 | [[HSS06-01]]HSS06-01
 | Data Services
 | SDS Controller
@@ -1756,6 +2980,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | HSS06
 | offtake
 | full
+|
+
+| HSS06-01
+| Data Services
+| SDS Controller
+| Verify storage systems using RDMA enforce memory protection via authorization keys for both local and remote access
+| NSRG047
+| reference
+| partial
 |
 
 | [[HSS07-01]]HSS07-01
@@ -1767,6 +3000,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| HSS07-01
+| Data Services
+| Parallel File System Services
+| Verify that a parallel high-speed filesystem can be provisioned via API
+| NSRG006
+| reference
+| partial
+|
+
 | [[HSS09-01]]HSS09-01
 | Data Services
 | Parallel File System Services
@@ -1774,6 +3016,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | HSS09
 | offtake
 | full
+|
+
+| HSS09-01
+| Data Services
+| Parallel File System Services
+| Verify multiple filesystems can exist within total capacity (minimum FS size <= 50 TiB)
+| NSRG006
+| reference
+| partial
 |
 
 | [[HSS10-01]]HSS10-01
@@ -1785,12 +3036,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| HSS10-01
+| Data Services
+| Parallel File System Services
+| Verify live filesystem expansion (capacity, inodes, IO, metadata)
+| NSRG045
+| reference
+| full
+|
+
 | [[HSS12-01]]HSS12-01
 | Data Services
 | Parallel File System Services
 | Verify uid/gid/project-id soft and hard quotas with enforcement
 | HSS12
 | offtake
+| full
+|
+
+| HSS12-01
+| Data Services
+| Parallel File System Services
+| Verify uid/gid/project-id soft and hard quotas with enforcement
+| NSRG047
+| reference
 | full
 |
 
@@ -1848,6 +3117,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | partial
 |
 
+| HSS01-02
+| Data Services
+| SDS Controller
+| Verify authentication to the storage management API with the configured credential (basic auth or bearer token)
+| NSRG046
+| reference
+| full
+|
+
 | [[HSS01-03]]HSS01-03
 | Data Services
 | SDS Controller
@@ -1864,6 +3142,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | N-020
 | storage
 | partial
+|
+
+| HSS01-03
+| Data Services
+| SDS Controller
+| Verify the volume provisioning API provisions a volume of the requested size within NVIDIA's tenant
+| NSRG046
+| reference
+| full
 |
 
 | [[HSS03-02]]HSS03-02
@@ -1884,6 +3171,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | partial
 |
 
+| HSS03-02
+| Data Services
+| SDS Controller
+| Verify the CSI controller Deployment and node DaemonSet pods are running and healthy
+| NSRG063
+| reference
+| full
+|
+
 | [[HSS03-03]]HSS03-03
 | Data Services
 | SDS Controller
@@ -1902,6 +3198,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | partial
 |
 
+| HSS03-03
+| Data Services
+| SDS Controller
+| Verify the CSIDriver object is registered for the NCP provisioner
+| NSRG063
+| reference
+| full
+|
+
 | [[HSS03-04]]HSS03-04
 | Data Services
 | SDS Controller
@@ -1918,6 +3223,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | N-003
 | storage
 | partial
+|
+
+| HSS03-04
+| Data Services
+| SDS Controller
+| Verify at least one StorageClass references the NCP CSI provisioner
+| NSRG063
+| reference
+| full
 |
 
 | [[HSS03-05]]HSS03-05
@@ -1947,6 +3261,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | partial
 |
 
+| HSS03-05
+| Data Services
+| SDS Controller
+| Verify a PVC against the NCP StorageClass reaches Bound and creates a PV
+| NSRG063
+| reference
+| full
+|
+
 | [[HSS03-06]]HSS03-06
 | Data Services
 | SDS Controller
@@ -1972,6 +3295,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | N-005
 | storage
 | partial
+|
+
+| HSS03-06
+| Data Services
+| SDS Controller
+| Verify the provisioned PV capacity is >= the PVC request
+| NSRG063
+| reference
+| full
 |
 
 | [[HSS03-07]]HSS03-07
@@ -2001,6 +3333,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | partial
 |
 
+| HSS03-07
+| Data Services
+| SDS Controller
+| Verify a pod can mount the PVC and read back data it wrote
+| NSRG063
+| reference
+| full
+|
+
 | [[HSS03-08]]HSS03-08
 | Data Services
 | SDS Controller
@@ -2028,6 +3369,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | partial
 |
 
+| HSS03-08
+| Data Services
+| SDS Controller
+| Verify multiple concurrent PVCs bind to distinct PVs
+| NSRG063
+| reference
+| full
+|
+
 | [[HSS10-02]]HSS10-02
 | Data Services
 | Parallel File System Services
@@ -2044,6 +3394,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | N-008
 | storage
 | partial
+|
+
+| HSS10-02
+| Data Services
+| Parallel File System Services
+| Verify PVC expansion grows PV capacity and pod-visible size (if supported)
+| NSRG063
+| reference
+| full
 |
 
 | [[DIR02-02]]DIR02-02
@@ -2199,6 +3558,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | partial
 |
 
+| HSS11-01
+| Data Services
+| Parallel File System Services
+| Verify NFS mounts use the expected version (e.g. vers=4.1), nconnect value, transport protocol (proto=rdma or proto=tcp), and readahead tuning
+| NSRG106
+| reference
+| partial
+|
+
 | [[HSS11-04]]HSS11-04
 | Data Services
 | Parallel File System Services
@@ -2214,6 +3582,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | Verify required vendor/DKMS kernel modules are installed on all GPU and CPU nodes
 | N-018
 | storage
+| partial
+|
+
+| HSS11-04
+| Data Services
+| Parallel File System Services
+| Verify required vendor/DKMS kernel modules are installed on all GPU and CPU nodes
+| NSRG106
+| reference
 | partial
 |
 
@@ -2235,6 +3612,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | partial
 |
 
+| HSS04-02
+| Data Services
+| SDS Controller
+| Verify a functional API reports tenant-level storage utilization and quota
+| NSRG047
+| reference
+| full
+|
+
 | [[HSS04-03]]HSS04-03
 | Data Services
 | SDS Controller
@@ -2251,6 +3637,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | N-022
 | storage
 | partial
+|
+
+| HSS04-03
+| Data Services
+| SDS Controller
+| Verify a functional API lists the quotas configured within the NVIDIA tenancy
+| NSRG047
+| reference
+| full
 |
 
 | [[HSS04-04]]HSS04-04
@@ -2271,6 +3666,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | partial
 |
 
+| HSS04-04
+| Data Services
+| SDS Controller
+| Verify a functional API returns utilization against a given quota by ID
+| NSRG047
+| reference
+| full
+|
+
 | [[HSS04-05]]HSS04-05
 | Data Services
 | SDS Controller
@@ -2287,6 +3691,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | N-024
 | storage
 | partial
+|
+
+| HSS04-05
+| Data Services
+| SDS Controller
+| Verify reported quota consumption reflects data written to the filesystem
+| NSRG047
+| reference
+| full
 |
 
 | [[SEC04-03]]SEC04-03
@@ -2307,11 +3720,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | partial
 |
 
+| SEC04-03
+| Data Services
+| SDS Controller
+| Verify multi-tenant isolation — quota listings contain only paths within the tenant's namespace
+| NSRG118
+| reference
+| partial
+|
+
 | [[DATASVC01-01]]DATASVC01-01
 | Data Services
 | Object Storage Service
 | Verify S3-compatible API access with authenticated endpoints
 | DATASVC01
+| reference
+| full
+|
+
+| DATASVC01-01
+| Data Services
+| Object Storage Service
+| Verify S3-compatible API access with authenticated endpoints
+| NSRG045
 | reference
 | full
 |
@@ -2325,11 +3756,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| K8S23-01
+| Data Services
+| Block Storage Services
+| Verify dynamic volume provisioning via CSI
+| NSRG063
+| reference
+| full
+|
+
 | [[DATASVC02-01]]DATASVC02-01
 | Data Services
 | Block Storage Services
 | Verify volume snapshots
 | DATASVC02
+| reference
+| full
+|
+
+| DATASVC02-01
+| Data Services
+| Block Storage Services
+| Verify volume snapshots
+| NSRG050
 | reference
 | full
 |
@@ -2343,6 +3792,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| DATASVC03-01
+| Data Services
+| Block Storage Services
+| Verify volume resizing
+| NSRG046
+| reference
+| partial
+|
+
 | [[DATASVC04-01]]DATASVC04-01
 | Data Services
 | Block Storage Services
@@ -2350,6 +3808,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | DATASVC04
 | reference
 | full
+|
+
+| DATASVC04-01
+| Data Services
+| Block Storage Services
+| Verify persistent block volumes survive instance restarts
+| NSRG046
+| reference
+| partial
 |
 
 | [[DATASVC05-01]]DATASVC05-01
@@ -2388,6 +3855,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| DATASVC08-01
+| Workload Orchestration
+| Backup and Recovery
+| Create a backup of a block volume, delete original, restore from backup, verify data is the same as the original
+| NSRG050
+| reference
+| partial
+|
+
 | [[DATASVC09-01]]DATASVC09-01
 | Workload Orchestration
 | Model Registry
@@ -2406,11 +3882,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SLURM01-01
+| Workload Orchestration
+| Slurm Control Plane
+| Create a SLURM instance using the software platform
+| NSRG011
+| reference
+| full
+|
+
 | [[SLURM02-01]]SLURM02-01
 | Workload Orchestration
 | Slurm Control Plane
 | SlurmInfoAvailable
 | SLURM02
+| reference
+| full
+|
+
+| SLURM02-01
+| Workload Orchestration
+| Slurm Control Plane
+| SlurmInfoAvailable
+| NSRG011
 | reference
 | full
 |
@@ -2424,11 +3918,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SLURM03-01
+| Workload Orchestration
+| Slurm Control Plane
+| SlurmPartition cpu and gpu
+| NSRG011
+| reference
+| full
+|
+
 | [[SLURM04-01]]SLURM04-01
 | Workload Orchestration
 | Slurm Control Plane
 | SlurmJobSubmission
 | SLURM04
+| reference
+| full
+|
+
+| SLURM04-01
+| Workload Orchestration
+| Slurm Control Plane
+| SlurmJobSubmission
+| NSRG011
 | reference
 | full
 |
@@ -2442,11 +3954,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SLURM05-01
+| Workload Orchestration
+| Slurm Control Plane
+| SlurmGpuAllocation 1gpu and 2gpu
+| NSRG011
+| reference
+| full
+|
+
 | [[SLURM06-01]]SLURM06-01
 | Workload Orchestration
 | Slurm Control Plane
 | SlurmNodeJobExecution cpu and gpu
 | SLURM06
+| reference
+| full
+|
+
+| SLURM06-01
+| Workload Orchestration
+| Slurm Control Plane
+| SlurmNodeJobExecution cpu and gpu
+| NSRG011
 | reference
 | full
 |
@@ -2460,6 +3990,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SLURM07-01
+| Workload Orchestration
+| Slurm Control Plane
+| SlurmGpuStressWorkload
+| NSRG098
+| reference
+| full
+|
+
 | [[SLURM08-01]]SLURM08-01
 | Workload Orchestration
 | Slurm Control Plane
@@ -2469,11 +4008,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SLURM08-01
+| Workload Orchestration
+| Slurm Control Plane
+| SlurmNcclMultiNodeWorkload
+| NSRG100
+| reference
+| partial
+|
+
 | [[SLURM09-01]]SLURM09-01
 | Workload Orchestration
 | Slurm Control Plane
 | SlurmSbatchWorkload gpu and cpu
 | SLURM09
+| reference
+| full
+|
+
+| SLURM09-01
+| Workload Orchestration
+| Slurm Control Plane
+| SlurmSbatchWorkload gpu and cpu
+| NSRG011
 | reference
 | full
 |
@@ -2487,6 +4044,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SLURM10-01
+| Workload Orchestration
+| Slurm Control Plane
+| SlurmSbatchWorkload-inline
+| NSRG011
+| reference
+| full
+|
+
 | [[K8S05-01]]K8S05-01
 | Workload Orchestration
 | Managed Kubernetes Control Plane
@@ -2496,11 +4062,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| K8S05-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Create a K8s Instance using the software platform API/CLI
+| NSRG010
+| reference
+| full
+|
+
 | [[K8S38-01]]K8S38-01
 | Workload Orchestration
 | Managed Kubernetes Control Plane
 | As a tenant, exercise the complete managed Kubernetes control plane lifecycle through the tenant-facing API/CLI, including requesting a supported control plane version update and observing provider-reported status through completion.
 | K8S38
+| reference
+| full
+|
+
+| K8S38-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| As a tenant, exercise the complete managed Kubernetes control plane lifecycle through the tenant-facing API/CLI, including requesting a supported control plane version update and observing provider-reported status through completion.
+| NSRG010
 | reference
 | full
 |
@@ -2514,12 +4098,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| K8S41-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| The control plane should automatically add more capacity when load increases
+| NSRG059
+| reference
+| full
+|
+
 | [[K8S27-01]]K8S27-01
 | Workload Orchestration
 | Managed Kubernetes Control Plane
 | Pin Control Plane instances to a specific count to handle a particular load-limit
 | K8S27
 | offtake
+| full
+|
+
+| K8S27-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Pin Control Plane instances to a specific count to handle a particular load-limit
+| NSRG059
+| reference
 | full
 |
 
@@ -2532,11 +4134,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| K8S14-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| per tenant k8s control plane outside of the tenant cluster/VPC
+| NSRG110
+| reference
+| full
+|
+
 | [[K8S39-01]]K8S39-01
 | Workload Orchestration
 | Managed Kubernetes Control Plane
 | Be able to run k8s workloads
 | K8S39
+| reference
+| full
+|
+
+| K8S39-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Be able to run k8s workloads
+| NSRG010
 | reference
 | full
 |
@@ -2550,11 +4170,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| K8S40-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| K8s Nim Inference
+| NSRG051
+| reference
+| full
+|
+
 | [[K8S42-01]]K8S42-01
 | Workload Orchestration
 | Managed Kubernetes Control Plane
 | K8s Nim Helm
 | K8S42
+| reference
+| full
+|
+
+| K8S42-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| K8s Nim Helm
+| NSRG051
 | reference
 | full
 |
@@ -2568,6 +4206,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| K8S33-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| K8s Nccl
+| NSRG064
+| reference
+| partial
+|
+
 | [[K8S34-01]]K8S34-01
 | Workload Orchestration
 | Managed Kubernetes Control Plane
@@ -2575,6 +4222,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | K8S34
 | reference
 | full
+|
+
+| K8S34-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| validate adherence to upstream proxy requirements (service to pod load balancing, acces to internal services)
+| NSRG010
+| reference
+| partial
 |
 
 | [[K8S24-01]]K8S24-01
@@ -2586,12 +4242,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| K8S24-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| verify that the k8s cluster supports the DRA API (resources.k8s.io) to get GPUs on the same nvlink
+| NSRG060
+| reference
+| full
+|
+
 | [[K8S01-01]]K8S01-01
 | Workload Orchestration
 | Managed Kubernetes Control Plane
 | get versions, topology, core APIs by: (a) pass CNCF k8s conformance: https://github.com/cncf/k8s-conformance (b) add AI conformance: [https://github.com/cncf/k8s-ai-conformance](https://github.com/cncf/k8s-ai-conformance)
 | K8S01
 | offtake
+| full
+|
+
+| K8S01-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| get versions, topology, core APIs by: (a) pass CNCF k8s conformance: https://github.com/cncf/k8s-conformance (b) add AI conformance: [https://github.com/cncf/k8s-ai-conformance](https://github.com/cncf/k8s-ai-conformance)
+| NSRG065
+| reference
 | full
 |
 
@@ -2613,6 +4287,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| K8S21-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| create a CRD, create webhook, and test validation/mutation requirement
+| NSRG052
+| reference
+| full
+|
+
 | [[K8S35-01]]K8S35-01
 | Workload Orchestration
 | Managed Kubernetes Control Plane
@@ -2620,6 +4303,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | K8S35
 | reference
 | full
+|
+
+| K8S35-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify that pod-to-pod L3 traffic flow logs are available and queryable
+| NSRG054
+| reference
+| partial
 |
 
 | [[K8S22-01]]K8S22-01
@@ -2631,12 +4323,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| K8S22-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Apply a NetworkPolicy; verify pod connectivity is restricted as expected; verify IPv4 and IPv6 addresses are assigned on dual-stack nodes
+| NSRG063
+| reference
+| partial
+|
+
 | [[K8S23-02]]K8S23-02
 | Workload Orchestration
 | Managed Kubernetes Control Plane
 | Verify CSI driver installation through Helm, registration, and workload readiness
 | K8S23
 | offtake
+| full
+|
+
+| K8S23-02
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify CSI driver installation through Helm, registration, and workload readiness
+| NSRG063
+| reference
 | full
 |
 
@@ -2649,12 +4359,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| K8S23-03
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify CSI driver installation through Kustomize, registration, and workload readiness
+| NSRG063
+| reference
+| full
+|
+
 | [[K8S23-04]]K8S23-04
 | Workload Orchestration
 | Managed Kubernetes Control Plane
 | Verify CSI supports block, shared filesystem, and NFS storage
 | K8S23
 | offtake
+| full
+|
+
+| K8S23-04
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify CSI supports block, shared filesystem, and NFS storage
+| NSRG063
+| reference
 | full
 |
 
@@ -2667,6 +4395,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| K8S23-05
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify CSI supports both static and dynamic provisioning via PVs and PVCs
+| NSRG063
+| reference
+| full
+|
+
 | [[K8S23-06]]K8S23-06
 | Workload Orchestration
 | Managed Kubernetes Control Plane
@@ -2674,6 +4411,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | K8S23
 | offtake
 | full
+|
+
+| K8S23-06
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify CSI credentials are tenant cluster scoped (no cross-cluster access)
+| NSRG063
+| reference
+| partial
 |
 
 | [[K8S23-07]]K8S23-07
@@ -2685,6 +4431,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| K8S23-07
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify APIs to query storage usage against overall cluster quota with per-PVC/Volume breakdown
+| NSRG047
+| reference
+| partial
+|
+
 | [[K8S23-08]]K8S23-08
 | Workload Orchestration
 | Managed Kubernetes Control Plane
@@ -2692,6 +4447,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | K8S23
 | offtake
 | partial
+|
+
+| K8S23-08
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify a CSI snapshot restores point-in-time data into a distinct volume
+| NSRG063
+| reference
+| full
 |
 
 | [[K8S23-09]]K8S23-09
@@ -2703,6 +4467,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | partial
 |
 
+| K8S23-09
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify CSI PVC expansion grows the mounted filesystem and preserves data
+| NSRG063
+| reference
+| full
+|
+
 | [[K8S25-01]]K8S25-01
 | Workload Orchestration
 | Managed Kubernetes Control Plane
@@ -2712,12 +4485,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| K8S25-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| TODO: Compatibility with the mainline NVIDIA GPU Operator
+| NSRG067
+| reference
+| full
+|
+
 | [[K8S25-02]]K8S25-02
 | Workload Orchestration
 | Managed Kubernetes Control Plane
 | Verify provider-default accelerator operators and drivers can be replaced or overridden with tenant-required versions
 | K8S25
 | offtake
+| full
+|
+
+| K8S25-02
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify provider-default accelerator operators and drivers can be replaced or overridden with tenant-required versions
+| NSRG067
+| reference
 | full
 |
 
@@ -2784,6 +4575,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | partial
 |
 
+| K8S43-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify the default GPU Operator deployment runs GPU workloads
+| NSRG067
+| reference
+| partial
+|
+
 | [[K8S43-02]]K8S43-02
 | Workload Orchestration
 | Managed Kubernetes Control Plane
@@ -2811,6 +4611,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | partial
 |
 
+| K8S43-02
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify GPU sharing via time-slicing
+| NSRG068
+| reference
+| full
+|
+
 | [[K8S43-03]]K8S43-03
 | Workload Orchestration
 | Managed Kubernetes Control Plane
@@ -2835,6 +4644,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | Verify standalone DCGM serves GPU metrics
 | ENT-REQ-105
 | gpu-operator-prd
+| partial
+|
+
+| K8S43-03
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify standalone DCGM serves GPU metrics
+| NSRG067
+| reference
 | partial
 |
 
@@ -2865,6 +4683,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | partial
 |
 
+| K8S43-04
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify a GPU driver update through the GPU Operator
+| NSRG067
+| reference
+| partial
+|
+
 | [[K8S43-05]]K8S43-05
 | Workload Orchestration
 | Managed Kubernetes Control Plane
@@ -2890,6 +4717,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | ENT-REQ-105
 | gpu-operator-prd
 | partial
+|
+
+| K8S43-05
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify MIG mode with the single strategy
+| NSRG068
+| reference
+| full
 |
 
 | [[K8S43-06]]K8S43-06
@@ -2919,6 +4755,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | partial
 |
 
+| K8S43-06
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify MIG mode with the mixed strategy
+| NSRG068
+| reference
+| full
+|
+
 | [[K8S43-07]]K8S43-07
 | Workload Orchestration
 | Managed Kubernetes Control Plane
@@ -2943,6 +4788,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | Verify the GPU Operator enables GPUDirect RDMA (nvidia_peermem) between two GPU nodes
 | ENT-REQ-105
 | gpu-operator-prd
+| partial
+|
+
+| K8S43-07
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify the GPU Operator enables GPUDirect RDMA (nvidia_peermem) between two GPU nodes
+| NSRG067
+| reference
 | partial
 |
 
@@ -2973,6 +4827,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | partial
 |
 
+| K8S43-08
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify the GPU Operator enables GPUDirect RDMA over DMA-BUF between two GPU nodes
+| NSRG067
+| reference
+| partial
+|
+
 | [[K8S43-09]]K8S43-09
 | Workload Orchestration
 | Managed Kubernetes Control Plane
@@ -2997,6 +4860,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | Verify GDRCopy through the GPU Operator
 | ENT-REQ-105
 | gpu-operator-prd
+| partial
+|
+
+| K8S43-09
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify GDRCopy through the GPU Operator
+| NSRG067
+| reference
 | partial
 |
 
@@ -3027,6 +4899,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| K8S08-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify provider-managed control plane version policy and supported transitions
+| NSRG010
+| reference
+| partial
+|
+
 | [[K8S09-01]]K8S09-01
 | Workload Orchestration
 | Managed Kubernetes Control Plane
@@ -3034,6 +4915,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | K8S09
 | offtake
 | full
+|
+
+| K8S09-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Perform a minor version control plane upgrade and verify zero application downtime
+| NSRG010
+| reference
+| partial
 |
 
 | [[K8S10-01]]K8S10-01
@@ -3045,12 +4935,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| K8S10-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Perform a rolling node upgrade and verify disruption budgets are respected
+| NSRG010
+| reference
+| partial
+|
+
 | [[K8S11-01]]K8S11-01
 | Workload Orchestration
 | Managed Kubernetes Control Plane
 | Verify the control plane recovers from a single-node failure
 | K8S11
 | offtake
+| full
+|
+
+| K8S11-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify the control plane recovers from a single-node failure
+| NSRG059
+| reference
 | full
 |
 
@@ -3108,6 +5016,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| K8S36-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify Cluster Autoscaler integration (upstream)
+| NSRG062
+| reference
+| full
+|
+
 | [[K8S04-01]]K8S04-01
 | Workload Orchestration
 | Managed Kubernetes Control Plane
@@ -3126,12 +5043,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| K8S06-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Create a K8s node pool via API/CLI specifying node type (CPU or GPU instance type)
+| NSRG062
+| reference
+| full
+|
+
 | [[K8S06-02]]K8S06-02
 | Workload Orchestration
 | Managed Kubernetes Control Plane
 | Update a K8s node pool (e.g., scale to a target count)
 | K8S06
 | offtake
+| full
+|
+
+| K8S06-02
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Update a K8s node pool (e.g., scale to a target count)
+| NSRG062
+| reference
 | full
 |
 
@@ -3144,6 +5079,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| K8S06-03
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Delete a K8s node pool
+| NSRG062
+| reference
+| full
+|
+
 | [[K8S06-04]]K8S06-04
 | Workload Orchestration
 | Managed Kubernetes Control Plane
@@ -3153,6 +5097,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| K8S06-04
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify default node labels and taints can be specified when a node joins the cluster via node pool
+| NSRG062
+| reference
+| partial
+|
+
 | [[K8S07-01]]K8S07-01
 | Workload Orchestration
 | Managed Kubernetes Control Plane
@@ -3160,6 +5113,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | K8S07
 | offtake
 | full
+|
+
+| K8S07-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify API Server metrics are available in a Prometheus-scrapable format for SLO measurement
+| NSRG054
+| reference
+| partial
 |
 
 | [[K8S16-01]]K8S16-01
@@ -3189,6 +5151,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| K8S20-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify ability to view or export Kubernetes control plane logs (apiserver, kcm)
+| NSRG054
+| reference
+| partial
+|
+
 | [[K8S28-01]]K8S28-01
 | Workload Orchestration
 | Managed Kubernetes Control Plane
@@ -3205,6 +5176,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | K8S26
 | offtake
 | full
+|
+
+| K8S26-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Support multiple clusters in the same tenancy and in the same VPC
+| NSRG053
+| reference
+| partial
 |
 
 | [[POWER01-01]]POWER01-01
@@ -3252,11 +5232,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| OBS01-01
+| Observability
+| Observability Collectors
+| Validate that an OTel endpoint is provided and some data can be pulled from it
+| NSRG072
+| reference
+| full
+|
+
 | [[OBS02-01]]OBS02-01
 | Observability
 | Observability Collectors
 | Logging information about the control plane is available
 | OBS02
+| reference
+| full
+|
+
+| OBS02-01
+| Observability
+| Observability Collectors
+| Logging information about the control plane is available
+| NSRG082
 | reference
 | full
 |
@@ -3270,11 +5268,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| OBS03-01
+| Observability
+| Observability Collectors
+| Logging information from instances
+| NSRG074
+| reference
+| full
+|
+
 | [[OBS04-01]]OBS04-01
 | Observability
 | Observability Collectors
 | Alerts can be issued by the system in case of problems
 | OBS04
+| reference
+| full
+|
+
+| OBS04-01
+| Observability
+| Observability Collectors
+| Alerts can be issued by the system in case of problems
+| NSRG078
 | reference
 | full
 |
@@ -3288,11 +5304,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| OBS05-01
+| Observability
+| Observability Collectors
+| Verify telemetry latency is no longer than 120 seconds
+| NSRG076
+| reference
+| partial
+|
+
 | [[OBS06-01]]OBS06-01
 | Observability
 | Observability Collectors
 | Verify telemetry is available for North-South (front-end) network
 | OBS06
+| reference
+| full
+|
+
+| OBS06-01
+| Observability
+| Observability Collectors
+| Verify telemetry is available for North-South (front-end) network
+| NSRG075
 | reference
 | full
 |
@@ -3306,11 +5340,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| OBS07-01
+| Observability
+| Observability Collectors
+| Verify telemetry is available for East-West (back-end / GPU interconnect) network
+| NSRG075
+| reference
+| full
+|
+
 | [[OBS08-01]]OBS08-01
 | Observability
 | Observability Collectors
 | Verify telemetry is available for Management network
 | OBS08
+| reference
+| full
+|
+
+| OBS08-01
+| Observability
+| Observability Collectors
+| Verify telemetry is available for Management network
+| NSRG075
 | reference
 | full
 |
@@ -3324,11 +5376,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| OBS09-01
+| Observability
+| Observability Collectors
+| Verify telemetry is available for NVSwitch Fabric (GB200+)
+| NSRG033
+| reference
+| partial
+|
+
 | [[OBS10-01]]OBS10-01
 | Observability
 | Observability Collectors
 | Verify telemetry is available for Host network (NIC-level)
 | OBS10
+| reference
+| full
+|
+
+| OBS10-01
+| Observability
+| Observability Collectors
+| Verify telemetry is available for Host network (NIC-level)
+| NSRG075
 | reference
 | full
 |
@@ -3342,6 +5412,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| OBS11-01
+| Observability
+| Observability Collectors
+| Verify Fabric Manager logs are available (where applicable)
+| NSRG080
+| reference
+| partial
+|
+
 | [[OBS12-01]]OBS12-01
 | Observability
 | Observability Collectors
@@ -3349,6 +5428,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | OBS12
 | reference
 | full
+|
+
+| OBS12-01
+| Observability
+| Observability Collectors
+| Verify Subnet Manager logs are available (where applicable)
+| NSRG034
+| reference
+| partial
 |
 
 | [[OBS13-01]]OBS13-01
@@ -3360,6 +5448,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| OBS13-01
+| Observability
+| Observability Collectors
+| Verify UFM Event logs are available
+| NSRG034
+| reference
+| partial
+|
+
 | [[OBS14-01]]OBS14-01
 | Observability
 | Observability Collectors
@@ -3367,6 +5464,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | OBS14
 | reference
 | full
+|
+
+| OBS14-01
+| Observability
+| Observability Collectors
+| Verify general switch logs are available
+| NSRG075
+| reference
+| partial
 |
 
 | [[OBS15-01]]OBS15-01
@@ -3378,6 +5484,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| OBS15-01
+| Observability
+| Observability Collectors
+| Verify switch syslogs are available
+| NSRG075
+| reference
+| partial
+|
+
 | [[OBS16-01]]OBS16-01
 | Observability
 | Observability Collectors
@@ -3387,11 +5502,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| OBS16-01
+| Observability
+| Observability Collectors
+| Verify switch kernel logs are available
+| NSRG075
+| reference
+| partial
+|
+
 | [[OBS17-01]]OBS17-01
 | Observability
 | Observability Collectors
 | Verify BMC SEL logs are available
 | OBS17
+| reference
+| full
+|
+
+| OBS17-01
+| Observability
+| Observability Collectors
+| Verify BMC SEL logs are available
+| NSRG084
 | reference
 | full
 |
@@ -3405,6 +5538,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| OBS18-01
+| Observability
+| Observability Collectors
+| Verify host syslogs are available
+| NSRG074
+| reference
+| full
+|
+
 | [[OBS19-01]]OBS19-01
 | Observability
 | Observability Collectors
@@ -3412,6 +5554,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | OBS19
 | reference
 | full
+|
+
+| OBS19-01
+| Observability
+| Observability Collectors
+| Verify VPC Flow logs (all ingress/egress traffic) are available
+| NSRG081
+| reference
+| partial
 |
 
 | [[TELEM01-01]]TELEM01-01
@@ -3432,6 +5583,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| TELEM02-01
+| Observability
+| Telemetry / Data Lakes
+| Read only access to a BMaaS system's serial console
+| NSRG019
+| reference
+| partial
+|
+
 | [[TELEM03-01]]TELEM03-01
 | Observability
 | Telemetry / Data Lakes
@@ -3441,11 +5601,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| TELEM03-01
+| Observability
+| Telemetry / Data Lakes
+| Read only access to a VM serial console
+| NSRG019
+| reference
+| partial
+|
+
 | [[TELEM04-01]]TELEM04-01
 | Observability
 | Telemetry / Data Lakes
 | Verify BMC/Redfish telemetry is accessible via API for GPU metrics not available from the host OS
 | TELEM04
+| reference
+| full
+|
+
+| TELEM04-01
+| Observability
+| Telemetry / Data Lakes
+| Verify BMC/Redfish telemetry is accessible via API for GPU metrics not available from the host OS
+| NSRG085
 | reference
 | full
 |
@@ -3459,11 +5637,29 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| TELEM05-01
+| Observability
+| Telemetry / Data Lakes
+| Verify storage resource capacity metrics are available (used/free/total)
+| NSRG083
+| reference
+| full
+|
+
 | [[TELEM06-01]]TELEM06-01
 | Observability
 | Telemetry / Data Lakes
 | Verify storage performance metrics are available (bandwidth, IOPS, latency)
 | TELEM06
+| reference
+| full
+|
+
+| TELEM06-01
+| Observability
+| Telemetry / Data Lakes
+| Verify storage performance metrics are available (bandwidth, IOPS, latency)
+| NSRG083
 | reference
 | full
 |
@@ -3477,6 +5673,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| TELEM07-01
+| Observability
+| Telemetry / Data Lakes
+| Verify NVLink metrics are available from the GPU perspective (per-link counters, bandwidth utilization)
+| NSRG074
+| reference
+| full
+|
+
 | [[TELEM08-01]]TELEM08-01
 | Observability
 | Telemetry / Data Lakes
@@ -3484,6 +5689,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | TELEM08
 | reference
 | full
+|
+
+| TELEM08-01
+| Observability
+| Telemetry / Data Lakes
+| Verify NVLink metrics are available from the switch perspective (port-level counters, error rates)
+| NSRG033
+| reference
+| partial
 |
 
 | [[SEC12-01]]SEC12-01
@@ -3495,6 +5709,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SEC12-01
+| Security & Identity
+| Network Security
+| Verify BMC management is on a dedicated, restricted network (physically separate or VLAN/VRF-isolated)
+| NSRG004
+| reference
+| partial
+|
+
 | [[SEC12-02]]SEC12-02
 | Security & Identity
 | Network Security
@@ -3502,6 +5725,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | SEC12
 | offtake
 | full
+|
+
+| SEC12-02
+| Security & Identity
+| Network Security
+| Verify BMC interfaces are not reachable from tenant networks
+| NSRG004
+| reference
+| partial
 |
 
 | [[CNP10-01]]CNP10-01
@@ -3513,6 +5745,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| CNP10-01
+| Security & Identity
+| Network Security
+| Verify IPMI is disabled; Redfish over TLS is used with AAA
+| NSRG004
+| reference
+| partial
+|
+
 | [[SEC12-03]]SEC12-03
 | Security & Identity
 | Network Security
@@ -3520,6 +5761,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | SEC12
 | offtake
 | full
+|
+
+| SEC12-03
+| Security & Identity
+| Network Security
+| Verify BMC is only accessible via a hardened bastion (jumphost) server; direct public/corporate network access is blocked
+| NSRG004
+| reference
+| partial
 |
 
 | [[SEC13-01]]SEC13-01
@@ -3549,6 +5799,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | partial
 | Source port is opt-in via required_dimensions, since common security group and ACL implementations cannot match on it.
 
+| SEC15-01
+| Security & Identity
+| Network Security
+| Verify traffic filtering enforces each five-tuple match dimension - an allowed baseline flow succeeds and flows differing only in protocol, source IP, destination IP, or destination port are blocked
+| NSRG041
+| reference
+| partial
+| Source port is opt-in via required_dimensions, since common security group and ACL implementations cannot match on it.
+
 | [[SEC13-02]]SEC13-02
 | Security & Identity
 | Network Security
@@ -3567,12 +5826,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SDN04-04
+| Security & Identity
+| Network Security
+| Verify IB tenant isolation — compute dedicated to NVIDIA is isolated from other customers
+| NSRG038
+| reference
+| full
+|
+
 | [[SDN04-05]]SDN04-05
 | Security & Identity
 | Network Security
 | Verify IB keys are configured: P_Key, Management Key, Aggregation Management Key, VendorSpecific Key, CongestionControl Key, Node2Node Key, Manager2Node Key
 | SDN04
 | offtake
+| full
+|
+
+| SDN04-05
+| Security & Identity
+| Network Security
+| Verify IB keys are configured: P_Key, Management Key, Aggregation Management Key, VendorSpecific Key, CongestionControl Key, Node2Node Key, Manager2Node Key
+| NSRG039
+| reference
 | full
 |
 
@@ -3585,6 +5862,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SEC11-01
+| Security & Identity
+| Network Security
+| Verify hard physical or logical isolation between tenants for network, data, compute, and storage resources
+| NSRG118
+| reference
+| full
+|
+
 | [[SEC01-01]]SEC01-01
 | Security & Identity
 | Authentication
@@ -3592,6 +5878,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | SEC01
 | offtake
 | full
+|
+
+| SEC01-01
+| Security & Identity
+| Authentication
+| Verify user authentication via OIDC for platform services
+| NSRG015
+| reference
+| partial
 |
 
 | [[SEC06-01]]SEC06-01
@@ -3630,6 +5925,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SEC04-02
+| Security & Identity
+| Authorization
+| Assign a minimal role to a user; verify they cannot perform actions outside that role on Compute, Storage, and Network APIs
+| NSRG119
+| reference
+| partial
+|
+
 | [[SEC08-01]]SEC08-01
 | Security & Identity
 | Audit & Logging
@@ -3657,12 +5961,30 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| SEC21-04
+| Security & Identity
+| Hardware Security & Compliance
+| Verify memory sanitization between tenants
+| NSRG111
+| reference
+| full
+|
+
 | [[SEC21-05]]SEC21-05
 | Security & Identity
 | Hardware Security & Compliance
 | Verify SRAM/GPU memory is sanitized between tenants
 | SEC21
 | offtake
+| full
+|
+
+| SEC21-05
+| Security & Identity
+| Hardware Security & Compliance
+| Verify SRAM/GPU memory is sanitized between tenants
+| NSRG111
+| reference
 | full
 |
 
@@ -3681,6 +6003,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | Verify TPM and BIOS are reset during tenant transitions or hardware replacement
 | SEC22
 | offtake
+| full
+|
+
+| SEC21-06
+| Security & Identity
+| Hardware Security & Compliance
+| Verify TPM and BIOS are reset during tenant transitions or hardware replacement
+| NSRG111
+| reference
 | full
 |
 
@@ -3729,6 +6060,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| NET01-01
+| Network Transport
+| Backend Switch Fabric API
+| Query the API for a compute node and verify it returns backend switch IDs (leaf, spine, core)
+| NSRG064
+| reference
+| partial
+|
+
 | [[NET02-02]]NET02-02
 | Network Transport
 | NVLink Domain API
@@ -3736,6 +6076,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | NET02
 | offtake
 | full
+|
+
+| NET02-02
+| Network Transport
+| NVLink Domain API
+| Query the NVLink domain ID for a compute node supporting NVLink
+| NSRG005
+| reference
+| partial
 |
 
 | [[NET04-01]]NET04-01
@@ -3945,6 +6294,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | partial
 |
 
+| SDN29-01
+| Infrastructure and Data Services
+| SDN Controller
+| Verify the Network Operator deployment matches the Launch Kit reference configuration
+| NSRG063
+| reference
+| partial
+|
+
 | [[SDN29-02]]SDN29-02
 | Infrastructure and Data Services
 | SDN Controller
@@ -3969,6 +6327,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | Verify ICMP connectivity between secondary-network pods on every rail
 | ENT-REQ-006
 | network-operator-prd
+| partial
+|
+
+| SDN29-02
+| Infrastructure and Data Services
+| SDN Controller
+| Verify ICMP connectivity between secondary-network pods on every rail
+| NSRG063
+| reference
 | partial
 |
 
@@ -4008,6 +6375,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | partial
 |
 
+| SDN29-03
+| Infrastructure and Data Services
+| SDN Controller
+| Verify pod-to-pod RDMA-CM (rping) connectivity on every rail
+| NSRG063
+| reference
+| partial
+|
+
 | [[SDN29-04]]SDN29-04
 | Infrastructure and Data Services
 | SDN Controller
@@ -4044,6 +6420,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | partial
 |
 
+| SDN29-04
+| Infrastructure and Data Services
+| SDN Controller
+| Verify pod-to-pod RDMA bandwidth (ib_write_bw) meets the reference minimum
+| NSRG063
+| reference
+| partial
+|
+
 | [[SDN29-05]]SDN29-05
 | Infrastructure and Data Services
 | SDN Controller
@@ -4059,6 +6444,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | Verify GPUDirect RDMA (DMA-BUF) bandwidth between GPU pods meets the reference minimum
 | ENT-REQ-008
 | network-operator-prd
+| partial
+|
+
+| SDN29-05
+| Infrastructure and Data Services
+| SDN Controller
+| Verify GPUDirect RDMA (DMA-BUF) bandwidth between GPU pods meets the reference minimum
+| NSRG063
+| reference
 | partial
 |
 
@@ -4088,5 +6482,23 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | offtake
 | partial
 | Corroborates supplied provisioning ranges and fresh allocations; does not prove cluster reconfiguration or provider network range APIs.
+
+| K8S31-01
+| Workload Orchestration
+| Managed Kubernetes Control Plane
+| Verify configured service, node and pod ranges against live control-plane ranges and fresh allocations
+| NSRG030
+| reference
+| partial
+| Corroborates supplied provisioning ranges and fresh allocations; does not prove cluster reconfiguration or provider network range APIs.
+
+| [[SEC30-01]]SEC30-01
+| Security & Identity
+| Network Security
+| Verify traffic across the tenant-to-provider boundary is default-deny, with an explicitly allowed positive-control flow succeeding
+| NSRG041
+| reference
+| full
+|
 
 |===

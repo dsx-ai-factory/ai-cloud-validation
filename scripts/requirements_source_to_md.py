@@ -35,6 +35,7 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 REQ_DIR = REPO_ROOT / "docs" / "requirements"
+MATRIX = REQ_DIR / "test-requirements-matrix.yaml"
 DEFAULT_SOURCES = [
     REQ_DIR / "offtake-requirements.yaml",
     REQ_DIR / "software-reference-requirements.yaml",
@@ -94,13 +95,64 @@ def render_offtake(doc: dict[str, Any], src_name: str) -> str:
     return "\n".join(out) + "\n"
 
 
+def matrix_tests_by_req(source: str) -> dict[str, list[str]]:
+    """Return ``req_id -> [test_id, ...]`` for one source, from the traceability matrix."""
+    matrix = yaml.safe_load(MATRIX.read_text(encoding="utf-8")) if MATRIX.exists() else {}
+    tests: dict[str, list[str]] = {}
+    for mapping in (matrix or {}).get("mappings", []):
+        for req in mapping.get("requirements") or []:
+            if req.get("source") == source:
+                tests.setdefault(req.get("req_id", ""), []).append(mapping["test_id"])
+    return tests
+
+
+def test_list(test_ids: list[str]) -> str:
+    """Format test ids for a table cell."""
+    return ", ".join(f"`{t}`" for t in sorted(test_ids))
+
+
 def render_reference(doc: dict[str, Any], src_name: str) -> str:
-    """Render the reference listing, grouped by domain -> component."""
+    """Render the reference listing, grouped by domain -> component.
+
+    Guide statements (entries with an ``anchor`` and no ``nsrg``) quote the
+    guide and link to its section. Each is followed by the sub-requirements
+    whose ``nsrg`` names it. Entries with neither are listed last. Mapped
+    tests come from the traceability matrix.
+    """
     out = [GENERATED_BANNER.format(src=src_name), "", f"# {doc.get('title', 'Software Reference Requirements')}", ""]
     if doc.get("preamble"):
         out += [doc["preamble"], ""]
+    document = doc.get("document", "")
+    if document:
+        out += [
+            f"> Structured source of record: `{src_name}` (version {doc.get('version', 'n/a')}).",
+            f"> `NSRG` requirements quote [the guide]({document}); rows marked ↳ are sub-requirements",
+            "> written from test summaries. Tests come from the traceability matrix.",
+            "> Edit the YAML, not this file.",
+            "",
+        ]
+    tests = matrix_tests_by_req(doc.get("source", "reference"))
+    reqs = doc.get("requirements", [])
+
+    def parents(r: dict[str, Any]) -> list[str]:
+        value = r.get("nsrg") or []
+        return [value] if isinstance(value, str) else list(value)
+
+    children: dict[str, list[dict[str, Any]]] = {}
+    for r in reqs:
+        for parent in parents(r):
+            children.setdefault(parent, []).append(r)
+    guide = [r for r in reqs if r.get("anchor") and not parents(r)]
+    unlinked = [r for r in reqs if not r.get("anchor") and not parents(r)]
+
+    def row(r: dict[str, Any], req_id: str, section: str) -> str:
+        return (
+            f"| {req_id} | {cell(r.get('description'))} | {cell(section)} "
+            f"| {test_list(tests.get(r.get('req_id', ''), []))} |"
+        )
+
     domain = component = None
-    for r in doc.get("requirements", []):
+    for r in guide:
         if r.get("domain") != domain:
             domain = r.get("domain")
             heading(out, f"## {domain}")
@@ -109,13 +161,23 @@ def render_reference(doc: dict[str, Any], src_name: str) -> str:
             component = r.get("component")
             heading(out, f"### {component}")
             out += [
-                "| Req ID | Requirement Area | Description | Reference Mapping | Covers test | Status |",
-                "| :----- | :--------------- | :---------- | :---------------- | :---------- | :----- |",
+                "| Req ID | Description | Section | Tests |",
+                "| :----- | :---------- | :------ | :---- |",
             ]
-        out.append(
-            f"| {cell(r.get('req_id'))} | {cell(r.get('component'))} | {cell(r.get('description'))} "
-            f"| {cell(r.get('reference_mapping'))} | `{cell(r.get('covers_test'))}` | {cell(r.get('status'))} |"
-        )
+        section = f"[{r.get('component')}]({document}#{r['anchor']})" if document else r.get("component", "")
+        out.append(row(r, cell(r.get("req_id")), section))
+        for child in children.get(r.get("req_id", ""), []):
+            out.append(row(child, f"↳ {cell(child.get('req_id'))}", ""))
+    if unlinked:
+        heading(out, "## Not in the guide")
+        out += [
+            "Sub-requirements with no matching guide statement.",
+            "",
+            "| Req ID | Description | Reference Mapping | Tests |",
+            "| :----- | :---------- | :---------------- | :---- |",
+        ]
+        for r in unlinked:
+            out.append(row(r, cell(r.get("req_id")), r.get("reference_mapping", "")))
     return "\n".join(out) + "\n"
 
 

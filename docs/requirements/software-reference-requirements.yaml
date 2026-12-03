@@ -2,46 +2,771 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Software reference requirements - structured source of record.
-# Derived from the NCP Software Reference Guide (NSRG). Render to Markdown
+# Requirements quoted from the NCP Software Reference Guide (NSRG) v0.7
+# (docs/references/ncp-software-reference-guide-v0.7.md) as NSRG001+, in
+# document order; `anchor` links to the guide section. The other entries
+# are sub-requirements written from test summaries; `nsrg` names the guide
+# statement each one implements. Render to Markdown
 # with make plan (scripts/requirements_source_to_md.py).
 
 source: reference
 title: Software Reference Requirements
-preamble: This document lists requirements derived from the *NCP Software Reference Guide* (NSRG).
+document: ../references/ncp-software-reference-guide-v0.7.md
+version: '0.7'
+preamble: This document lists requirements from the *NCP Software Reference Guide* (NSRG) v0.7.
 requirements:
+  - req_id: NSRG001
+    domain: Introduction
+    component: Introduction
+    description: This document outlines a software architecture (called the NCP Software Reference Guide) intended to help NVIDIA Cloud Partners (NCPs) - sometimes called operators - build a performant, cost-effective, multi-tenant infrastructure stack for large scale AI training and inference workloads.
+    anchor: introduction
+    status: ''
+  - req_id: NSRG002
+    domain: Introduction
+    component: Introduction
+    description: This term refers to a CSP-like (Cloud Service Provider) elastic cloud environment where compute, networking and storage resources are allocated in an on-demand model and not statically allocated.
+    anchor: introduction
+    status: ''
+  - req_id: NSRG003
+    domain: Data Center Architecture
+    component: Networking
+    description: There are four unique networks within the NVIDIA NCP HWRA data center.
+    anchor: networking
+    status: ''
+  - req_id: NSRG004
+    domain: Data Center Architecture
+    component: Networking
+    description: 'SMN - Secure Management Network: This out-of-band management network provides a secure and high reliability network to configure and manage the entire data center.'
+    anchor: networking
+    status: ''
+  - req_id: NSRG005
+    domain: Data Center Architecture
+    component: Networking
+    description: NVLink - Also known as scale up, this is the high bandwidth domain within a single rack providing local GPU to GPU communication. One domain per GPU rack.
+    anchor: networking
+    status: ''
+  - req_id: NSRG006
+    domain: Data Center Architecture
+    component: Storage
+    description: The NCP Software Reference Guide assumes most infrastructure providers will provide access to remote block, high speed file system, and object storage as there are well known uses for all three across a variety of AI workloads.
+    anchor: storage
+    status: ''
+  - req_id: NSRG007
+    domain: Data Center Architecture
+    component: Data Center View
+    description: 'DC Edge Cluster: Networking interface to the outside world including firewalls'
+    anchor: data-center-view
+    status: ''
+  - req_id: NSRG008
+    domain: NCP Software Reference Guide Introduction
+    component: Tenant Compute View
+    description: Infrastructure-as-a-Service (IaaS) - This layer is responsible for both Bare Metal (BM) and Virtual Machines (VM) as consumable infrastructure - An NCP may choose to offer just bare metal, just virtual machines or both depending on their needs.
+    anchor: tenant-compute-view
+    status: ''
+  - req_id: NSRG009
+    domain: NCP Software Reference Guide Introduction
+    component: Tenant Compute View
+    description: While in the ideal world this implies a robust service that responds to User Interface (UI) or Application Programming Interface (API) calls and creates isolated and fully sanitized resources, this can also be any process that can define and create infrastructure for a tenant.
+    anchor: tenant-compute-view
+    status: ''
+  - req_id: NSRG010
+    domain: NCP Software Reference Guide Introduction
+    component: Tenant Compute View
+    description: The managed K8s solution provides the end user with all the advantages of K8s (extensibility, modularity, API driven, auto-scaling, simplified scheduling, etc) while providing the operational abstraction and automation of a managed service.
+    anchor: tenant-compute-view
+    status: ''
+  - req_id: NSRG011
+    domain: NCP Software Reference Guide Introduction
+    component: Tenant Compute View
+    description: It handles job queuing, prioritization, and execution, making it the backbone of many supercomputers and research clusters.
+    anchor: tenant-compute-view
+    status: ''
+  - req_id: NSRG012
+    domain: NCP Software Reference Guide Introduction
+    component: Tenant Compute View
+    description: These workloads (business logic, load balancers, database service, etc) must be serviced as first-class citizens by the NCP software stack and may garner different choices.
+    anchor: tenant-compute-view
+    status: ''
+  - req_id: NSRG013
+    domain: Infrastructure-as-a-Service Architecture
+    component: Cloud Control Plane (CCP)
+    description: The Cloud Control Plane, which is sometimes called a Cloud Management System (CMS) or Cloud Management Platform (CMP), is the public facing control plane for the IaaS environment. It provides users and administrators an interface to provision and manage compute, networking, and storage.
+    anchor: cloud-control-plane-ccp
+    status: ''
+  - req_id: NSRG014
+    domain: Infrastructure-as-a-Service Architecture
+    component: Cloud Control Plane (CCP)
+    description: Provides the control plane API / UI to admins and users
+    anchor: cloud-control-plane-ccp
+    status: ''
+  - req_id: NSRG015
+    domain: Infrastructure-as-a-Service Architecture
+    component: Cloud Control Plane (CCP)
+    description: Authenticates and authorizes access via IAM (Identity and Access Management)
+    anchor: cloud-control-plane-ccp
+    status: ''
+  - req_id: NSRG016
+    domain: Infrastructure-as-a-Service Architecture
+    component: Cloud Control Plane (CCP)
+    description: Enforces per-tenant quotas
+    anchor: cloud-control-plane-ccp
+    status: ''
+  - req_id: NSRG017
+    domain: Infrastructure-as-a-Service Architecture
+    component: Compute Service
+    description: Instance Lifecycle (create, start/stop, terminate, reboot, placement)
+    anchor: compute-service
+    status: ''
+  - req_id: NSRG018
+    domain: Infrastructure-as-a-Service Architecture
+    component: Compute Service
+    description: Instance Management (ex. Get VM Status, Attach Volume)
+    anchor: compute-service
+    status: ''
+  - req_id: NSRG019
+    domain: Infrastructure-as-a-Service Architecture
+    component: Compute Service
+    description: Monitor Instance (get logs, get metrics)
+    anchor: compute-service
+    status: ''
+  - req_id: NSRG020
+    domain: Infrastructure-as-a-Service Architecture
+    component: Compute Service
+    description: Instance Networking (Assign IP to Instance, attach virtual NIC to instance)
+    anchor: compute-service
+    status: ''
+  - req_id: NSRG021
+    domain: Infrastructure-as-a-Service Architecture
+    component: Compute Service
+    description: Sanitize compute resources between tenants
+    anchor: compute-service
+    status: ''
+  - req_id: NSRG022
+    domain: Infrastructure-as-a-Service Architecture
+    component: Compute Service
+    description: The Compute Service must deal with things like instance placement to optimize network traffic and proximity to other tenant resources, bin-packing VMs into the physical machines, managing Compute Service-managed (active) machine inventory and status, keeping firmware up-to-date, keeping hypervisors / OSes patched, and many other things.
+    anchor: compute-service
+    status: ''
+  - req_id: NSRG023
+    domain: Infrastructure-as-a-Service Architecture
+    component: Compute Service
+    description: This includes the initial discovery and ingestion of the physical machines into the database, running the placement algorithm to decide which to provision (VM-enabled or BM), provisioning the physical machines, and wiping the machines between tenants.
+    anchor: compute-service
+    status: ''
+  - req_id: NSRG024
+    domain: Infrastructure-as-a-Service Architecture
+    component: Compute Service
+    description: It also does firmware updates, BMC management, IP allocation, OS installs, and several other requirements.
+    anchor: compute-service
+    status: ''
+  - req_id: NSRG025
+    domain: Infrastructure-as-a-Service Architecture
+    component: Compute Service
+    description: Instance Database - maintains information on all physical machines and instances that it manages.
+    anchor: compute-service
+    status: ''
+  - req_id: NSRG026
+    domain: Infrastructure-as-a-Service Architecture
+    component: Compute Service
+    description: VM Control Plane - This is responsible for receiving BM machines from the Machine Lifecycle Manager and responding to any virtualized instance requests from the CCP.
+    anchor: compute-service
+    status: ''
+  - req_id: NSRG027
+    domain: Infrastructure-as-a-Service Architecture
+    component: Compute Service
+    description: The provision agent can be used to test the node, update all the firmware on the platform, and install a Bare Metal image (tenant OS and cloud-init configuration) or Virtual Machine image (base OS/hypervisor + core components).
+    anchor: compute-service
+    status: ''
+  - req_id: NSRG028
+    domain: Infrastructure-as-a-Service Architecture
+    component: Software Defined Network (SDN) Layer
+    description: This is crucial for a data center being operated to provide dynamic compute-on-demand services, with the SDN layer enabling automation, scalability, and multi-tenant isolation.
+    anchor: software-defined-network-sdn-layer
+    status: ''
+  - req_id: NSRG029
+    domain: Infrastructure-as-a-Service Architecture
+    component: Software Defined Network (SDN) Layer
+    description: Provides the control plane API to define the logical network
+    anchor: software-defined-network-sdn-layer
+    status: ''
+  - req_id: NSRG030
+    domain: Infrastructure-as-a-Service Architecture
+    component: Software Defined Network (SDN) Layer
+    description: Handles the book keeping aspects of the API calls (e.g. assigning VPC ID & CIDR, creates database entries, allocates VNIs, etc)
+    anchor: software-defined-network-sdn-layer
+    status: ''
+  - req_id: NSRG031
+    domain: Infrastructure-as-a-Service Architecture
+    component: Software Defined Network (SDN) Layer
+    description: Does IP Address Management (IPAM) and provides DHCP Service
+    anchor: software-defined-network-sdn-layer
+    status: ''
+  - req_id: NSRG032
+    domain: Infrastructure-as-a-Service Architecture
+    component: Software Defined Network (SDN) Layer
+    description: 'Switch OS’s: MLNX-OS for the IB Switches and Cumulus for the Spectrum Switches to manage network operations in a Linux-based OS.'
+    anchor: software-defined-network-sdn-layer
+    status: ''
+  - req_id: NSRG033
+    domain: Infrastructure-as-a-Service Architecture
+    component: Software Defined Network (SDN) Layer
+    description: NMX-Controller and NMX-Telemetry run on the switch node while NMX-M can aggregate the management of a cluster of NVLink switches.
+    anchor: software-defined-network-sdn-layer
+    status: ''
+  - req_id: NSRG034
+    domain: Infrastructure-as-a-Service Architecture
+    component: Software Defined Network (SDN) Layer
+    description: UFM - similar to NMX-M for NVLink, UFM is the control and management plane for an IB fabric.
+    anchor: software-defined-network-sdn-layer
+    status: ''
+  - req_id: NSRG035
+    domain: Infrastructure-as-a-Service Architecture
+    component: Creating VPCs
+    description: As described, the primary role of the SDN controller is to build the intended VPCs based on the network manager requests.
+    anchor: creating-vpcs
+    status: ''
+  - req_id: NSRG036
+    domain: Infrastructure-as-a-Service Architecture
+    component: Creating VPCs
+    description: To correctly create a VPC for one or more tenants, it is imperative to partition all three networks a tenant can access.
+    anchor: creating-vpcs
+    status: ''
+  - req_id: NSRG037
+    domain: Infrastructure-as-a-Service Architecture
+    component: Creating VPCs
+    description: The SDN Controller is responsible for configuring the network overlay offload functionality (e.g. VxLAN or GENEVE) for the tenant VPC in the DPU via SMN issued commands.
+    anchor: creating-vpcs
+    status: ''
+  - req_id: NSRG038
+    domain: Infrastructure-as-a-Service Architecture
+    component: Creating VPCs
+    description: For Infiniband, the IB switches support the concept of a Partition Key, or PKEY. This is a 16-bit key that effectively identifies which VPC to send the IB packet on.
+    anchor: creating-vpcs
+    status: ''
+  - req_id: NSRG039
+    domain: Infrastructure-as-a-Service Architecture
+    component: Creating VPCs
+    description: The specific queue-pair to VPC/PKEY mapping is configured by the subnet manager of UFM.
+    anchor: creating-vpcs
+    status: ''
+  - req_id: NSRG040
+    domain: Infrastructure-as-a-Service Architecture
+    component: Other Network Constructs to Consideration
+    description: The Shared Services Network (or Shared Network for short) provides access to shared operational services like a container/image registry, IAM Gateway, and monitoring/ logging.
+    anchor: other-network-constructs-to-consideration
+    status: ''
+  - req_id: NSRG041
+    domain: Infrastructure-as-a-Service Architecture
+    component: Other Network Constructs to Consideration
+    description: Hence, it must be configured to only allow inbound traffic from all tenants to a shared service and the resulting return traffic from the service to the requesting tenant. But all tenant-to-tenant traffic must be blocked.
+    anchor: other-network-constructs-to-consideration
+    status: ''
+  - req_id: NSRG042
+    domain: Infrastructure-as-a-Service Architecture
+    component: Other Network Constructs to Consideration
+    description: Like the Shared Network, the Metadata Network is a very specific shared service to primarily support boot-time configuration of BMs, VMs, and k8s workers. So services like iPXE, cloud-init, DHCP, and kubelet registration would run here.
+    anchor: other-network-constructs-to-consideration
+    status: ''
+  - req_id: NSRG043
+    domain: Infrastructure-as-a-Service Architecture
+    component: Other Network Constructs to Consideration
+    description: The NVLink switch operates very much like an Infiniband switch from the perspective of a tenant network. It uses the same construct of a PKEY to map to VPCs.
+    anchor: other-network-constructs-to-consideration
+    status: ''
+  - req_id: NSRG044
+    domain: Infrastructure-as-a-Service Architecture
+    component: Other Network Constructs to Consideration
+    description: The first, and the recommended path, is to use the switch management-plane service NMX-M to program the PKEY mapping across all of the different NVSwitches for the VPC.
+    anchor: other-network-constructs-to-consideration
+    status: ''
+  - req_id: NSRG045
+    domain: Infrastructure-as-a-Service Architecture
+    component: Storage Systems and Software Defined Storage (SDS) Layer
+    description: Persistent provides access to a mix of block, file, and object storage across the network. The SDS is responsible for managing the provisioning, pooling, and scaling of these three types of storage.
+    anchor: storage-systems-and-software-defined-storage-sds-layer
+    status: ''
+  - req_id: NSRG046
+    domain: Infrastructure-as-a-Service Architecture
+    component: Storage Systems and Software Defined Storage (SDS) Layer
+    description: Provides the northbound APIs (CreateVolume, DeleteVolume, SetPolicy, etc)
+    anchor: storage-systems-and-software-defined-storage-sds-layer
+    status: ''
+  - req_id: NSRG047
+    domain: Infrastructure-as-a-Service Architecture
+    component: Storage Systems and Software Defined Storage (SDS) Layer
+    description: Provides the Policy Engine to enforce quotas, QoS, and security
+    anchor: storage-systems-and-software-defined-storage-sds-layer
+    status: ''
+  - req_id: NSRG048
+    domain: Infrastructure-as-a-Service Architecture
+    component: Storage Systems and Software Defined Storage (SDS) Layer
+    description: Namespace Manager to track the logical view of storage
+    anchor: storage-systems-and-software-defined-storage-sds-layer
+    status: ''
+  - req_id: NSRG049
+    domain: Infrastructure-as-a-Service Architecture
+    component: Storage Systems and Software Defined Storage (SDS) Layer
+    description: Detect failures and manage recovery, manage upgrades, etc.
+    anchor: storage-systems-and-software-defined-storage-sds-layer
+    status: ''
+  - req_id: NSRG050
+    domain: Infrastructure-as-a-Service Architecture
+    component: Storage Systems and Software Defined Storage (SDS) Layer
+    description: Beyond SDS controller and cluster orchestrator, there are the actual storage targets (like VAST, WEKA, Lustre, NFS, etc) and potential data plane services (snapshots, data imports, etc).
+    anchor: storage-systems-and-software-defined-storage-sds-layer
+    status: ''
+  - req_id: NSRG051
+    domain: 'Container-as-a-Service: Kubernetes'
+    component: 'Container-as-a-Service: Kubernetes'
+    description: Kubernetes is the foundational orchestration layer for both AI training and inference when workloads are packaged as containers (e.g. NVIDIA NIM or custom ML containers).
+    anchor: container-as-a-service-kubernetes
+    status: ''
+  - req_id: NSRG052
+    domain: 'Container-as-a-Service: Kubernetes'
+    component: Kubernetes Usage and Personas in ML/AI
+    description: 'Hosting K8s-native control planes that use Custom Resource Definitions (CRDs) for APIs: Operators extend Kubernetes functionality, leveraging CRDs to manage services.'
+    anchor: kubernetes-usage-and-personas-in-mlai
+    status: ''
+  - req_id: NSRG053
+    domain: 'Container-as-a-Service: Kubernetes'
+    component: Kubernetes Usage and Personas in ML/AI
+    description: The overall orchestration should be a dedicated per-tenant k8s clusters or similar use-case appropriate isolation mechanism.
+    anchor: kubernetes-usage-and-personas-in-mlai
+    status: ''
+  - req_id: NSRG054
+    domain: 'Container-as-a-Service: Kubernetes'
+    component: Kubernetes Usage and Personas in ML/AI
+    description: 'Observability: Cloud Native tools such as OpenTelemetry and Prometheus are critical for monitoring load, access rates, response latency, and model performance to detect drift and ensure reliability.'
+    anchor: kubernetes-usage-and-personas-in-mlai
+    status: ''
+  - req_id: NSRG055
+    domain: 'Container-as-a-Service: Kubernetes'
+    component: Kubernetes Usage and Personas in ML/AI
+    description: Node health can be monitored in-band by the Node Problem Detector (NPD) and out-of-band by embedded hardware systems management agents.
+    anchor: kubernetes-usage-and-personas-in-mlai
+    status: ''
+  - req_id: NSRG056
+    domain: 'Container-as-a-Service: Kubernetes'
+    component: Kubernetes Usage and Personas in ML/AI
+    description: In the event of a node failure, NVIDIA GPU health and diagnostic tools can be automated to collect information on the underlying hardware.
+    anchor: kubernetes-usage-and-personas-in-mlai
+    status: ''
+  - req_id: NSRG057
+    domain: 'Container-as-a-Service: Kubernetes'
+    component: Kubernetes Usage and Personas in ML/AI
+    description: 'Security (DevSecOps, immutable infrastructure, and policy-as-code): Containerizing AI models as Open Container Initiative (OCI) artifacts facilitates hosting in registries, enables caching, and allows the application of software supply chain best practices such as artifact signing, validation, attestation, and aligning with immutable infrastructure and DevSecOps principles.'
+    anchor: kubernetes-usage-and-personas-in-mlai
+    status: ''
+  - req_id: NSRG058
+    domain: 'Container-as-a-Service: Kubernetes'
+    component: Kubernetes Usage and Personas in ML/AI
+    description: For security at the platform layer, policy enforcement tools like Kyverno ensure containerized workloads run with least privilege.
+    anchor: kubernetes-usage-and-personas-in-mlai
+    status: ''
+  - req_id: NSRG059
+    domain: 'Container-as-a-Service: Kubernetes'
+    component: Kubernetes Usage and Personas in ML/AI
+    description: Abstracts k8s CP nodes such that cloud consumers need only specify the required high-availability and/or scalability for the k8s control plane.
+    anchor: kubernetes-usage-and-personas-in-mlai
+    status: ''
+  - req_id: NSRG060
+    domain: 'Container-as-a-Service: Kubernetes'
+    component: Kubernetes Usage and Personas in ML/AI
+    description: Supports k8s version 1.34 or later which enables Dynamic Resource Allocation (DRA) for flexible GPU sharing and allocation, plus support for IMEX in rack-scale GPU clusters.
+    anchor: kubernetes-usage-and-personas-in-mlai
+    status: ''
+  - req_id: NSRG061
+    domain: 'Container-as-a-Service: Kubernetes'
+    component: Kubernetes Usage and Personas in ML/AI
+    description: Allows cloud consumers to bring their own GPU-optimized node OS or offers to provide one that integrates with other managed services.
+    anchor: kubernetes-usage-and-personas-in-mlai
+    status: ''
+  - req_id: NSRG062
+    domain: 'Container-as-a-Service: Kubernetes'
+    component: Kubernetes Usage and Personas in ML/AI
+    description: Supports managed-node groups and/or cluster node autoscaling such as Karpenter.sh.
+    anchor: kubernetes-usage-and-personas-in-mlai
+    status: ''
+  - req_id: NSRG063
+    domain: 'Container-as-a-Service: Kubernetes'
+    component: Kubernetes Usage and Personas in ML/AI
+    description: Provides industry-standard integration with high-performance storage (CSI) and networking (CNI) optimized for the cloud provider’s storage and network services.
+    anchor: kubernetes-usage-and-personas-in-mlai
+    status: ''
+  - req_id: NSRG064
+    domain: 'Container-as-a-Service: Kubernetes'
+    component: Kubernetes Usage and Personas in ML/AI
+    description: Supports topology discovery for k8s worker nodes in rail-aligned clusters. This enables topology-aware gang-scheduling for distributed training and disaggregated inference workloads.
+    anchor: kubernetes-usage-and-personas-in-mlai
+    status: ''
+  - req_id: NSRG065
+    domain: 'Container-as-a-Service: Kubernetes'
+    component: Kubernetes Usage and Personas in ML/AI
+    description: Complies with CNCF certification for K8s distribution
+    anchor: kubernetes-usage-and-personas-in-mlai
+    status: ''
+  - req_id: NSRG066
+    domain: 'Container-as-a-Service: Kubernetes'
+    component: K8s-Native ML/AI Frameworks and Tools
+    description: It implements individual microservices for each stage of the ML lifecycle, using components like the Kubeflow Training Operator for distributed training, and k8s-native Dynamo for model serving.
+    anchor: k8s-native-mlai-frameworks-and-tools
+    status: ''
+  - req_id: NSRG067
+    domain: 'Container-as-a-Service: Kubernetes'
+    component: Kubernetes Architecture for ML/AI
+    description: Kubernetes manages the allocation of GPUs (with RoCE NICs) that require virtualization support, drivers, and sharing capabilities.
+    anchor: kubernetes-architecture-for-mlai
+    status: ''
+  - req_id: NSRG068
+    domain: 'Container-as-a-Service: Kubernetes'
+    component: Kubernetes Architecture for ML/AI
+    description: NVIDIA technologies such as Multi-Instance GPU (MIG) and Multi-Process Service (MPS) further enhance GPU utilization by partitioning a single physical GPU into independent instances thus allowing efficient sharing of resources.
+    anchor: kubernetes-architecture-for-mlai
+    status: ''
+  - req_id: NSRG069
+    domain: 'Container-as-a-Service: Kubernetes'
+    component: Kubernetes Architecture for ML/AI
+    description: The Kubernetes scheduler is evolving to better support GPU sharing and multi-tenancy, with APIs for remote (non node-local) resources such as Multi-Node NVLink accessed IMEX.
+    anchor: kubernetes-architecture-for-mlai
+    status: ''
+  - req_id: NSRG070
+    domain: 'Container-as-a-Service: Kubernetes'
+    component: Kubernetes Architecture for ML/AI
+    description: High bandwidth and low latency networking is crucial for data transfer and model synchronization during distributed training. Kubernetes Container Storage and Network interfaces offer standard interfaces to abstract integration.
+    anchor: kubernetes-architecture-for-mlai
+    status: ''
+  - req_id: NSRG071
+    domain: AI Platform-as-a-Service
+    component: AI Platform-as-a-Service
+    description: There are many examples, like Amazon Sagemaker, Redhat Inference Server, NVIDIA NIMs and NEMO, Skypilot, SLURM (and Slinky), Run:AI and more.
+    anchor: ai-platform-as-a-service
+    status: ''
+  - req_id: NSRG072
+    domain: Telemetry & Observability
+    component: Telemetry & Observability
+    description: This information is harvested across the AI data center and is normalized and correlated through an OpenTelemetry (OTel) pipeline before they follow a hot path (operational) observability backend and a cold path (analytical) observability backend.
+    anchor: telemetry--observability
+    status: ''
+  - req_id: NSRG073
+    domain: Telemetry & Observability
+    component: Telemetry & Observability
+    description: Correlation is critical (via timestamps, resource IDs, Trace IDs) in order to relate the different signals to each other and to accurately relate it to a tenant or a service.
+    anchor: telemetry--observability
+    status: ''
+  - req_id: NSRG074
+    domain: Telemetry & Observability
+    component: Data Generation and Node Collection Layer
+    description: Applications write to stdout and the underlying runtimes collect (e.g. systemd-journald or K8s Container Runtime Interface or CRI). Other system metrics - such as GPU telemetry - are gathered by node agents like DCGM Exporter.
+    anchor: data-generation-and-node-collection-layer
+    status: ''
+  - req_id: NSRG075
+    domain: Telemetry & Observability
+    component: Data Generation and Node Collection Layer
+    description: 'Network Infrastructure: All of the different networking equipment expose telemetry via gNMI or OpenConfig. These signals capture fabric health, congestion, utilization and others key to operating training or inference workloads.'
+    anchor: data-generation-and-node-collection-layer
+    status: ''
+  - req_id: NSRG076
+    domain: Telemetry & Observability
+    component: Ingestion and Processing Layer
+    description: The OTEL Agent running at the node forwards the normalized telemetry to the OTEL Collector Gateway.
+    anchor: ingestion-and-processing-layer
+    status: ''
+  - req_id: NSRG077
+    domain: Telemetry & Observability
+    component: 'Hot Path: Operational Observability'
+    description: The hot path supports real-time monitoring, incident response, and operational dashboards.
+    anchor: hot-path-operational-observability
+    status: ''
+  - req_id: NSRG078
+    domain: Telemetry & Observability
+    component: 'Hot Path: Operational Observability'
+    description: Hot-path data is typically retained for 1–2 weeks, optimized for high-performance queries, alerting, and fast troubleshooting.
+    anchor: hot-path-operational-observability
+    status: ''
+  - req_id: NSRG079
+    domain: Telemetry & Observability
+    component: Observability Principles
+    description: Identify which information to share from the IOD to the TD to help tenants debug
+    anchor: observability-principles
+    status: ''
+  - req_id: NSRG080
+    domain: Telemetry & Observability
+    component: Observability Principles
+    description: Hardware and infrastructure telemetry form the universal observability baseline across all NCP deployment models.
+    anchor: observability-principles
+    status: ''
+  - req_id: NSRG081
+    domain: Telemetry & Observability
+    component: Service Model Reality
+    description: 'Network Telemetry (visible in: HWaaS, BMaaS, VMaaS, K8s-aaS, PaaS)'
+    anchor: service-model-reality
+    status: ''
+  - req_id: NSRG082
+    domain: Telemetry & Observability
+    component: Service Model Reality
+    description: 'Service control plane telemetry (visible in: HWaaS, BMaaS, VMaaS, K8s-aaS, PaaS)'
+    anchor: service-model-reality
+    status: ''
+  - req_id: NSRG083
+    domain: Telemetry & Observability
+    component: Service Model Reality
+    description: 'Storage backend telemetry (visible in: HWaaS, BMaaS, VMaaS, K8s-aaS, PaaS)'
+    anchor: service-model-reality
+    status: ''
+  - req_id: NSRG084
+    domain: Telemetry & Observability
+    component: Service Model Reality
+    description: 'System Event Logs (SEL) (visible in: HWaaS, BMaaS, VMaaS, K8s-aaS, PaaS)'
+    anchor: service-model-reality
+    status: ''
+  - req_id: NSRG085
+    domain: Telemetry & Observability
+    component: Service Model Reality
+    description: 'BMC/Redfish/IPMI Telemetry (visible in: HWaaS, BMaaS, VMaaS, K8s-aaS, PaaS)'
+    anchor: service-model-reality
+    status: ''
+  - req_id: NSRG086
+    domain: Telemetry & Observability
+    component: Service Model Reality
+    description: 'Hypervisor/host telemetry (visible in: VMaaS; K8s-aaS and PaaS if running on a VM)'
+    anchor: service-model-reality
+    status: ''
+  - req_id: NSRG087
+    domain: Telemetry & Observability
+    component: Service Model Reality
+    description: 'GPU telemetry (visible in: K8s-aaS, PaaS)'
+    anchor: service-model-reality
+    status: ''
+  - req_id: NSRG088
+    domain: Telemetry & Observability
+    component: Telemetry & Logs Common Use Cases
+    description: 'VMaaS: Kernel logs'
+    anchor: telemetry--logs-common-use-cases
+    status: ''
+  - req_id: NSRG089
+    domain: Telemetry & Observability
+    component: What Good Looks Like
+    description: Hardware failures can be diagnosed from collected telemetry
+    anchor: what-good-looks-like
+    status: ''
+  - req_id: NSRG090
+    domain: Telemetry & Observability
+    component: What Good Looks Like
+    description: Logs persist beyond node lifecycle events
+    anchor: what-good-looks-like
+    status: ''
+  - req_id: NSRG091
+    domain: Break-Fix Architecture
+    component: Break-Fix Architecture
+    description: Ensure healthy cluster hand-off from cloud provider to tenant
+    anchor: break-fix-architecture
+    status: ''
+  - req_id: NSRG092
+    domain: Break-Fix Architecture
+    component: Break Fix
+    description: 'Continuous in-band Node Health Checks: This requires the tenant to run a set of health checks on a regular heart beat to inform the break-fix system on the overall health of each note.'
+    anchor: break-fix
+    status: ''
+  - req_id: NSRG093
+    domain: Break-Fix Architecture
+    component: Break Fix
+    description: Many issues can be handled without removing the node from circulation, such as doing a PCIe GPU reset.
+    anchor: break-fix
+    status: ''
+  - req_id: NSRG094
+    domain: Break-Fix Architecture
+    component: Break Fix
+    description: 'Node Return: If the node health checks identify an issue that cannot be remediated while in the tenant''s possession, the tenant must agree to return the node to the IOD domain for further action.'
+    anchor: break-fix
+    status: ''
+  - req_id: NSRG095
+    domain: Break-Fix Architecture
+    component: Break Fix
+    description: 'Initial Node Validation: A key principle is to make sure that the IaaS service always delivers a known-good-node to the tenant upon initial vending.'
+    anchor: break-fix
+    status: ''
+  - req_id: NSRG096
+    domain: Break-Fix Architecture
+    component: Break Fix
+    description: Some examples of offline checks to the platform or data lake could be BMC query for node thermals, DPU heartbeat, and log file monitoring to find indications of issues.
+    anchor: break-fix
+    status: ''
+  - req_id: NSRG097
+    domain: Break-Fix Architecture
+    component: Break Fix
+    description: 'Node Remediation: When a node issue is identified by any mechanism, process the node (in as automated a way as possible) to remove the node from circulation, get it health, and put back into circulation'
+    anchor: break-fix
+    status: ''
+  - req_id: NSRG098
+    domain: Break-Fix Architecture
+    component: Node Level Health Checks
+    description: For the NCP Software Reference Guide architecture, no specific tool integration is assumed, but it is assumed that NVIDIA’s Data Center GPU Manager (DCGM) entity is used.
+    anchor: node-level-health-checks
+    status: ''
+  - req_id: NSRG099
+    domain: Break-Fix Architecture
+    component: Node Level Health Checks
+    description: As health issues are detected, the health check entities will report back to the break-fix control plane to take action.
+    anchor: node-level-health-checks
+    status: ''
+  - req_id: NSRG100
+    domain: Performance Requirements
+    component: Performance Requirements
+    description: To meet the performance demands of multi-node AI workloads, it is important that the workload have native access to networking, GPUs and storage. This is regardless of whether operating as Bare Metal, K8s on Linux, or within a VM.
+    anchor: performance-requirements
+    status: ''
+  - req_id: NSRG101
+    domain: Performance Requirements
+    component: Virtual Machine Networking
+    description: When running containers or VMs, it is imperative that the operator connect a fully provisioned SRIOV virtual NIC into either the container or the VM.
+    anchor: virtual-machine-networking
+    status: ''
+  - req_id: NSRG102
+    domain: Performance Requirements
+    component: Virtual Machine Networking
+    description: Second, the VMaaS orchestrator should be topology-aware, so that it can land jobs in such a way to optimize connectivity for things like collectives.
+    anchor: virtual-machine-networking
+    status: ''
+  - req_id: NSRG103
+    domain: Performance Requirements
+    component: Virtualizing a GPU
+    description: Similar to the networking function, it is critical to give the VM or container direct access to the GPU hardware in order to get optimized AI performance.
+    anchor: virtualizing-a-gpu
+    status: ''
+  - req_id: NSRG104
+    domain: Performance Requirements
+    component: Virtualizing a GPU
+    description: For most cases, the primary method will be to allocate a full GPU to a VM, and that VM will decide how to expose it to any containers within.
+    anchor: virtualizing-a-gpu
+    status: ''
+  - req_id: NSRG105
+    domain: Performance Requirements
+    component: Virtual Storage
+    description: To support this, the NVMe drive (or possibly a partition) should be exposed as a local volume such as /dev/nvme01.
+    anchor: virtual-storage
+    status: ''
+  - req_id: NSRG106
+    domain: Performance Requirements
+    component: Virtual Storage
+    description: When exposing the high performance storage as a file system, the storage path must be exposed to the user.
+    anchor: virtual-storage
+    status: ''
+  - req_id: NSRG107
+    domain: Performance Requirements
+    component: Virtual Storage
+    description: A low performance file system or boot drive path can be exposed using standard K8s CSI mechanisms.
+    anchor: virtual-storage
+    status: ''
+  - req_id: NSRG108
+    domain: Isolation and Security
+    component: Workload Isolation
+    description: In all scenarios, it is assumed that each tenant has a fully provisioned Virtual Private Cloud to create a tenant overlay network utilized only by that tenant.
+    anchor: workload-isolation
+    status: ''
+  - req_id: NSRG109
+    domain: Isolation and Security
+    component: Workload Isolation
+    description: NVIDIA recommends configuring protective measures in the hypervisor to safeguard against hostile or noisy neighbors interfering with physical resources such as GPU, CPU, memory, and network, as well as logical resources such as storage and IP space.
+    anchor: workload-isolation
+    status: ''
+  - req_id: NSRG110
+    domain: Isolation and Security
+    component: Workload Isolation
+    description: Specifically, for a service like the k8s control plane, it is recommended that there is a unique control plane running per tenant.
+    anchor: workload-isolation
+    status: ''
+  - req_id: NSRG111
+    domain: Isolation and Security
+    component: Workload Isolation
+    description: This includes wiping memory, making sure all firmware across all devices is in a known good state, and “erasing” the local ephemeral drive data.
+    anchor: workload-isolation
+    status: ''
+  - req_id: NSRG112
+    domain: Isolation and Security
+    component: Boot and Attestation
+    description: The cloud operator should take a zero-trust approach on the infrastructure, and implement a secure and measured boot solution that can attest to its state.
+    anchor: boot-and-attestation
+    status: ''
+  - req_id: NSRG113
+    domain: Isolation and Security
+    component: Boot and Attestation
+    description: This process should apply to every processor running an OS in the data center. This includes BMCs, DPUs, and Host Processors (x86 or ARM).
+    anchor: boot-and-attestation
+    status: ''
+  - req_id: NSRG114
+    domain: Isolation and Security
+    component: Secure Boot
+    description: Secure Boot is the process that guarantees that privileged software that is loaded has been signed by a trusted vendor or operator.
+    anchor: secure-boot
+    status: ''
+  - req_id: NSRG115
+    domain: Isolation and Security
+    component: Measured Boot
+    description: This is created by not only validating the signatures at each stage shown above, but also by generating a hash - called a digest - of the entire binary image being loaded and storing (extending) that digest into a platform component called a TPM, or Trusted Platform Module.
+    anchor: measured-boot
+    status: ''
+  - req_id: NSRG116
+    domain: Isolation and Security
+    component: Remote Attestation
+    description: The process of validating that the correct software was loaded is called remote attestation.
+    anchor: remote-attestation
+    status: ''
+  - req_id: NSRG117
+    domain: Isolation and Security
+    component: Remote Attestation
+    description: This includes a challenge value called a nonce to be sure the response is not spoofed.
+    anchor: remote-attestation
+    status: ''
+  - req_id: NSRG118
+    domain: Isolation and Security
+    component: Shared Responsibility Model
+    description: They are ultimately responsible for maintaining strict tenant isolation and preventing cross-tenant data leakage.
+    anchor: shared-responsibility-model
+    status: ''
+  - req_id: NSRG119
+    domain: Isolation and Security
+    component: Shared Responsibility Model
+    description: The tenant admin, referenced below as simply the tenant, is responsible for making sure that all of the machines and services the tenant is consuming are accessed by the tenant users that are privileged to each type of service.
+    anchor: shared-responsibility-model
+    status: ''
   - req_id: IMG01
     domain: Foundational Services
     component: Image Registry
     description: Verify that an OS image (iso file) with full NVIDIA support is readily available
-    reference_mapping: 'NSRG: Compute Service (PXE/image deploy)'
+    nsrg: NSRG027
+    anchor: compute-service
     covers_test: IMG01-01
     status: ''
   - req_id: IMG02
     domain: Foundational Services
     component: Image Registry
     description: Verify that an OS install configuration (e.g. iPXE config like Carbide) with full NVIDIA support is readily available
-    reference_mapping: 'NSRG: Compute Service (PXE Boot Server)'
+    nsrg: NSRG027
+    anchor: compute-service
     covers_test: IMG02-01
     status: ''
   - req_id: IMG03
     domain: Foundational Services
     component: Image Registry
     description: Verify that an VM image with full NVIDIA support is readily available
-    reference_mapping: 'NSRG: Compute Service (VM Control Plane)'
+    nsrg: NSRG026
+    anchor: compute-service
     covers_test: IMG03-01
     status: ''
   - req_id: AUTH01
     domain: Foundational Services
     component: Key Secret Mgmt
     description: CRUD an SSH/Teleport compatible public key for system login
-    reference_mapping: 'NSRG: Cloud Control Plane (IAM)'
+    nsrg: NSRG015
+    anchor: cloud-control-plane-ccp
     covers_test: AUTH01-01
     status: ''
   - req_id: AUTH02
     domain: Foundational Services
     component: Key Secret Mgmt
     description: Spin up an instance which uses a specified key
-    reference_mapping: 'NSRG: Compute Service (instance lifecycle)'
+    nsrg: NSRG017
+    anchor: compute-service
     covers_test: AUTH02-01
     status: ''
   - req_id: AUTH03
@@ -55,56 +780,64 @@ requirements:
     domain: Foundational Services
     component: Identity and Asset Mgmt (IAM)
     description: Create user and log in as that user
-    reference_mapping: 'NSRG: Cloud Control Plane (IAM)'
+    nsrg: NSRG015
+    anchor: cloud-control-plane-ccp
     covers_test: IAM01-01
     status: ''
   - req_id: IAM02
     domain: Foundational Services
     component: Identity and Asset Mgmt (IAM)
     description: Delete user
-    reference_mapping: 'NSRG: Cloud Control Plane (IAM)'
+    nsrg: NSRG015
+    anchor: cloud-control-plane-ccp
     covers_test: IAM02-01
     status: ''
   - req_id: IAM03
     domain: Foundational Services
     component: Identity and Asset Mgmt (IAM)
     description: Validate that a user created can access the API and authorized resources
-    reference_mapping: 'NSRG: Cloud Control Plane (IAM authz)'
+    nsrg: NSRG015
+    anchor: cloud-control-plane-ccp
     covers_test: IAM03-01
     status: ''
   - req_id: IPAM01
     domain: Foundational Services
     component: DDI
     description: Check that IP addresses are managed by the platform, and that DHCP is able to provide IP addresses
-    reference_mapping: 'NSRG: SDN Layer (Network Manager IPAM/DHCP)'
+    nsrg: NSRG031
+    anchor: software-defined-network-sdn-layer
     covers_test: IPAM01-01
     status: ''
   - req_id: IPAM02
     domain: Foundational Services
     component: DDI
     description: Check that IP addresses are managed sensibly as VPCs are configured (Move to SDN section?)
-    reference_mapping: 'NSRG: SDN Layer / Creating VPCs'
+    nsrg: NSRG031
+    anchor: software-defined-network-sdn-layer
     covers_test: IPAM02-01
     status: ''
   - req_id: NETMGMT01
     domain: Foundational Services
     component: Network Underlay & Mgmt
     description: Verify that all switches in the are reachable and healthy (SSH, API, etc)
-    reference_mapping: 'NSRG: SDN Layer / Networking (switch mgmt)'
+    nsrg: NSRG032
+    anchor: software-defined-network-sdn-layer
     covers_test: NETMGMT01-01
     status: ''
   - req_id: RESDB01
     domain: Foundational Services
     component: Resource Database
     description: Verify that all resources assigned to the cluster are accounted for
-    reference_mapping: 'NSRG: Compute Service (Instance Database / inventory)'
+    nsrg: NSRG025
+    anchor: compute-service
     covers_test: RESDB01-01
     status: ''
   - req_id: CP03
     domain: Infrastructure and Data Services
     component: Control Plane accessible
     description: Make sure we can ping the control plane, or get a heart beat/status code
-    reference_mapping: 'NSRG: Cloud Control Plane'
+    nsrg: NSRG014
+    anchor: cloud-control-plane-ccp
     covers_test: CP03-01
     status: ''
   - req_id: CP04
@@ -118,98 +851,112 @@ requirements:
     domain: Infrastructure and Data Services
     component: Control Plane accessible
     description: Access keys can be created, received, used to log in
-    reference_mapping: 'NSRG: Cloud Control Plane (IAM)'
+    nsrg: NSRG015
+    anchor: cloud-control-plane-ccp
     covers_test: CP05-01
     status: ''
   - req_id: CP06
     domain: Infrastructure and Data Services
     component: Control Plane accessible
     description: Access keys can expire or be disabled
-    reference_mapping: 'NSRG: Cloud Control Plane (IAM)'
+    nsrg: NSRG015
+    anchor: cloud-control-plane-ccp
     covers_test: CP06-01
     status: ''
   - req_id: CP07
     domain: Infrastructure and Data Services
     component: Control Plane accessible
     description: Create tenants
-    reference_mapping: 'NSRG: Cloud Control Plane (per-tenant quotas)'
+    nsrg: NSRG001
+    anchor: introduction
     covers_test: CP07-01
     status: ''
   - req_id: CP08
     domain: Infrastructure and Data Services
     component: Control Plane accessible
     description: Retrieve list of tenants
-    reference_mapping: 'NSRG: Cloud Control Plane'
+    nsrg: NSRG001
+    anchor: introduction
     covers_test: CP08-01
     status: ''
   - req_id: CP09
     domain: Infrastructure and Data Services
     component: Control Plane accessible
     description: Retrieve info about individual tenant
-    reference_mapping: 'NSRG: Cloud Control Plane'
+    nsrg: NSRG001
+    anchor: introduction
     covers_test: CP09-01
     status: ''
   - req_id: CP10
     domain: Infrastructure and Data Services
     component: Control Plane accessible
     description: Delete Tenant
-    reference_mapping: 'NSRG: Cloud Control Plane'
+    nsrg: NSRG001
+    anchor: introduction
     covers_test: CP10-01
     status: ''
   - req_id: CP11
     domain: Infrastructure and Data Services
     component: Control Plane accessible
     description: Add user to tenant
-    reference_mapping: 'NSRG: Cloud Control Plane (IAM)'
+    nsrg: NSRG015
+    anchor: cloud-control-plane-ccp
     covers_test: CP11-01
     status: ''
   - req_id: HWING01
     domain: Infrastructure and Data Services
     component: Hardware ingestion
     description: Makes sure that all hardware under test has been ingested, and matches the provided hardware
-    reference_mapping: 'NSRG: Compute Service (Machine Lifecycle Manager - discovery/ingestion)'
+    nsrg: NSRG023
+    anchor: compute-service
     covers_test: HWING01-01
     status: ''
   - req_id: HWING02
     domain: Infrastructure and Data Services
     component: Hardware ingestion
     description: Make sure that a device can be removed from the system
-    reference_mapping: 'NSRG: Compute Service (Machine Lifecycle Manager)'
+    nsrg: NSRG023
+    anchor: compute-service
     covers_test: HWING02-01
     status: ''
   - req_id: ATTEST01
     domain: Infrastructure and Data Services
     component: Attestation
     description: Check that OS is approved
-    reference_mapping: 'NSRG: Boot and Attestation / Remote Attestation'
+    nsrg: NSRG116
+    anchor: remote-attestation
     covers_test: ATTEST01-01
     status: ''
   - req_id: ATTEST02
     domain: Infrastructure and Data Services
     component: Attestation
     description: Check that an updated BIOS is installed on all hardware
-    reference_mapping: 'NSRG: Boot and Attestation / Measured Boot'
+    nsrg: NSRG022
+    anchor: compute-service
     covers_test: ATTEST02-01
     status: ''
   - req_id: BMAAS01
     domain: Infrastructure and Data Services
     component: 'Compute Services: BMaaS'
     description: Node attached storage
-    reference_mapping: 'NSRG: Virtual Storage / SDS Layer'
+    nsrg: NSRG045
+    anchor: storage-systems-and-software-defined-storage-sds-layer
     covers_test: BMAAS01-01
     status: ''
   - req_id: BMAAS02
     domain: Infrastructure and Data Services
     component: 'Compute Services: BMaaS'
     description: 'Storage: Config/default/access to local NVME drives'
-    reference_mapping: 'NSRG: Virtual Storage (Ephemeral Storage)'
+    nsrg: NSRG105
+    anchor: virtual-storage
     covers_test: BMAAS02-01
     status: ''
   - req_id: BMAAS03
     domain: Infrastructure and Data Services
     component: 'Compute Services: BMaaS'
     description: A running node can be accessed via SSH/Teleport for further configuration (Bare Metal)
-    reference_mapping: 'NSRG: Compute Service'
+    nsrg: NSRG008
+    anchor: tenant-compute-view
     covers_test: BMAAS03-01
     status: ''
   - req_id: BMAAS04
@@ -223,63 +970,72 @@ requirements:
     domain: Infrastructure and Data Services
     component: 'Compute Services: BMaaS'
     description: Check the health and status of the DPU on instantiation
-    reference_mapping: 'NSRG: Break-Fix (Initial Node Validation)'
+    nsrg: NSRG096
+    anchor: break-fix
     covers_test: BMAAS05-01
     status: ''
   - req_id: BMAAS06
     domain: Infrastructure and Data Services
     component: 'Compute Services: BMaaS'
     description: Nodes can communicate across ethernet, infiniband, and NVLink (Bare Metal)
-    reference_mapping: 'NSRG: Networking (TAN/CIN/NVLink) / Performance Requirements'
+    nsrg: NSRG003
+    anchor: networking
     covers_test: BMAAS06-01
     status: ''
   - req_id: BMAAS07
     domain: Infrastructure and Data Services
     component: 'Compute Services: BMaaS'
     description: Check for any per-host status log over time.
-    reference_mapping: 'NSRG: Telemetry & Observability (Compute)'
+    nsrg: NSRG019
+    anchor: compute-service
     covers_test: BMAAS07-01
     status: ''
   - req_id: BMAAS08
     domain: Infrastructure and Data Services
     component: 'Compute Services: BMaaS'
     description: Verify NVIDIA hardware
-    reference_mapping: 'NSRG: Break-Fix (Initial Node Validation)'
+    nsrg: NSRG095
+    anchor: break-fix
     covers_test: BMAAS08-01
     status: ''
   - req_id: BMAAS09
     domain: Infrastructure and Data Services
     component: 'Compute Services: BMaaS'
     description: GPU Stress workload (Bare Metal)
-    reference_mapping: 'NSRG: Break-Fix / Node Level Health Checks'
+    nsrg: NSRG098
+    anchor: node-level-health-checks
     covers_test: BMAAS09-01
     status: ''
   - req_id: BMAAS10
     domain: Infrastructure and Data Services
     component: 'Compute Services: BMaaS'
     description: Nim Inference jobs (Bare Metal)
-    reference_mapping: 'NSRG: AI Platform-as-a-Service'
+    nsrg: NSRG071
+    anchor: ai-platform-as-a-service
     covers_test: BMAAS10-01
     status: ''
   - req_id: BMAAS11
     domain: Infrastructure and Data Services
     component: 'Compute Services: BMaaS'
     description: NCCL tests
-    reference_mapping: 'NSRG: Performance Requirements / Networking (CIN)'
+    nsrg: NSRG100
+    anchor: performance-requirements
     covers_test: BMAAS11-01
     status: ''
   - req_id: BMAAS12
     domain: Infrastructure and Data Services
     component: 'Compute Services: BMaaS'
     description: Training workload test
-    reference_mapping: 'NSRG: AI Platform-as-a-Service / Performance Requirements'
+    nsrg: NSRG100
+    anchor: performance-requirements
     covers_test: BMAAS12-01
     status: ''
   - req_id: VMAAS01
     domain: Infrastructure and Data Services
     component: 'Compute Service: VMaaS'
     description: A running node can be accessed via SSH/Teleport for further configuration (VM)
-    reference_mapping: 'NSRG: Compute Service (VM Control Plane)'
+    nsrg: NSRG008
+    anchor: tenant-compute-view
     covers_test: VMAAS01-01
     status: ''
   - req_id: VMAAS02
@@ -293,203 +1049,238 @@ requirements:
     domain: Infrastructure and Data Services
     component: 'Compute Service: VMaaS'
     description: Noisy Neighbor CPU/GPU tests
-    reference_mapping: 'NSRG: Workload Isolation'
+    nsrg: NSRG109
+    anchor: workload-isolation
     covers_test: VMAAS03-01
     status: ''
   - req_id: VMAAS04
     domain: Infrastructure and Data Services
     component: 'Compute Service: VMaaS'
     description: Tenant cannot allocate more VMs than their quota allows
-    reference_mapping: 'NSRG: Cloud Control Plane (per-tenant quotas)'
+    nsrg: NSRG016
+    anchor: cloud-control-plane-ccp
     covers_test: VMAAS04-01
     status: ''
   - req_id: VMAAS05
     domain: Infrastructure and Data Services
     component: 'Compute Service: VMaaS'
     description: Check that the host OS is a known acceptable image (like Ubuntu/DGXOS)
-    reference_mapping: 'NSRG: Compute Service / Boot and Attestation'
+    nsrg: NSRG022
+    anchor: compute-service
     covers_test: VMAAS05-01
     status: ''
   - req_id: VMAAS06
     domain: Infrastructure and Data Services
     component: 'Compute Service: VMaaS'
     description: Check that the GPU is visible and accessible from the VM
-    reference_mapping: 'NSRG: Virtualizing a GPU'
+    nsrg: NSRG103
+    anchor: virtualizing-a-gpu
     covers_test: VMAAS06-01
     status: ''
   - req_id: VMAAS07
     domain: Infrastructure and Data Services
     component: 'Compute Service: VMaaS'
     description: Check that the correct Linux Kernel, libvirt, sbios, and NVIDIA drivers are installed
-    reference_mapping: 'NSRG: Virtualizing a GPU / Performance Requirements'
+    nsrg: NSRG103
+    anchor: virtualizing-a-gpu
     covers_test: VMAAS07-01
     status: ''
   - req_id: VMAAS08
     domain: Infrastructure and Data Services
     component: 'Compute Service: VMaaS'
     description: Check that vEGM is configured correctly
-    reference_mapping: 'NSRG: Virtualizing a GPU / Performance Requirements'
+    nsrg: NSRG103
+    anchor: virtualizing-a-gpu
     covers_test: VMAAS08-01
     status: ''
   - req_id: VMAAS09
     domain: Infrastructure and Data Services
     component: 'Compute Service: VMaaS'
     description: Check that vCPU pinning is set correctly, PCI bus is configured correctly
-    reference_mapping: 'NSRG: Performance Requirements (VM Networking) / Virtualizing a GPU'
+    nsrg: NSRG102
+    anchor: virtual-machine-networking
     covers_test: VMAAS09-01
     status: ''
   - req_id: VMAAS10
     domain: Infrastructure and Data Services
     component: 'Compute Service: VMaaS'
     description: 'TODO: More things from the "NVIDIA Grace I/O Virtualization Guide"'
-    reference_mapping: 'NSRG: Performance Requirements / Virtualizing a GPU'
+    nsrg: NSRG103
+    anchor: virtualizing-a-gpu
     covers_test: VMAAS10-01
     status: ''
   - req_id: VMAAS11
     domain: Infrastructure and Data Services
     component: 'Compute Service: VMaaS'
     description: GPU Stress workload (VM)
-    reference_mapping: 'NSRG: Break-Fix / Node Level Health Checks'
+    nsrg: NSRG098
+    anchor: node-level-health-checks
     covers_test: VMAAS11-01
     status: ''
   - req_id: VMAAS12
     domain: Infrastructure and Data Services
     component: 'Compute Service: VMaaS'
     description: Nim Inference jobs (VM)
-    reference_mapping: 'NSRG: AI Platform-as-a-Service'
+    nsrg: NSRG071
+    anchor: ai-platform-as-a-service
     covers_test: VMAAS12-01
     status: ''
   - req_id: VMAAS13
     domain: Infrastructure and Data Services
     component: 'Compute Service: VMaaS'
     description: Run NCCL tests
-    reference_mapping: 'NSRG: Performance Requirements (VM Networking)'
+    nsrg: NSRG100
+    anchor: performance-requirements
     covers_test: VMAAS13-01
     status: ''
   - req_id: VMAAS14
     domain: Infrastructure and Data Services
     component: 'Compute Service: VMaaS'
     description: Nodes can communicate across ethernet, infiniband, and NVLink (VM)
-    reference_mapping: 'NSRG: Performance Requirements (VM Networking) / Networking'
+    nsrg: NSRG003
+    anchor: networking
     covers_test: VMAAS14-01
     status: ''
   - req_id: SDN11
     domain: Infrastructure and Data Services
     component: SDN Controller
     description: Support Stable Private IP allocations, where if a VM crashes and restarts the same IP address remains pinned until the node is deleted
-    reference_mapping: 'NSRG: SDN Layer / Creating VPCs'
+    nsrg: NSRG031
+    anchor: software-defined-network-sdn-layer
     covers_test: SDN11-01
     status: ''
   - req_id: SDN12
     domain: Infrastructure and Data Services
     component: SDN Controller
     description: 'NVLink: Create a new partition; verify success response with partition key.'
-    reference_mapping: 'NSRG: Partitioning the NVLink Network (Scale-Up)'
+    nsrg: NSRG043
+    anchor: other-network-constructs-to-consideration
     covers_test: SDN12-01
     status: ''
   - req_id: SDN13
     domain: Infrastructure and Data Services
     component: SDN Controller
     description: 'NVLink: List partitions; retrieve a specific partition by partition ID'
-    reference_mapping: 'NSRG: Partitioning the NVLink Network (Scale-Up)'
+    nsrg: NSRG043
+    anchor: other-network-constructs-to-consideration
     covers_test: SDN13-01
     status: ''
   - req_id: SDN14
     domain: Infrastructure and Data Services
     component: SDN Controller
     description: 'NVLink: Delete an empty partition (no instances); retrieve by ID and verify not found.'
-    reference_mapping: 'NSRG: Partitioning the NVLink Network (Scale-Up)'
+    nsrg: NSRG043
+    anchor: other-network-constructs-to-consideration
     covers_test: SDN14-01
     status: ''
   - req_id: SDN15
     domain: Infrastructure and Data Services
     component: SDN Controller
     description: 'NVLink: Create a partition, create instance in that partition, make sure the instance becomes ready, delete instance, verify GPUs removed from partition.'
-    reference_mapping: 'NSRG: Partitioning the NVLink Network (Scale-Up)'
+    nsrg: NSRG043
+    anchor: other-network-constructs-to-consideration
     covers_test: SDN15-01
     status: ''
   - req_id: SDN16
     domain: Infrastructure and Data Services
     component: SDN Controller
     description: 'NVLink: Create partition, create 2 instances, verify both share the same nvlink_partition_id and both GPUs are reported for that partition'
-    reference_mapping: 'NSRG: Partitioning the NVLink Network (Scale-Up)'
+    nsrg: NSRG043
+    anchor: other-network-constructs-to-consideration
     covers_test: SDN16-01
     status: ''
   - req_id: SDN17
     domain: Infrastructure and Data Services
     component: SDN Controller
     description: 'IMEX: Assert nvidia-imex and nvidia-imex-ctl packages are installed and nvidia-imex.service unit is registered with systemd.'
-    reference_mapping: 'NSRG: Kubernetes Architecture for ML/AI (IMEX)'
+    nsrg:
+      - NSRG060
+      - NSRG069
+    anchor: kubernetes-usage-and-personas-in-mlai
     covers_test: SDN17-01
     status: ''
   - req_id: SDN18
     domain: Infrastructure and Data Services
     component: SDN Controller
     description: 'IMEX: Start nvidia-imex via systemctl start nvidia-imex and assert the service reaches active/ready state.'
-    reference_mapping: 'NSRG: Kubernetes Architecture for ML/AI (IMEX)'
+    nsrg:
+      - NSRG060
+      - NSRG069
+    anchor: kubernetes-usage-and-personas-in-mlai
     covers_test: SDN18-01
     status: ''
   - req_id: SDN19
     domain: Infrastructure and Data Services
     component: SDN Controller
     description: 'IMEX: Stop nvidia-imex via systemctl stop nvidia-imex and assert clean shutdown (other nodes show disabled node status).'
-    reference_mapping: 'NSRG: Kubernetes Architecture for ML/AI (IMEX)'
+    nsrg:
+      - NSRG060
+      - NSRG069
+    anchor: kubernetes-usage-and-personas-in-mlai
     covers_test: SDN19-01
     status: ''
   - req_id: SDN20
     domain: Infrastructure and Data Services
     component: SDN Controller
     description: 'IMEX: Enable IMEX at boot with systemctl enable nvidia-imex, reboot, and confirm IMEX starts automatically.'
-    reference_mapping: 'NSRG: Kubernetes Architecture for ML/AI (IMEX)'
+    nsrg: NSRG060
+    anchor: kubernetes-usage-and-personas-in-mlai
     covers_test: SDN20-01
     status: ''
   - req_id: SDN21
     domain: Infrastructure and Data Services
     component: SDN Controller
     description: 'IMEX: After all nodes start IMEX, query domain state via nvidia-imex-ctl -N and assert state is UP, fully connected matrix'
-    reference_mapping: 'NSRG: Kubernetes Architecture for ML/AI (IMEX)'
+    nsrg: NSRG060
+    anchor: kubernetes-usage-and-personas-in-mlai
     covers_test: SDN21-01
     status: ''
   - req_id: SDN22
     domain: Infrastructure and Data Services
     component: SDN Controller
     description: 'IMEX: With IMEX_ENABLE_AUTH_ENCRYPTION=0, form a multi-node domain and assert connectivity without any auth/encryption.'
-    reference_mapping: 'NSRG: Kubernetes Architecture for ML/AI (IMEX)'
+    nsrg: NSRG060
+    anchor: kubernetes-usage-and-personas-in-mlai
     covers_test: SDN22-01
     status: ''
   - req_id: SDN23
     domain: Infrastructure and Data Services
     component: SDN Controller
     description: 'IMEX: Enable IMEX_ENABLE_AUTH_ENCRYPTION=1 with SSL_TLS mode, provide valid server/client certs, and assert mutual authentication and encrypted communication.'
-    reference_mapping: 'NSRG: Kubernetes Architecture for ML/AI (IMEX)'
+    nsrg: NSRG060
+    anchor: kubernetes-usage-and-personas-in-mlai
     covers_test: SDN23-01
     status: ''
   - req_id: SDN24
     domain: Infrastructure and Data Services
     component: SDN Controller
     description: 'IMEX: Enable GSSAPI/Kerberos mode (GSS_AUTH_ENCRYPT), configure KDC/keytabs, and assert mutual auth + encryption between nodes.'
-    reference_mapping: 'NSRG: Kubernetes Architecture for ML/AI (IMEX)'
+    nsrg: NSRG060
+    anchor: kubernetes-usage-and-personas-in-mlai
     covers_test: SDN24-01
     status: ''
   - req_id: SDN25
     domain: Infrastructure and Data Services
     component: SDN Controller
     description: 'IMEX: IMEX/K8s: Submit a workload requesting a ComputeDomain; assert ComputeDomain pods are created on each allocated node.'
-    reference_mapping: 'NSRG: Kubernetes Architecture for ML/AI (DRA/IMEX)'
+    nsrg: NSRG069
+    anchor: kubernetes-architecture-for-mlai
     covers_test: SDN25-01
     status: ''
   - req_id: SDN26
     domain: Infrastructure and Data Services
     component: SDN Controller
     description: 'IMEX: From workload pods in a ComputeDomain run nvbandwidth-test-job'
-    reference_mapping: 'NSRG: Kubernetes Architecture for ML/AI (IMEX) / Performance Requirements'
+    nsrg: NSRG069
+    anchor: kubernetes-architecture-for-mlai
     covers_test: SDN26-01
     status: ''
   - req_id: SDN27
     domain: Infrastructure and Data Services
     component: SDN Controller
     description: 'IMEX: After workload completes, assert ComputeDomain and associated IMEX resources are cleaned up.'
-    reference_mapping: 'NSRG: Kubernetes Architecture for ML/AI (IMEX)'
+    nsrg: NSRG069
+    anchor: kubernetes-architecture-for-mlai
     covers_test: SDN27-01
     status: ''
   - req_id: SDN28
@@ -503,7 +1294,8 @@ requirements:
     domain: Infrastructure and Data Services
     component: SDN Controller
     description: Network Operator validation through Kubernetes Launch Kit
-    reference_mapping: ''
+    nsrg: NSRG063
+    anchor: kubernetes-usage-and-personas-in-mlai
     covers_test: SDN29-01
     status: ''
   - req_id: META01
@@ -517,7 +1309,8 @@ requirements:
     domain: Infrastructure and Data Services
     component: Cloud Control Plane
     description: Needs to have an API we can access from our tests to do actions
-    reference_mapping: 'NSRG: Cloud Control Plane'
+    nsrg: NSRG014
+    anchor: cloud-control-plane-ccp
     covers_test: CTRL01-01
     status: ''
   - req_id: LB01
@@ -552,7 +1345,8 @@ requirements:
     domain: Infrastructure and Data Services
     component: Break-Fix
     description: Check that GPUd or Sentinel is running
-    reference_mapping: 'NSRG: Node Level Health Checks (DCGM)'
+    nsrg: NSRG098
+    anchor: node-level-health-checks
     covers_test: BFX04-01
     status: ''
   - req_id: BFX05
@@ -566,42 +1360,48 @@ requirements:
     domain: Infrastructure and Data Services
     component: Break-Fix
     description: Verify that Tenants can be notified, by some communication system, of immediate node failure
-    reference_mapping: 'NSRG: Break-Fix Architecture'
+    nsrg: NSRG099
+    anchor: node-level-health-checks
     covers_test: BFX06-01
     status: ''
   - req_id: STOR01
     domain: Data Services
     component: SDS Controller
     description: 'Storage: Config/default/access to network provided storage'
-    reference_mapping: 'NSRG: Software Defined Storage (SDS) Layer'
+    nsrg: NSRG046
+    anchor: storage-systems-and-software-defined-storage-sds-layer
     covers_test: STOR01-01
     status: ''
   - req_id: DATASVC01
     domain: Data Services
     component: Object Storage Service
     description: Verify S3-compatible API access with authenticated endpoints
-    reference_mapping: 'NSRG: SDS Layer (object storage) / Storage'
+    nsrg: NSRG045
+    anchor: storage-systems-and-software-defined-storage-sds-layer
     covers_test: DATASVC01-01
     status: ''
   - req_id: DATASVC02
     domain: Data Services
     component: Block Storage Services
     description: Verify volume snapshots
-    reference_mapping: 'NSRG: SDS Layer'
+    nsrg: NSRG050
+    anchor: storage-systems-and-software-defined-storage-sds-layer
     covers_test: DATASVC02-01
     status: ''
   - req_id: DATASVC03
     domain: Data Services
     component: Block Storage Services
     description: Verify volume resizing
-    reference_mapping: 'NSRG: SDS Layer'
+    nsrg: NSRG046
+    anchor: storage-systems-and-software-defined-storage-sds-layer
     covers_test: DATASVC03-01
     status: ''
   - req_id: DATASVC04
     domain: Data Services
     component: Block Storage Services
     description: Verify persistent block volumes survive instance restarts
-    reference_mapping: 'NSRG: SDS Layer'
+    nsrg: NSRG046
+    anchor: storage-systems-and-software-defined-storage-sds-layer
     covers_test: DATASVC04-01
     status: ''
   - req_id: DATASVC05
@@ -629,7 +1429,8 @@ requirements:
     domain: Workload Orchestration
     component: Backup and Recovery
     description: Create a backup of a block volume, delete original, restore from backup, verify data is the same as the original
-    reference_mapping: 'NSRG: SDS Layer'
+    nsrg: NSRG050
+    anchor: storage-systems-and-software-defined-storage-sds-layer
     covers_test: DATASVC08-01
     status: ''
   - req_id: DATASVC09
@@ -643,140 +1444,162 @@ requirements:
     domain: Workload Orchestration
     component: Slurm Control Plane
     description: Create a SLURM instance using the software platform
-    reference_mapping: 'NSRG: AI Platform-as-a-Service (Slurm)'
+    nsrg: NSRG011
+    anchor: tenant-compute-view
     covers_test: SLURM01-01
     status: ''
   - req_id: SLURM02
     domain: Workload Orchestration
     component: Slurm Control Plane
     description: SlurmInfoAvailable
-    reference_mapping: 'NSRG: AI Platform-as-a-Service (Slurm)'
+    nsrg: NSRG011
+    anchor: tenant-compute-view
     covers_test: SLURM02-01
     status: ''
   - req_id: SLURM03
     domain: Workload Orchestration
     component: Slurm Control Plane
     description: SlurmPartition cpu and gpu
-    reference_mapping: 'NSRG: AI Platform-as-a-Service (Slurm)'
+    nsrg: NSRG011
+    anchor: tenant-compute-view
     covers_test: SLURM03-01
     status: ''
   - req_id: SLURM04
     domain: Workload Orchestration
     component: Slurm Control Plane
     description: SlurmJobSubmission
-    reference_mapping: 'NSRG: AI Platform-as-a-Service (Slurm)'
+    nsrg: NSRG011
+    anchor: tenant-compute-view
     covers_test: SLURM04-01
     status: ''
   - req_id: SLURM05
     domain: Workload Orchestration
     component: Slurm Control Plane
     description: SlurmGpuAllocation 1gpu and 2gpu
-    reference_mapping: 'NSRG: AI Platform-as-a-Service (Slurm)'
+    nsrg: NSRG011
+    anchor: tenant-compute-view
     covers_test: SLURM05-01
     status: ''
   - req_id: SLURM06
     domain: Workload Orchestration
     component: Slurm Control Plane
     description: SlurmNodeJobExecution cpu and gpu
-    reference_mapping: 'NSRG: AI Platform-as-a-Service (Slurm)'
+    nsrg: NSRG011
+    anchor: tenant-compute-view
     covers_test: SLURM06-01
     status: ''
   - req_id: SLURM07
     domain: Workload Orchestration
     component: Slurm Control Plane
     description: SlurmGpuStressWorkload
-    reference_mapping: 'NSRG: AI Platform-as-a-Service (Slurm) / Node Level Health Checks'
+    nsrg: NSRG098
+    anchor: node-level-health-checks
     covers_test: SLURM07-01
     status: ''
   - req_id: SLURM08
     domain: Workload Orchestration
     component: Slurm Control Plane
     description: SlurmNcclMultiNodeWorkload
-    reference_mapping: 'NSRG: AI Platform-as-a-Service (Slurm) / Performance Requirements'
+    nsrg: NSRG100
+    anchor: performance-requirements
     covers_test: SLURM08-01
     status: ''
   - req_id: SLURM09
     domain: Workload Orchestration
     component: Slurm Control Plane
     description: SlurmSbatchWorkload gpu and cpu
-    reference_mapping: 'NSRG: AI Platform-as-a-Service (Slurm)'
+    nsrg: NSRG011
+    anchor: tenant-compute-view
     covers_test: SLURM09-01
     status: ''
   - req_id: SLURM10
     domain: Workload Orchestration
     component: Slurm Control Plane
     description: SlurmSbatchWorkload-inline
-    reference_mapping: 'NSRG: AI Platform-as-a-Service (Slurm)'
+    nsrg: NSRG011
+    anchor: tenant-compute-view
     covers_test: SLURM10-01
     status: ''
   - req_id: K8S38
     domain: Workload Orchestration
     component: Managed Kubernetes Control Plane
     description: A tenant shall be able to exercise the complete managed Kubernetes control plane lifecycle through the tenant-facing API/CLI. The tenant initiates create, read, update, and delete operations, including requesting a supported control plane version update; the platform operator executes the managed operation and exposes status until the requested version and terminal state are reached. Application continuity during the update is covered separately by K8S09.
-    reference_mapping: 'NSRG: Container-as-a-Service: Kubernetes'
+    nsrg: NSRG010
+    anchor: tenant-compute-view
     covers_test: K8S38-01
     status: ''
   - req_id: K8S39
     domain: Workload Orchestration
     component: Managed Kubernetes Control Plane
     description: Be able to run k8s workloads
-    reference_mapping: 'NSRG: Container-as-a-Service: Kubernetes'
+    nsrg: NSRG010
+    anchor: tenant-compute-view
     covers_test: K8S39-01
     status: ''
   - req_id: K8S40
     domain: Workload Orchestration
     component: Managed Kubernetes Control Plane
     description: K8s Nim Inference
-    reference_mapping: 'NSRG: K8s-Native ML/AI Frameworks (Dynamo/NIM)'
+    nsrg: NSRG051
+    anchor: container-as-a-service-kubernetes
     covers_test: K8S40-01
     status: ''
   - req_id: K8S42
     domain: Workload Orchestration
     component: Managed Kubernetes Control Plane
     description: K8s Nim Helm
-    reference_mapping: 'NSRG: K8s-Native ML/AI Frameworks'
+    nsrg: NSRG051
+    anchor: container-as-a-service-kubernetes
     covers_test: K8S42-01
     status: ''
   - req_id: K8S43
     domain: Workload Orchestration
     component: Managed Kubernetes Control Plane
     description: GPU Operator self-certification
-    reference_mapping: ''
+    nsrg:
+      - NSRG067
+      - NSRG068
+    anchor: kubernetes-architecture-for-mlai
     covers_test: K8S43-01
     status: ''
   - req_id: K8S33
     domain: Workload Orchestration
     component: Managed Kubernetes Control Plane
     description: K8s Nccl
-    reference_mapping: 'NSRG: Kubernetes Architecture for ML/AI / Performance Requirements'
+    nsrg: NSRG064
+    anchor: kubernetes-usage-and-personas-in-mlai
     covers_test: K8S33-01
     status: ''
   - req_id: K8S34
     domain: Workload Orchestration
     component: Managed Kubernetes Control Plane
     description: validate adherence to upstream proxy requirements (service to pod load balancing, acces to internal services)
-    reference_mapping: 'NSRG: Container-as-a-Service: Kubernetes'
+    nsrg: NSRG010
+    anchor: tenant-compute-view
     covers_test: K8S34-01
     status: ''
   - req_id: K8S35
     domain: Workload Orchestration
     component: Managed Kubernetes Control Plane
     description: Verify that pod-to-pod L3 traffic flow logs are available and queryable
-    reference_mapping: 'NSRG: Container-as-a-Service: Kubernetes / Telemetry'
+    nsrg: NSRG054
+    anchor: kubernetes-usage-and-personas-in-mlai
     covers_test: K8S35-01
     status: ''
   - req_id: K8S36
     domain: Workload Orchestration
     component: Managed Kubernetes Control Plane
     description: Verify Cluster Autoscaler integration (upstream)
-    reference_mapping: 'NSRG: Container-as-a-Service: Kubernetes (autoscaling/Karpenter)'
+    nsrg: NSRG062
+    anchor: kubernetes-usage-and-personas-in-mlai
     covers_test: K8S36-01
     status: ''
   - req_id: K8S41
     domain: Workload Orchestration
     component: Managed Kubernetes Control Plane
     description: The control plane should automatically add more capacity when load increases (control-plane autoscaling)
-    reference_mapping: 'NSRG: Container-as-a-Service: Kubernetes (autoscaling)'
+    nsrg: NSRG059
+    anchor: kubernetes-usage-and-personas-in-mlai
     covers_test: K8S41-01
     status: ''
   - req_id: POWER01
@@ -811,133 +1634,152 @@ requirements:
     domain: Observability
     component: Observability Collectors
     description: Validate that an OTel endpoint is provided and some data can be pulled from it
-    reference_mapping: 'NSRG: Telemetry & Observability (Reference Architecture, OTel)'
+    nsrg: NSRG072
+    anchor: telemetry--observability
     covers_test: OBS01-01
     status: ''
   - req_id: OBS02
     domain: Observability
     component: Observability Collectors
     description: Logging information about the control plane is available
-    reference_mapping: 'NSRG: Telemetry & Observability (Logging Baseline)'
+    nsrg: NSRG082
+    anchor: service-model-reality
     covers_test: OBS02-01
     status: ''
   - req_id: OBS03
     domain: Observability
     component: Observability Collectors
     description: Logging information from instances
-    reference_mapping: 'NSRG: Telemetry & Observability (Host-Conditional Logs)'
+    nsrg: NSRG074
+    anchor: data-generation-and-node-collection-layer
     covers_test: OBS03-01
     status: ''
   - req_id: OBS04
     domain: Observability
     component: Observability Collectors
     description: Alerts can be issued by the system in case of problems
-    reference_mapping: 'NSRG: Telemetry & Observability (Hot Path / operational)'
+    nsrg: NSRG078
+    anchor: hot-path-operational-observability
     covers_test: OBS04-01
     status: ''
   - req_id: OBS05
     domain: Observability
     component: Observability Collectors
     description: Verify telemetry latency is no longer than 120 seconds
-    reference_mapping: 'NSRG: Telemetry & Observability (Delivery Method)'
+    nsrg: NSRG076
+    anchor: ingestion-and-processing-layer
     covers_test: OBS05-01
     status: ''
   - req_id: OBS06
     domain: Observability
     component: Observability Collectors
     description: Verify telemetry is available for North-South (front-end) network
-    reference_mapping: 'NSRG: Telemetry & Observability (Network)'
+    nsrg: NSRG075
+    anchor: data-generation-and-node-collection-layer
     covers_test: OBS06-01
     status: ''
   - req_id: OBS07
     domain: Observability
     component: Observability Collectors
     description: Verify telemetry is available for East-West (back-end / GPU interconnect) network
-    reference_mapping: 'NSRG: Telemetry & Observability (Network)'
+    nsrg: NSRG075
+    anchor: data-generation-and-node-collection-layer
     covers_test: OBS07-01
     status: ''
   - req_id: OBS08
     domain: Observability
     component: Observability Collectors
     description: Verify telemetry is available for Management network
-    reference_mapping: 'NSRG: Telemetry & Observability (Network)'
+    nsrg: NSRG075
+    anchor: data-generation-and-node-collection-layer
     covers_test: OBS08-01
     status: ''
   - req_id: OBS09
     domain: Observability
     component: Observability Collectors
     description: Verify telemetry is available for NVSwitch Fabric (GB200+)
-    reference_mapping: 'NSRG: Telemetry & Observability (Network)'
+    nsrg: NSRG033
+    anchor: software-defined-network-sdn-layer
     covers_test: OBS09-01
     status: ''
   - req_id: OBS10
     domain: Observability
     component: Observability Collectors
     description: Verify telemetry is available for Host network (NIC-level)
-    reference_mapping: 'NSRG: Telemetry & Observability (Network)'
+    nsrg: NSRG075
+    anchor: data-generation-and-node-collection-layer
     covers_test: OBS10-01
     status: ''
   - req_id: OBS11
     domain: Observability
     component: Observability Collectors
     description: Verify Fabric Manager logs are available (where applicable)
-    reference_mapping: 'NSRG: Telemetry & Observability (Logs)'
+    nsrg: NSRG080
+    anchor: observability-principles
     covers_test: OBS11-01
     status: ''
   - req_id: OBS12
     domain: Observability
     component: Observability Collectors
     description: Verify Subnet Manager logs are available (where applicable)
-    reference_mapping: 'NSRG: Telemetry & Observability (Logs)'
+    nsrg: NSRG034
+    anchor: software-defined-network-sdn-layer
     covers_test: OBS12-01
     status: ''
   - req_id: OBS13
     domain: Observability
     component: Observability Collectors
     description: Verify UFM Event logs are available
-    reference_mapping: 'NSRG: Telemetry & Observability (Logs)'
+    nsrg: NSRG034
+    anchor: software-defined-network-sdn-layer
     covers_test: OBS13-01
     status: ''
   - req_id: OBS14
     domain: Observability
     component: Observability Collectors
     description: Verify general switch logs are available
-    reference_mapping: 'NSRG: Telemetry & Observability (Logs)'
+    nsrg: NSRG075
+    anchor: data-generation-and-node-collection-layer
     covers_test: OBS14-01
     status: ''
   - req_id: OBS15
     domain: Observability
     component: Observability Collectors
     description: Verify switch syslogs are available
-    reference_mapping: 'NSRG: Telemetry & Observability (Logs)'
+    nsrg: NSRG075
+    anchor: data-generation-and-node-collection-layer
     covers_test: OBS15-01
     status: ''
   - req_id: OBS16
     domain: Observability
     component: Observability Collectors
     description: Verify switch kernel logs are available
-    reference_mapping: 'NSRG: Telemetry & Observability (Logs)'
+    nsrg: NSRG075
+    anchor: data-generation-and-node-collection-layer
     covers_test: OBS16-01
     status: ''
   - req_id: OBS17
     domain: Observability
     component: Observability Collectors
     description: Verify BMC SEL logs are available
-    reference_mapping: 'NSRG: Telemetry & Observability (Universal / Out-of-Band Logs)'
+    nsrg: NSRG084
+    anchor: service-model-reality
     covers_test: OBS17-01
     status: ''
   - req_id: OBS18
     domain: Observability
     component: Observability Collectors
     description: Verify host syslogs are available
-    reference_mapping: 'NSRG: Telemetry & Observability (Host-Conditional Logs)'
+    nsrg: NSRG074
+    anchor: data-generation-and-node-collection-layer
     covers_test: OBS18-01
     status: ''
   - req_id: OBS19
     domain: Observability
     component: Observability Collectors
     description: Verify VPC Flow logs (all ingress/egress traffic) are available
-    reference_mapping: 'NSRG: Telemetry & Observability (Network / Logs)'
+    nsrg: NSRG081
+    anchor: service-model-reality
     covers_test: OBS19-01
     status: ''
   - req_id: TELEM01
@@ -951,49 +1793,56 @@ requirements:
     domain: Observability
     component: Telemetry / Data Lakes
     description: Read only access to a BMaaS system's serial console
-    reference_mapping: 'NSRG: Compute Service (serial console)'
+    nsrg: NSRG019
+    anchor: compute-service
     covers_test: TELEM02-01
     status: ''
   - req_id: TELEM03
     domain: Observability
     component: Telemetry / Data Lakes
     description: Read only access to a VM serial console
-    reference_mapping: 'NSRG: Compute Service (serial console)'
+    nsrg: NSRG019
+    anchor: compute-service
     covers_test: TELEM03-01
     status: ''
   - req_id: TELEM04
     domain: Observability
     component: Telemetry / Data Lakes
     description: Verify BMC/Redfish telemetry is accessible via API for GPU metrics not available from the host OS
-    reference_mapping: 'NSRG: Telemetry & Observability (Hardware Management, Redfish)'
+    nsrg: NSRG085
+    anchor: service-model-reality
     covers_test: TELEM04-01
     status: ''
   - req_id: TELEM05
     domain: Observability
     component: Telemetry / Data Lakes
     description: Verify storage resource capacity metrics are available (used/free/total)
-    reference_mapping: 'NSRG: Telemetry & Observability (Storage)'
+    nsrg: NSRG083
+    anchor: service-model-reality
     covers_test: TELEM05-01
     status: ''
   - req_id: TELEM06
     domain: Observability
     component: Telemetry / Data Lakes
     description: Verify storage performance metrics are available (bandwidth, IOPS, latency)
-    reference_mapping: 'NSRG: Telemetry & Observability (Storage)'
+    nsrg: NSRG083
+    anchor: service-model-reality
     covers_test: TELEM06-01
     status: ''
   - req_id: TELEM07
     domain: Observability
     component: Telemetry / Data Lakes
     description: Verify NVLink metrics are available from the GPU perspective (per-link counters, bandwidth utilization)
-    reference_mapping: 'NSRG: Telemetry & Observability (GPU / Network)'
+    nsrg: NSRG074
+    anchor: data-generation-and-node-collection-layer
     covers_test: TELEM07-01
     status: ''
   - req_id: TELEM08
     domain: Observability
     component: Telemetry / Data Lakes
     description: Verify NVLink metrics are available from the switch perspective (port-level counters, error rates)
-    reference_mapping: 'NSRG: Telemetry & Observability (Network / Fabric)'
+    nsrg: NSRG033
+    anchor: software-defined-network-sdn-layer
     covers_test: TELEM08-01
     status: ''
   - req_id: BENCH01

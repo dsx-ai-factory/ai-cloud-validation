@@ -97,7 +97,7 @@ tests:
       checks:
         VolumeHostRunningCheck:
           test_id: "N/A"
-          labels: ["storage"]
+          labels: ["iaas", "nv_cloud_ready", "storage"]
           requires: [vm, bare_metal]
           expected_state: "running"
           description: "Check the instance that will host the test volume is running"
@@ -109,7 +109,7 @@ tests:
       checks:
         VolumeProvisionedCheck:
           test_id: "N/A"
-          labels: ["storage"]
+          labels: ["iaas", "nv_cloud_ready", "storage"]
           requires: [vm, bare_metal]
           description: "Check a volume is created, attached, formatted, and mounted with seed data"
           compose:
@@ -125,7 +125,7 @@ tests:
       checks:
         VolumeSnapshotRestoredCheck:
           test_id: "DATASVC02-01"
-          labels: ["storage"]
+          labels: ["iaas", "nv_cloud_ready", "storage"]
           requires: [vm, bare_metal]
           description: "Check a volume snapshot can be taken and restored with its data intact"
           compose:
@@ -141,7 +141,7 @@ tests:
       checks:
         VolumeResizedCheck:
           test_id: "DATASVC03-01"
-          labels: ["storage"]
+          labels: ["iaas", "nv_cloud_ready", "storage"]
           requires: [vm, bare_metal]
           description: "Check a volume can be grown and the filesystem reports the new size"
           compose:
@@ -157,7 +157,7 @@ tests:
       checks:
         VolumePersistsAcrossRestartCheck:
           test_id: "DATASVC04-01"
-          labels: ["storage"]
+          labels: ["iaas", "nv_cloud_ready", "storage"]
           requires: [vm, bare_metal]
           description: "Check a volume stays attached with its data after the instance restarts"
           compose:
@@ -173,15 +173,15 @@ tests:
       checks:
         DirectoryFilesystemQuotaCheck:
           test_id: "DIR01-01"
-          labels: ["offtake", "storage"]
+          labels: ["iaas", "nv_cloud_ready", "offtake", "storage"]
           requires: [vm, bare_metal]
         DirectoryUsageAccountingCheck:
           test_id: "DIR01-02"
-          labels: ["offtake", "storage"]
+          labels: ["iaas", "nv_cloud_ready", "offtake", "storage"]
           requires: [vm, bare_metal]
         DirectoryNfsAvailabilityCheck:
           test_id: "DIR02-01"
-          labels: ["offtake", "storage"]
+          labels: ["iaas", "nv_cloud_ready", "offtake", "storage"]
           requires: [vm, bare_metal]
 
     # ─── High-speed storage: SDS controller ──────────────────────────
@@ -262,7 +262,7 @@ tests:
       checks:
         StorageProviderApiCheck:
           test_id: "N/A"
-          labels: ["storage"]
+          labels: ["iaas", "nv_cloud_ready", "storage"]
           requires: []
           # Drives StorageProvider API contract conformity. The manifest enumerates
           # one or more backend providers; this check imports each provider's shim
@@ -273,7 +273,7 @@ tests:
           volume_size_bytes: 1073741824 # 1 GiB
         StorageDirectoryQuotaEnforcementCheck:
           test_id: "N/A"
-          labels: ["storage", "slow"]
+          labels: ["iaas", "nv_cloud_ready", "slow", "storage"]
           requires: []
           # Real directory-quota lifecycle + enforcement (vs. the sentinel-id probes
           # in StorageProviderApiCheck). Uses the Kubernetes PVC/pod path for
@@ -291,7 +291,7 @@ tests:
           enforcement_hard_bytes: 67108864 # 64 MiB
         StorageUserQuotaEnforcementCheck:
           test_id: "N/A"
-          labels: ["storage", "slow"]
+          labels: ["iaas", "nv_cloud_ready", "slow", "storage"]
           requires: []
           # Real per-UID quota lifecycle + enforcement (vs. the sentinel-id probes
           # in StorageProviderApiCheck). Same volume-acquisition paths as
@@ -315,17 +315,17 @@ tests:
       checks:
         K8sCsiHelmInstallCheck:
           test_id: "K8S23-02"
-          labels: ["kubernetes", "offtake", "storage"]
+          labels: ["caas", "kubernetes", "nv_cloud_ready", "offtake", "storage"]
           requires: [kubernetes]
           installation: "{{ steps.install_csi | default({}) | tojson }}"
         K8sCsiKustomizeInstallCheck:
           test_id: "K8S23-03"
-          labels: ["kubernetes", "offtake", "storage"]
+          labels: ["caas", "kubernetes", "nv_cloud_ready", "offtake", "storage"]
           requires: [kubernetes]
           installation: "{{ steps.install_csi | default({}) | tojson }}"
         K8sCsiSnapshotRestoreCheck:
           test_id: "K8S23-08"
-          labels: ["kubernetes", "offtake", "storage"]
+          labels: ["caas", "kubernetes", "nv_cloud_ready", "offtake", "storage"]
           requires: [kubernetes]
           required: true
           storage_class: "{{ steps.setup_cluster.csi.block_storage_class | default('', true) }}"
@@ -334,7 +334,7 @@ tests:
           wait_timeout_s: 180
         K8sCsiStorageTypesCheck:
           test_id: "K8S23-04"
-          labels: ["kubernetes", "offtake", "storage"]
+          labels: ["caas", "kubernetes", "nv_cloud_ready", "offtake", "storage"]
           requires: [kubernetes]
           # K8S23 requires block, shared filesystem, and NFS capabilities.
           # Missing class configuration fails before any probe resources are created.
@@ -348,7 +348,7 @@ tests:
           namespace_prefix: "isvtest-csi-types"
         K8sCsiStorageQuotaApiCheck:
           test_id: "K8S23-07"
-          labels: ["kubernetes", "offtake", "storage"]
+          labels: ["caas", "kubernetes", "nv_cloud_ready", "offtake", "storage"]
           requires: [kubernetes]
           # Uses the block StorageClass by default; skips entirely when unset.
           # per_sc_quota must exceed pvc_request so the usage PVC fits, and
@@ -363,7 +363,7 @@ tests:
           namespace_prefix: "isvtest-csi-quota"
         K8sCsiTenantScopedCredentialsCheck:
           test_id: "K8S23-06"
-          labels: ["kubernetes", "offtake", "storage"]
+          labels: ["caas", "kubernetes", "nv_cloud_ready", "offtake", "storage"]
           requires: [kubernetes]
           # Pure read-only check: verifies CSI credentials are tenant-scoped
           # by construction (Secret namespaces, labels/annotations, RBAC,
@@ -376,7 +376,7 @@ tests:
             - "shared-across-clusters=true"
         K8sCsiProvisioningModesCheck:
           test_id: "K8S23-05"
-          labels: ["kubernetes", "offtake", "storage"]
+          labels: ["caas", "kubernetes", "nv_cloud_ready", "offtake", "storage"]
           requires: [kubernetes]
           # Exercises dynamic and static CSI provisioning end-to-end with a
           # BusyBox mount + canary-file write/read. Skipped entirely when
@@ -399,7 +399,7 @@ tests:
           namespace_prefix: "isvtest-csi-prov"
         K8sCsiDriverHealthCheck:
           test_id: "N/A"
-          labels: ["kubernetes", "storage"]
+          labels: ["caas", "kubernetes", "nv_cloud_ready", "storage"]
           requires: [kubernetes]
           # Verifies each configured CSI driver is installed and healthy.
           # Controller/node health (Deployment + DaemonSet) runs only
@@ -433,7 +433,7 @@ tests:
         K8sCsiPvcExpandCheck:
           test_id: "K8S23-09"
           required: true
-          labels: ["kubernetes", "offtake", "storage"]
+          labels: ["caas", "kubernetes", "nv_cloud_ready", "offtake", "storage"]
           requires: [kubernetes]
           storage_class: "{{ steps.setup_cluster.csi.block_storage_class | default('', true) }}"
           initial_size: "1Gi"
@@ -536,7 +536,7 @@ tests:
           timeout: 3600
         K8sPosixComplianceCheck:
           test_id: "DIR02-02"
-          labels: ["kubernetes", "offtake", "slow", "storage"]
+          labels: ["caas", "kubernetes", "nv_cloud_ready", "offtake", "slow", "storage"]
           requires: [kubernetes]
           shared_fs_storage_class: "{{ steps.setup_cluster.csi.shared_fs_storage_class | default('', true) }}"
           nfs_storage_class: "{{ steps.setup_cluster.csi.nfs_storage_class | default('', true) }}"
@@ -649,7 +649,7 @@ tests:
       checks:
         VolumeDeletedCheck:
           test_id: "N/A"
-          labels: ["storage"]
+          labels: ["iaas", "nv_cloud_ready", "storage"]
           requires: [vm, bare_metal]
           description: "Check the volume created for the run is detached and deleted"
           compose:

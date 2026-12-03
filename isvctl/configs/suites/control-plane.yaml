@@ -57,7 +57,7 @@ tests:
       checks:
         ControlPlaneApiHealthCheck:
           test_id: "CP03-01"
-          labels: ["control_plane"]
+          labels: ["caas", "control_plane", "iaas", "nv_cloud_ready", "paas"]
           requires: []
           description: "Check the control plane API answers an authenticated request for the account"
           compose:
@@ -71,12 +71,12 @@ tests:
       checks:
         AccessKeyCreatedCheck:
           test_id: "CP05-01"
-          labels: ["control_plane", "iam"]
+          labels: ["caas", "control_plane", "iaas", "iam", "nv_cloud_ready", "paas"]
           requires: []
           step: create_access_key
         TenantCreatedCheck:
           test_id: "CP07-01"
-          labels: ["control_plane", "iam"]
+          labels: ["caas", "control_plane", "iaas", "iam", "nv_cloud_ready", "paas"]
           requires: []
           step: create_tenant
 
@@ -84,17 +84,17 @@ tests:
       checks:
         AccessKeyAuthenticatedCheck:
           test_id: "CP05-01"
-          labels: ["control_plane", "iam"]
+          labels: ["caas", "control_plane", "iaas", "iam", "nv_cloud_ready", "paas"]
           requires: []
           step: test_access_key
         AccessKeyDisabledCheck:
           test_id: "CP06-01"
-          labels: ["control_plane", "iam"]
+          labels: ["caas", "control_plane", "iaas", "iam", "nv_cloud_ready", "paas"]
           requires: []
           step: disable_access_key
         AccessKeyRejectedCheck:
           test_id: "CP06-01"
-          labels: ["control_plane", "iam"]
+          labels: ["caas", "control_plane", "iaas", "iam", "nv_cloud_ready", "paas"]
           requires: []
           step: verify_key_rejected
 
@@ -102,12 +102,12 @@ tests:
       checks:
         TenantListedCheck:
           test_id: "CP08-01"
-          labels: ["control_plane", "iam"]
+          labels: ["caas", "control_plane", "iaas", "iam", "nv_cloud_ready", "paas"]
           requires: []
           step: list_tenants
         TenantInfoCheck:
           test_id: "CP09-01"
-          labels: ["control_plane", "iam"]
+          labels: ["caas", "control_plane", "iaas", "iam", "nv_cloud_ready", "paas"]
           requires: []
           step: get_tenant
 
@@ -116,7 +116,7 @@ tests:
       checks:
         ObjectStorageCrudCheck:
           test_id: "DATASVC01-01"
-          labels: ["control_plane", "storage"]
+          labels: ["control_plane", "iaas", "nv_cloud_ready", "storage"]
           requires: []
           description: "Check objects can be put, read back, and deleted through the object storage API"
           compose:
@@ -132,7 +132,7 @@ tests:
           # No dedicated "delete access key" plan item; access-key lifecycle is
           # CP05-01 (create) and CP06-01 (disable).
           test_id: "N/A"
-          labels: ["control_plane", "iam"]
+          labels: ["caas", "control_plane", "iaas", "iam", "nv_cloud_ready", "paas"]
           requires: []
           step: delete_access_key
           description: "Check the access key created for the run is deleted"
@@ -140,7 +140,7 @@ tests:
             - StepSuccessCheck
         TenantDeletedCheck:
           test_id: "CP10-01"
-          labels: ["control_plane", "iam"]
+          labels: ["caas", "control_plane", "iaas", "iam", "nv_cloud_ready", "paas"]
           requires: []
           step: delete_tenant
           description: "Check the tenant created for the run is deleted"

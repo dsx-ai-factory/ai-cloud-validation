@@ -21,273 +21,384 @@ mappings:
       - req_id: BOOT01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG027
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 4/5: The guide''s provisioning path installs tenant BM and VM images; it implies managing those images but has no image-registry CRUD section.'
     notes: ''
   - test_id: BOOT01-02
     requirements:
       - req_id: BOOT01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG027
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 4/5: PXE/iPXE-based install configuration is the guide''s boot mechanism; managing the config is implied.'
     notes: ''
   - test_id: BOOT03-01
     requirements:
       - req_id: BOOT03
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG027
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 4/5: The guide''s provisioning path installs tenant BM and VM images; it implies managing those images but has no image-registry CRUD section.'
     notes: ''
   - test_id: BOOT03-02
     requirements:
       - req_id: BOOT03
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG027
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 4/5: The guide''s provisioning path installs tenant BM and VM images; it implies managing those images but has no image-registry CRUD section.'
     notes: ''
   - test_id: BOOT01-03
     requirements:
       - req_id: BOOT01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG027
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Installing a Bare Metal image with cloud-init configuration is described directly.'
     notes: ''
   - test_id: BOOT01-04
     requirements:
       - req_id: BOOT01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG027
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Installing a Bare Metal image with cloud-init configuration is described directly.'
     notes: ''
   - test_id: BOOT01-05
     requirements:
       - req_id: BOOT01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG027
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Installing a Virtual Machine image is described directly.'
     notes: ''
   - test_id: IMG01-01
     requirements:
       - req_id: IMG01
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG027
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: The guide describes installing images, not that an NVIDIA-supported image be provided ready-made.'
     notes: ''
   - test_id: IMG02-01
     requirements:
       - req_id: IMG02
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG027
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: The guide describes installing images, not that an NVIDIA-supported image be provided ready-made.'
     notes: ''
   - test_id: IMG03-01
     requirements:
       - req_id: IMG03
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG026
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: VM image availability is implied by the VM Control Plane; ''NVIDIA-supported image readily available'' is not stated.'
     notes: ''
   - test_id: AUTH01-01
     requirements:
       - req_id: AUTH01
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG015
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Covered by IAM in general; SSH/Teleport key management is not named.'
     notes: ''
   - test_id: AUTH02-01
     requirements:
       - req_id: AUTH02
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG017
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Instance creation is named; launching with a specified key is not.'
     notes: ''
   - test_id: AUTH03-01
     requirements:
       - req_id: AUTH03
         source: reference
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Access to serial-over-LAN and network devices relates to the management network; the guide does not describe tenant key access to them.'
     notes: ''
   - test_id: IAM01-01
     requirements:
       - req_id: IAM01
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG015
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: IAM is a named Cloud Control Plane function; user create/delete is the basic operation of it.'
     notes: ''
   - test_id: IAM02-01
     requirements:
       - req_id: IAM02
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG015
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: IAM is a named Cloud Control Plane function; user create/delete is the basic operation of it.'
     notes: ''
   - test_id: IAM03-01
     requirements:
       - req_id: IAM03
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG015
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Authorizing a user''s access to API resources is exactly ''authenticates and authorizes access via IAM''.'
     notes: ''
   - test_id: IPAM01-01
     requirements:
       - req_id: IPAM01
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG031
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: IPAM and DHCP are named Network Manager functions.'
     notes: ''
   - test_id: IPAM02-01
     requirements:
       - req_id: IPAM02
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG031
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 4/5: IP address management is named; behavior as VPCs change or instances restart is implied.'
     notes: ''
   - test_id: NETMGMT01-01
     requirements:
       - req_id: NETMGMT01
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG032
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Switch operating systems and management are described; a reachability/health check is implied.'
     notes: ''
   - test_id: RESDB01-01
     requirements:
       - req_id: RESDB01
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG025
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: The Instance Database tracking all machines and instances is described directly.'
     notes: ''
   - test_id: CP03-01
     requirements:
       - req_id: CP03
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG014
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: A reachable control-plane API is named directly.'
     notes: ''
   - test_id: CP04-01
     requirements:
       - req_id: CP04
         source: reference
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: The guide discusses keeping software patched for compute; control-plane upgrades are not described.'
     notes: ''
   - test_id: CP05-01
     requirements:
       - req_id: CP05
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG015
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Access keys fall under IAM authentication; key lifecycle is not described.'
     notes: ''
   - test_id: CP06-01
     requirements:
       - req_id: CP06
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG015
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Access keys fall under IAM authentication; key lifecycle is not described.'
     notes: ''
   - test_id: CP07-01
     requirements:
       - req_id: CP07
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG001
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: The guide is built around multi-tenancy and per-tenant quotas; tenant CRUD itself is not described.'
     notes: ''
   - test_id: CP08-01
     requirements:
       - req_id: CP08
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG001
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: The guide is built around multi-tenancy and per-tenant quotas; tenant CRUD itself is not described.'
     notes: ''
   - test_id: CP09-01
     requirements:
       - req_id: CP09
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG001
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: The guide is built around multi-tenancy and per-tenant quotas; tenant CRUD itself is not described.'
     notes: ''
   - test_id: CP10-01
     requirements:
       - req_id: CP10
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG001
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: The guide is built around multi-tenancy and per-tenant quotas; tenant CRUD itself is not described.'
     notes: ''
   - test_id: CP11-01
     requirements:
       - req_id: CP11
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG015
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: IAM is a named Cloud Control Plane function; user create/delete is the basic operation of it.'
     notes: ''
   - test_id: HWING01-01
     requirements:
       - req_id: HWING01
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG023
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Discovery and ingestion of physical machines is named directly.'
     notes: ''
   - test_id: HWING02-01
     requirements:
       - req_id: HWING02
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG023
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Ingestion is described; device removal is implied by machine lifecycle but not named.'
     notes: ''
   - test_id: SEC22-01
     requirements:
       - req_id: SEC22
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG117
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Nonce-based attestation is described directly.'
     notes: ''
   - test_id: ATTEST01-01
     requirements:
       - req_id: ATTEST01
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG116
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Remote attestation that the correct software was loaded is described directly.'
     notes: ''
   - test_id: SEC22-02
     requirements:
       - req_id: SEC22
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG115
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 4/5: TPM-based measured boot is described; per-host TPM configuration and secure boot settings follow from it.'
     notes: ''
   - test_id: ATTEST02-01
     requirements:
       - req_id: ATTEST02
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG022
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Keeping firmware up to date is a named Compute Service duty.'
     notes: ''
   - test_id: CNP09-01
     requirements:
       - req_id: CNP09
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG022
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Keeping firmware up to date is a named Compute Service duty.'
     notes: ''
   - test_id: CNP09-02
     requirements:
       - req_id: CNP09
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG114
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Signed, attested boot is described directly.'
     notes: ''
   - test_id: SEC22-03
     requirements:
       - req_id: SEC22
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG115
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 4/5: TPM-based measured boot is described; per-host TPM configuration and secure boot settings follow from it.'
     notes: ''
   - test_id: CNP01-01
     requirements:
       - req_id: CNP01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG017
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Bare-metal instance lifecycle (create, terminate, status) is named directly.'
     notes: ''
   - test_id: CNP01-02
     requirements:
@@ -297,70 +408,100 @@ mappings:
       - req_id: CNP04
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG017
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Bare-metal instance lifecycle (create, terminate, status) is named directly.'
     notes: ''
   - test_id: CNP01-03
     requirements:
       - req_id: CNP01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG017
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Bare-metal instance lifecycle (create, terminate, status) is named directly.'
     notes: ''
   - test_id: SEC21-01
     requirements:
       - req_id: SEC21
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG021
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Sanitizing compute resources between tenants is named directly.'
     notes: ''
   - test_id: SEC21-02
     requirements:
       - req_id: SEC21
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG021
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Sanitizing compute resources between tenants is named directly.'
     notes: ''
   - test_id: CNP01-04
     requirements:
       - req_id: CNP01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG022
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Topology-aware instance placement is described directly.'
     notes: ''
   - test_id: BMAAS01-01
     requirements:
       - req_id: BMAAS01
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG045
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Bare metal access to network storage is described; node-attached storage specifics are not. BMAAS01-01 is a placeholder whose scope is not defined yet; revisit this mapping when it is.'
     notes: ''
   - test_id: BMAAS02-01
     requirements:
       - req_id: BMAAS02
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG105
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Exposing local NVMe as a local volume is described directly.'
     notes: ''
   - test_id: BMAAS03-01
     requirements:
       - req_id: BMAAS03
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG008
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Instances are delivered as consumable infrastructure; SSH/Teleport access is implied, not named.'
     notes: ''
   - test_id: CNP01-05
     requirements:
       - req_id: CNP01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG017
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Start/stop and reboot are listed in the instance lifecycle.'
     notes: ''
   - test_id: CNP01-06
     requirements:
       - req_id: CNP01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG017
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Start/stop and reboot are listed in the instance lifecycle.'
     notes: ''
   - test_id: BMAAS04-01
     requirements:
@@ -374,119 +515,164 @@ mappings:
       - req_id: CNP01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG017
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Start/stop and reboot are listed in the instance lifecycle.'
     notes: ''
   - test_id: BOOT02-01
     requirements:
       - req_id: BOOT02
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG042
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: cloud-init and metadata services on the Metadata Network are named explicitly.'
     notes: ''
   - test_id: CNP01-08
     requirements:
       - req_id: CNP01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG017
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Start/stop and reboot are listed in the instance lifecycle.'
     notes: ''
   - test_id: CNP05-01
     requirements:
       - req_id: CNP05
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG042
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: cloud-init metadata is named; user-defined tags/labels are not.'
     notes: ''
   - test_id: BMAAS05-01
     requirements:
       - req_id: BMAAS05
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG096
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: DPU heartbeat is named as an operator health check.'
     notes: ''
   - test_id: BMAAS06-01
     requirements:
       - req_id: BMAAS06
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG003
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: The TAN, CIN and NVLink networks a node uses are described; the guide expects tenants to reach all three.'
     notes: ''
   - test_id: BMAAS07-01
     requirements:
       - req_id: BMAAS07
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG019
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Monitoring instances via logs is a named Compute Service function.'
     notes: ''
   - test_id: CNP06-01
     requirements:
       - req_id: CNP06
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG019
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Instance logs are named; serial console access specifically is not.'
     notes: ''
   - test_id: BMAAS08-01
     requirements:
       - req_id: BMAAS08
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG095
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Delivering a known-good node is a named break-fix principle; verifying the hardware is how that is checked.'
     notes: ''
   - test_id: BMAAS09-01
     requirements:
       - req_id: BMAAS09
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG098
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: GPU health checks with DCGM are described; a stress workload is one form of them.'
     notes: ''
   - test_id: BMAAS10-01
     requirements:
       - req_id: BMAAS10
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG071
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: NIM is listed among AI platforms the stack should run; running it on BM/VM is implied.'
     notes: ''
   - test_id: BMAAS11-01
     requirements:
       - req_id: BMAAS11
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG100
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Native access to networking and GPUs for multi-node workloads is a stated performance requirement; NCCL tests exercise it.'
     notes: ''
   - test_id: BMAAS12-01
     requirements:
       - req_id: BMAAS12
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG100
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Training workloads are the guide''s target; a training test is implied by the performance requirements.'
     notes: ''
   - test_id: CNP06-02
     requirements:
       - req_id: CNP06
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG019
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Instance logs are named; serial console access specifically is not.'
     notes: ''
   - test_id: CNP08-01
     requirements:
       - req_id: CNP08
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: The Instance Database tracks machines and instances; stable identifiers across events are not stated.'
     notes: ''
   - test_id: CNP08-02
     requirements:
       - req_id: CNP08
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: The Instance Database tracks machines and instances; stable identifiers across events are not stated.'
     notes: ''
   - test_id: CNP01-09
     requirements:
       - req_id: CNP01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG017
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: VM instance lifecycle and status are named directly.'
     notes: ''
   - test_id: CNP01-10
     requirements:
@@ -496,42 +682,60 @@ mappings:
       - req_id: CNP04
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG017
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: VM instance lifecycle and status are named directly.'
     notes: ''
   - test_id: CNP01-11
     requirements:
       - req_id: CNP01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG017
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: VM instance lifecycle and status are named directly.'
     notes: ''
   - test_id: CNP01-12
     requirements:
       - req_id: CNP01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG017
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: VM instance lifecycle and status are named directly.'
     notes: ''
   - test_id: SEC21-03
     requirements:
       - req_id: SEC21
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG021
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Sanitizing compute resources between tenants is named directly.'
     notes: ''
   - test_id: VMAAS01-01
     requirements:
       - req_id: VMAAS01
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG008
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Instances are delivered as consumable infrastructure; SSH/Teleport access is implied, not named.'
     notes: ''
   - test_id: CNP01-13
     requirements:
       - req_id: CNP01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG017
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Start/stop and reboot are listed in the instance lifecycle.'
     notes: ''
   - test_id: VMAAS02-01
     requirements:
@@ -545,196 +749,268 @@ mappings:
       - req_id: CNP01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG017
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Start/stop and reboot are listed in the instance lifecycle.'
     notes: ''
   - test_id: CNP01-15
     requirements:
       - req_id: CNP01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG017
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Start/stop and reboot are listed in the instance lifecycle.'
     notes: ''
   - test_id: CNP05-02
     requirements:
       - req_id: CNP05
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG042
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: cloud-init metadata is named; user-defined tags/labels are not.'
     notes: ''
   - test_id: BOOT02-02
     requirements:
       - req_id: BOOT02
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG042
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: cloud-init and metadata services on the Metadata Network are named explicitly.'
     notes: ''
   - test_id: VMAAS03-01
     requirements:
       - req_id: VMAAS03
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG109
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Protecting against noisy neighbors on GPU, CPU and memory is described directly.'
     notes: ''
   - test_id: VMAAS04-01
     requirements:
       - req_id: VMAAS04
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG016
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Per-tenant quota enforcement is named directly.'
     notes: ''
   - test_id: VMAAS05-01
     requirements:
       - req_id: VMAAS05
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG022
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Keeping hypervisors and OSes patched is named; an approved host image list is not.'
     notes: ''
   - test_id: VMAAS06-01
     requirements:
       - req_id: VMAAS06
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG103
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Direct GPU access for VMs is described directly.'
     notes: ''
   - test_id: VMAAS07-01
     requirements:
       - req_id: VMAAS07
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG103
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Direct GPU access for VMs is described directly.'
     notes: ''
   - test_id: VMAAS08-01
     requirements:
       - req_id: VMAAS08
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG103
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: GPU passthrough is described; vEGM and Grace I/O virtualization details are not.'
     notes: ''
   - test_id: VMAAS09-01
     requirements:
       - req_id: VMAAS09
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG102
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Topology-aware VM placement is described; vCPU pinning and PCI layout are not named.'
     notes: ''
   - test_id: VMAAS10-01
     requirements:
       - req_id: VMAAS10
         source: reference
         coverage: partial
-    annotations: ''
+      - req_id: NSRG103
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: GPU passthrough is described; vEGM and Grace I/O virtualization details are not.'
     notes: ''
   - test_id: VMAAS11-01
     requirements:
       - req_id: VMAAS11
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG098
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: GPU health checks with DCGM are described; a stress workload is one form of them.'
     notes: ''
   - test_id: VMAAS12-01
     requirements:
       - req_id: VMAAS12
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG071
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: NIM is listed among AI platforms the stack should run; running it on BM/VM is implied.'
     notes: ''
   - test_id: VMAAS13-01
     requirements:
       - req_id: VMAAS13
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG100
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Native access to networking and GPUs for multi-node workloads is a stated performance requirement; NCCL tests exercise it.'
     notes: ''
   - test_id: VMAAS14-01
     requirements:
       - req_id: VMAAS14
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG003
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: The TAN, CIN and NVLink networks a node uses are described; the guide expects tenants to reach all three.'
     notes: ''
   - test_id: CNP06-03
     requirements:
       - req_id: CNP06
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG019
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Instance logs are named; serial console access specifically is not.'
     notes: ''
   - test_id: CNP08-03
     requirements:
       - req_id: CNP08
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: The Instance Database tracks machines and instances; stable identifiers across events are not stated.'
     notes: ''
   - test_id: CNP08-04
     requirements:
       - req_id: CNP08
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: The Instance Database tracks machines and instances; stable identifiers across events are not stated.'
     notes: ''
   - test_id: CNP01-16
     requirements:
       - req_id: CNP01
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Hypervisor hardening is described in general; console RBAC is not.'
     notes: ''
   - test_id: CNP01-17
     requirements:
       - req_id: CNP01
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Hypervisor hardening is described in general; disabling virtual devices is not.'
     notes: ''
   - test_id: SDN01-01
     requirements:
       - req_id: SDN01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG035
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Building VPCs from Network Manager requests is described directly.'
     notes: ''
   - test_id: SDN01-02
     requirements:
       - req_id: SDN01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG035
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Building VPCs from Network Manager requests is described directly.'
     notes: ''
   - test_id: SDN01-03
     requirements:
       - req_id: SDN01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG035
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Building VPCs from Network Manager requests is described directly.'
     notes: ''
   - test_id: SDN01-04
     requirements:
       - req_id: SDN01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG035
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Building VPCs from Network Manager requests is described directly.'
     notes: ''
   - test_id: SDN04-01
     requirements:
       - req_id: SDN04
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG030
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 4/5: Assigning each VPC its ID and CIDR is described; subnet exclusivity follows.'
     notes: ''
   - test_id: SDN04-02
     requirements:
       - req_id: SDN04
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG037
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Partitioning the north-south network per tenant VPC is described directly.'
     notes: ''
   - test_id: SDN04-03
     requirements:
       - req_id: SDN04
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG038
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Partitioning the east-west network (IB PKEYs) per VPC is described directly.'
     notes: ''
   - test_id: NET03-01
     requirements:
@@ -744,35 +1020,44 @@ mappings:
       - req_id: SDN01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG030
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: CIDR assignment per VPC is described; bring-your-own IP is not.'
     notes: ''
   - test_id: SDN11-01
     requirements:
       - req_id: SDN11
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG031
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 4/5: IP address management is named; behavior as VPCs change or instances restart is implied.'
     notes: ''
   - test_id: SDN05-01
     requirements:
       - req_id: SDN05
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG020
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Assigning IPs to instances is named; floating IPs are not.'
     notes: ''
   - test_id: SDN06-01
     requirements:
       - req_id: SDN06
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: DHCP and metadata services are described; tenant-defined DNS is not.'
     notes: ''
   - test_id: SDN07-01
     requirements:
       - req_id: SDN07
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: VPC creation is described; VPC peering is not.'
     notes: ''
   - test_id: SDN02-01
     requirements:
@@ -782,7 +1067,7 @@ mappings:
       - req_id: SDN03
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: The SDN layer provides multi-tenant isolation; security groups are not described.'
     notes: ''
   - test_id: SDN02-02
     requirements:
@@ -792,7 +1077,7 @@ mappings:
       - req_id: SDN03
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: The SDN layer provides multi-tenant isolation; security groups are not described.'
     notes: ''
   - test_id: SDN02-03
     requirements:
@@ -802,7 +1087,7 @@ mappings:
       - req_id: SDN03
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: The SDN layer provides multi-tenant isolation; security groups are not described.'
     notes: ''
   - test_id: SDN02-04
     requirements:
@@ -812,224 +1097,290 @@ mappings:
       - req_id: SDN03
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: The SDN layer provides multi-tenant isolation; security groups are not described.'
     notes: ''
   - test_id: CNP03-01
     requirements:
       - req_id: CNP03
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG043
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Partitioning the NVLink network with PKEYs per VPC is described directly.'
     notes: ''
   - test_id: SDN12-01
     requirements:
       - req_id: SDN12
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG043
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Partitioning the NVLink network with PKEYs per VPC is described directly.'
     notes: ''
   - test_id: SDN13-01
     requirements:
       - req_id: SDN13
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG043
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Partitioning the NVLink network with PKEYs per VPC is described directly.'
     notes: ''
   - test_id: SDN14-01
     requirements:
       - req_id: SDN14
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG043
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Partitioning the NVLink network with PKEYs per VPC is described directly.'
     notes: ''
   - test_id: SDN15-01
     requirements:
       - req_id: SDN15
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG043
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Partitioning the NVLink network with PKEYs per VPC is described directly.'
     notes: ''
   - test_id: SDN16-01
     requirements:
       - req_id: SDN16
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG043
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Partitioning the NVLink network with PKEYs per VPC is described directly.'
     notes: ''
   - test_id: SDN17-01
     requirements:
       - req_id: SDN17
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG060
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: IMEX support in rack-scale clusters is named (in the Kubernetes section); IMEX daemon operation and auth modes are not described.'
     notes: ''
   - test_id: SDN17-02
     requirements:
       - req_id: SDN17
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG069
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Multi-node NVLink through IMEX via Kubernetes APIs is described directly.'
     notes: The Kubernetes DRA reading of SDN17; SDN17-01 covers the host reading.
   - test_id: SDN18-01
     requirements:
       - req_id: SDN18
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG060
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: IMEX support in rack-scale clusters is named (in the Kubernetes section); IMEX daemon operation and auth modes are not described.'
     notes: ''
   - test_id: SDN18-02
     requirements:
       - req_id: SDN18
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG069
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Multi-node NVLink through IMEX via Kubernetes APIs is described directly.'
     notes: The Kubernetes DRA reading of SDN18; SDN18-01 covers the host reading.
   - test_id: SDN19-01
     requirements:
       - req_id: SDN19
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG060
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: IMEX support in rack-scale clusters is named (in the Kubernetes section); IMEX daemon operation and auth modes are not described.'
     notes: ''
   - test_id: SDN19-02
     requirements:
       - req_id: SDN19
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG069
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Multi-node NVLink through IMEX via Kubernetes APIs is described directly.'
     notes: The Kubernetes DRA reading of SDN19; SDN19-01 covers the host reading.
   - test_id: SDN20-01
     requirements:
       - req_id: SDN20
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG060
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: IMEX support in rack-scale clusters is named (in the Kubernetes section); IMEX daemon operation and auth modes are not described.'
     notes: ''
   - test_id: SDN21-01
     requirements:
       - req_id: SDN21
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG060
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: IMEX support in rack-scale clusters is named (in the Kubernetes section); IMEX daemon operation and auth modes are not described.'
     notes: ''
   - test_id: SDN22-01
     requirements:
       - req_id: SDN22
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG060
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: IMEX support in rack-scale clusters is named (in the Kubernetes section); IMEX daemon operation and auth modes are not described.'
     notes: ''
   - test_id: SDN23-01
     requirements:
       - req_id: SDN23
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG060
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: IMEX support in rack-scale clusters is named (in the Kubernetes section); IMEX daemon operation and auth modes are not described.'
     notes: ''
   - test_id: SDN24-01
     requirements:
       - req_id: SDN24
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG060
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: IMEX support in rack-scale clusters is named (in the Kubernetes section); IMEX daemon operation and auth modes are not described.'
     notes: ''
   - test_id: SDN25-01
     requirements:
       - req_id: SDN25
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG069
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Multi-node NVLink through IMEX via Kubernetes APIs is described directly.'
     notes: ''
   - test_id: SDN26-01
     requirements:
       - req_id: SDN26
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG069
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: IMEX through Kubernetes is described; the bandwidth test exercises it.'
     notes: ''
   - test_id: SDN27-01
     requirements:
       - req_id: SDN27
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG069
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Multi-node NVLink through IMEX via Kubernetes APIs is described directly.'
     notes: ''
   - test_id: SDN28-01
     requirements:
       - req_id: SDN28
         source: reference
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 1/5, no reference edge: Redundant gateways are not discussed.'
     notes: ''
   - test_id: SDN02-05
     requirements:
       - req_id: SDN02
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: The SDN layer provides multi-tenant isolation; security groups are not described.'
     notes: ''
   - test_id: SDN02-06
     requirements:
       - req_id: SDN02
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: The SDN layer provides multi-tenant isolation; security groups are not described.'
     notes: ''
   - test_id: SDN02-07
     requirements:
       - req_id: SDN02
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: The SDN layer provides multi-tenant isolation; security groups are not described.'
     notes: ''
   - test_id: SDN02-08
     requirements:
       - req_id: SDN02
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Programmable SDN is described; policy propagation time is not.'
     notes: ''
   - test_id: SDN02-09
     requirements:
       - req_id: SDN02
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: The SDN layer provides multi-tenant isolation; security groups are not described.'
     notes: ''
   - test_id: SDN08-01
     requirements:
       - req_id: SDN08
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Network storage is described; all-to-all routing between storage hosts is not.'
     notes: ''
   - test_id: SDN02-10
     requirements:
       - req_id: SDN02
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: The SDN layer provides multi-tenant isolation; security groups are not described.'
     notes: ''
   - test_id: SDN09-01
     requirements:
       - req_id: SDN09
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG075
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Network equipment telemetry for fabric health and congestion is described.'
     notes: ''
   - test_id: SDN09-02
     requirements:
       - req_id: SDN09
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG075
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Network equipment telemetry for fabric health and congestion is described.'
     notes: ''
   - test_id: SDN09-03
     requirements:
       - req_id: SDN09
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Network telemetry is described; an audit trail of filter-rule changes is not.'
     notes: ''
   - test_id: META01-01
     requirements:
@@ -1043,7 +1394,10 @@ mappings:
       - req_id: CTRL01
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG014
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: A reachable control-plane API is named directly.'
     notes: ''
   - test_id: CAP02-01
     requirements:
@@ -1064,63 +1418,72 @@ mappings:
       - req_id: CNP08
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 1/5, no reference edge: The guide does not discuss switch identifiers.'
     notes: ''
   - test_id: LB01-01
     requirements:
       - req_id: LB01
         source: reference
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Load balancers appear only as an example of workloads the stack must serve; no load-balancer service is described.'
     notes: ''
   - test_id: LB02-01
     requirements:
       - req_id: LB02
         source: reference
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Load balancers appear only as an example of workloads the stack must serve; no load-balancer service is described.'
     notes: ''
   - test_id: LB03-01
     requirements:
       - req_id: LB03
         source: reference
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Load balancers appear only as an example of workloads the stack must serve; no load-balancer service is described.'
     notes: ''
   - test_id: LB04-01
     requirements:
       - req_id: LB04
         source: reference
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Load balancers appear only as an example of workloads the stack must serve; no load-balancer service is described.'
     notes: ''
   - test_id: BFX04-01
     requirements:
       - req_id: BFX04
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG098
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: GPU health monitoring with DCGM is described; the named tools are examples.'
     notes: ''
   - test_id: BFX05-01
     requirements:
       - req_id: BFX05
         source: reference
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Node return to the operator is described; notifying tenants of planned maintenance is not.'
     notes: ''
   - test_id: BFX06-01
     requirements:
       - req_id: BFX06
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG099
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Health issues are reported to the break-fix control plane; tenant notification is implied.'
     notes: ''
   - test_id: BFX01-01
     requirements:
       - req_id: BFX01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG093
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: A PCIe GPU reset as in-place tenant remediation is described directly.'
     notes: ''
   - test_id: BFX01-02
     requirements:
@@ -1141,7 +1504,10 @@ mappings:
       - req_id: BFX01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG097
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Removing a node from circulation is described; cordoning is the Kubernetes form.'
     notes: ''
   - test_id: BFX01-05
     requirements:
@@ -1183,35 +1549,50 @@ mappings:
       - req_id: BFX03
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG089
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Diagnosing hardware from collected telemetry is a stated goal; serial-number queries and log history are implied.'
     notes: ''
   - test_id: BFX03-02
     requirements:
       - req_id: BFX03
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG022
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Firmware currency is described; inspecting NVSwitch tray firmware is implied.'
     notes: ''
   - test_id: BFX03-03
     requirements:
       - req_id: BFX03
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG089
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Diagnosing hardware from collected telemetry is a stated goal; serial-number queries and log history are implied.'
     notes: ''
   - test_id: HSS01-01
     requirements:
       - req_id: HSS01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG046
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Northbound provisioning APIs (CreateVolume etc.) are described directly.'
     notes: ''
   - test_id: HSS02-01
     requirements:
       - req_id: HSS02
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG047
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: QoS enforcement by the SDS policy engine is named directly.'
     notes: ''
   - test_id: HSS02-02
     requirements:
@@ -1228,49 +1609,70 @@ mappings:
       - req_id: K8S23
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: CSI integration with the provider''s storage is named directly.'
     notes: ''
   - test_id: HSS04-01
     requirements:
       - req_id: HSS04
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG047
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Quota enforcement by the SDS policy engine is named; the specific quota APIs are not.'
     notes: ''
   - test_id: HSS05-01
     requirements:
       - req_id: HSS05
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG049
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 4/5: Managing upgrades is a named Cluster Orchestrator duty; non-disruption is implied.'
     notes: ''
   - test_id: STOR01-01
     requirements:
       - req_id: STOR01
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG046
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Northbound provisioning APIs (CreateVolume etc.) are described directly.'
     notes: ''
   - test_id: DIR02-01
     requirements:
       - req_id: DIR02
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG106
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Exposing file storage (NFS clients are named as examples) is described.'
     notes: ''
   - test_id: DIR01-01
     requirements:
       - req_id: DIR01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG047
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Quota enforcement by the SDS policy engine is named; the specific quota APIs are not.'
     notes: ''
   - test_id: DIR01-02
     requirements:
       - req_id: DIR01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG047
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Quota enforcement by the SDS policy engine is named; the specific quota APIs are not.'
     notes: ''
   - test_id: DMS01-01
     requirements:
@@ -1305,21 +1707,24 @@ mappings:
       - req_id: STG02
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Sanitization between tenants is described; skipping it when tenancy is unchanged is not.'
     notes: ''
   - test_id: STG03-01
     requirements:
       - req_id: STG03
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: IP management is described; stable storage-node IPs are not.'
     notes: ''
   - test_id: STG04-01
     requirements:
       - req_id: STG04
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG096
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Out-of-band health checks are described; storage-node failure detection is implied.'
     notes: ''
   - test_id: STG05-01
     requirements:
@@ -1333,70 +1738,88 @@ mappings:
       - req_id: SEC04
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG119
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: The shared-responsibility model requires access by privileged users per service; least-privilege policies are implied, not specified.'
     notes: ''
   - test_id: HSS06-01
     requirements:
       - req_id: HSS06
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG047
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Storage security policy is named; RDMA memory keys are not.'
     notes: ''
   - test_id: HSS07-01
     requirements:
       - req_id: HSS07
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG006
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 4/5: High-speed file system storage is an expected offering; provisioning it follows.'
     notes: ''
   - test_id: HSS09-01
     requirements:
       - req_id: HSS09
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG006
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 4/5: High-speed file system storage is an expected offering; provisioning it follows.'
     notes: ''
   - test_id: HSS10-01
     requirements:
       - req_id: HSS10
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG045
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Scaling storage is a named SDS responsibility.'
     notes: ''
   - test_id: HSS12-01
     requirements:
       - req_id: HSS12
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG047
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Quota enforcement by the SDS policy engine is named; the specific quota APIs are not.'
     notes: ''
   - test_id: HSS13-01
     requirements:
       - req_id: HSS13
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Storage security policy is named; root-squash is not.'
     notes: ''
   - test_id: HSS14-01
     requirements:
       - req_id: HSS14
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Exposing a high-performance file system is described; POSIX behaviors are not.'
     notes: ''
   - test_id: HSS15-01
     requirements:
       - req_id: HSS15
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: The namespace manager tracks storage logically; changelog/audit data is not described.'
     notes: ''
   - test_id: HSS18-01
     requirements:
       - req_id: HSS18
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: High-performance storage paths are described; client multipathing is not.'
     notes: ''
   - test_id: HSS01-02
     requirements:
@@ -1406,7 +1829,10 @@ mappings:
       - req_id: N-019
         source: storage
         coverage: partial
-    annotations: ''
+      - req_id: NSRG046
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Northbound provisioning APIs (CreateVolume etc.) are described directly.'
     notes: ''
   - test_id: HSS01-03
     requirements:
@@ -1416,7 +1842,10 @@ mappings:
       - req_id: N-020
         source: storage
         coverage: partial
-    annotations: ''
+      - req_id: NSRG046
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Northbound provisioning APIs (CreateVolume etc.) are described directly.'
     notes: ''
   - test_id: HSS03-02
     requirements:
@@ -1426,7 +1855,10 @@ mappings:
       - req_id: N-001
         source: storage
         coverage: partial
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: CSI integration with the provider''s storage is named directly.'
     notes: ''
   - test_id: HSS03-03
     requirements:
@@ -1436,7 +1868,10 @@ mappings:
       - req_id: N-002
         source: storage
         coverage: partial
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: CSI integration with the provider''s storage is named directly.'
     notes: ''
   - test_id: HSS03-04
     requirements:
@@ -1446,7 +1881,10 @@ mappings:
       - req_id: N-003
         source: storage
         coverage: partial
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: CSI integration with the provider''s storage is named directly.'
     notes: ''
   - test_id: HSS03-05
     requirements:
@@ -1459,7 +1897,10 @@ mappings:
       - req_id: N-004
         source: storage
         coverage: partial
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: CSI integration with the provider''s storage is named directly.'
     notes: ''
   - test_id: HSS03-06
     requirements:
@@ -1472,7 +1913,10 @@ mappings:
       - req_id: N-005
         source: storage
         coverage: partial
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: CSI integration with the provider''s storage is named directly.'
     notes: ''
   - test_id: HSS03-07
     requirements:
@@ -1485,7 +1929,10 @@ mappings:
       - req_id: N-006
         source: storage
         coverage: partial
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: CSI integration with the provider''s storage is named directly.'
     notes: ''
   - test_id: HSS03-08
     requirements:
@@ -1498,7 +1945,10 @@ mappings:
       - req_id: N-007
         source: storage
         coverage: partial
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: CSI integration with the provider''s storage is named directly.'
     notes: ''
   - test_id: HSS10-02
     requirements:
@@ -1508,7 +1958,10 @@ mappings:
       - req_id: N-008
         source: storage
         coverage: partial
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: CSI integration is named; snapshot and expansion are standard CSI features.'
     notes: ''
   - test_id: DIR02-02
     requirements:
@@ -1518,7 +1971,7 @@ mappings:
       - req_id: N-009
         source: storage
         coverage: partial
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Exposing a high-performance file system is described; POSIX behaviors are not.'
     notes: ''
   - test_id: HSS14-02
     requirements:
@@ -1528,7 +1981,7 @@ mappings:
       - req_id: N-010
         source: storage
         coverage: partial
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Exposing a high-performance file system is described; POSIX behaviors are not.'
     notes: ''
   - test_id: HSS17-01
     requirements:
@@ -1538,7 +1991,7 @@ mappings:
       - req_id: N-011
         source: storage
         coverage: partial
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Exposing a high-performance file system is described; POSIX behaviors are not.'
     notes: ''
   - test_id: HSS17-02
     requirements:
@@ -1548,7 +2001,7 @@ mappings:
       - req_id: N-012
         source: storage
         coverage: partial
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Exposing a high-performance file system is described; POSIX behaviors are not.'
     notes: ''
   - test_id: HSS07-02
     requirements:
@@ -1561,7 +2014,7 @@ mappings:
       - req_id: N-013b
         source: storage
         coverage: partial
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Exposing a high-performance file system is described; POSIX behaviors are not.'
     notes: ''
   - test_id: HSS11-01
     requirements:
@@ -1583,7 +2036,10 @@ mappings:
       - req_id: N-017
         source: storage
         coverage: partial
-    annotations: ''
+      - req_id: NSRG106
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Exposing the file system to the user, including the storage client, is described; mount options and kernel modules are implied.'
     notes: ''
   - test_id: HSS11-04
     requirements:
@@ -1593,7 +2049,10 @@ mappings:
       - req_id: N-018
         source: storage
         coverage: partial
-    annotations: ''
+      - req_id: NSRG106
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Exposing the file system to the user, including the storage client, is described; mount options and kernel modules are implied.'
     notes: ''
   - test_id: HSS04-02
     requirements:
@@ -1603,7 +2062,10 @@ mappings:
       - req_id: N-021
         source: storage
         coverage: partial
-    annotations: ''
+      - req_id: NSRG047
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Quota enforcement by the SDS policy engine is named; the specific quota APIs are not.'
     notes: ''
   - test_id: HSS04-03
     requirements:
@@ -1613,7 +2075,10 @@ mappings:
       - req_id: N-022
         source: storage
         coverage: partial
-    annotations: ''
+      - req_id: NSRG047
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Quota enforcement by the SDS policy engine is named; the specific quota APIs are not.'
     notes: ''
   - test_id: HSS04-04
     requirements:
@@ -1623,7 +2088,10 @@ mappings:
       - req_id: N-023
         source: storage
         coverage: partial
-    annotations: ''
+      - req_id: NSRG047
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Quota enforcement by the SDS policy engine is named; the specific quota APIs are not.'
     notes: ''
   - test_id: HSS04-05
     requirements:
@@ -1633,7 +2101,10 @@ mappings:
       - req_id: N-024
         source: storage
         coverage: partial
-    annotations: ''
+      - req_id: NSRG047
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Quota enforcement by the SDS policy engine is named; the specific quota APIs are not.'
     notes: ''
   - test_id: SEC04-03
     requirements:
@@ -1643,329 +2114,455 @@ mappings:
       - req_id: N-025
         source: storage
         coverage: partial
-    annotations: ''
+      - req_id: NSRG118
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Preventing cross-tenant data leakage is required; quota listing isolation is one case.'
     notes: ''
   - test_id: DATASVC01-01
     requirements:
       - req_id: DATASVC01
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG045
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Object storage is one of the three persistent storage types described.'
     notes: ''
   - test_id: K8S23-01
     requirements:
       - req_id: K8S23
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: CSI integration with the provider''s storage is named directly.'
     notes: ''
   - test_id: DATASVC02-01
     requirements:
       - req_id: DATASVC02
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG050
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Snapshots are named as a storage data plane service.'
     notes: ''
   - test_id: DATASVC03-01
     requirements:
       - req_id: DATASVC03
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG046
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 4/5: Volume create/delete/attach APIs are named; resize and persistence are implied.'
     notes: ''
   - test_id: DATASVC04-01
     requirements:
       - req_id: DATASVC04
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG046
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 4/5: Volume create/delete/attach APIs are named; resize and persistence are implied.'
     notes: ''
   - test_id: DATASVC05-01
     requirements:
       - req_id: DATASVC05
         source: reference
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Database services appear only as other workloads the stack must serve; managed data services are not described.'
     notes: ''
   - test_id: DATASVC06-01
     requirements:
       - req_id: DATASVC06
         source: reference
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Database services appear only as other workloads the stack must serve; managed data services are not described.'
     notes: ''
   - test_id: DATASVC07-01
     requirements:
       - req_id: DATASVC07
         source: reference
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Database services appear only as other workloads the stack must serve; managed data services are not described.'
     notes: ''
   - test_id: DATASVC08-01
     requirements:
       - req_id: DATASVC08
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG050
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Data plane services are named; backup/restore is not.'
     notes: ''
   - test_id: DATASVC09-01
     requirements:
       - req_id: DATASVC09
         source: reference
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Hosting AI models as OCI artifacts in registries is mentioned; a model registry service is not.'
     notes: ''
   - test_id: SLURM01-01
     requirements:
       - req_id: SLURM01
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG011
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Slurm job queuing and execution are described; the guide treats Slurm as a supported platform.'
     notes: ''
   - test_id: SLURM02-01
     requirements:
       - req_id: SLURM02
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG011
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Slurm job queuing and execution are described; the guide treats Slurm as a supported platform.'
     notes: ''
   - test_id: SLURM03-01
     requirements:
       - req_id: SLURM03
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG011
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Slurm job queuing and execution are described; the guide treats Slurm as a supported platform.'
     notes: ''
   - test_id: SLURM04-01
     requirements:
       - req_id: SLURM04
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG011
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Slurm job queuing and execution are described; the guide treats Slurm as a supported platform.'
     notes: ''
   - test_id: SLURM05-01
     requirements:
       - req_id: SLURM05
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG011
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Slurm job queuing and execution are described; the guide treats Slurm as a supported platform.'
     notes: ''
   - test_id: SLURM06-01
     requirements:
       - req_id: SLURM06
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG011
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Slurm job queuing and execution are described; the guide treats Slurm as a supported platform.'
     notes: ''
   - test_id: SLURM07-01
     requirements:
       - req_id: SLURM07
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG098
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: GPU health checks with DCGM are described; a stress workload is one form of them.'
     notes: ''
   - test_id: SLURM08-01
     requirements:
       - req_id: SLURM08
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG100
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Native network and GPU access for multi-node work is required; NCCL on Slurm exercises it.'
     notes: ''
   - test_id: SLURM09-01
     requirements:
       - req_id: SLURM09
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG011
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Slurm job queuing and execution are described; the guide treats Slurm as a supported platform.'
     notes: ''
   - test_id: SLURM10-01
     requirements:
       - req_id: SLURM10
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG011
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Slurm job queuing and execution are described; the guide treats Slurm as a supported platform.'
     notes: ''
   - test_id: K8S05-01
     requirements:
       - req_id: K8S05
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG010
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: A managed Kubernetes service with API-driven lifecycle is described directly.'
     notes: ''
   - test_id: K8S38-01
     requirements:
       - req_id: K8S38
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG010
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: A managed Kubernetes service with API-driven lifecycle is described directly.'
     notes: ''
   - test_id: K8S41-01
     requirements:
       - req_id: K8S41
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG059
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Specifying control-plane high availability and scalability is described directly.'
     notes: ''
   - test_id: K8S27-01
     requirements:
       - req_id: K8S27
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG059
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Specifying control-plane high availability and scalability is described directly.'
     notes: ''
   - test_id: K8S14-01
     requirements:
       - req_id: K8S14
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG110
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: A unique control plane per tenant is recommended directly.'
     notes: ''
   - test_id: K8S39-01
     requirements:
       - req_id: K8S39
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG010
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Running workloads on managed Kubernetes is the purpose of the CaaS layer.'
     notes: ''
   - test_id: K8S40-01
     requirements:
       - req_id: K8S40
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG051
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: NIM containers on Kubernetes for inference are named directly.'
     notes: ''
   - test_id: K8S42-01
     requirements:
       - req_id: K8S42
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG051
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: NIM containers on Kubernetes for inference are named directly.'
     notes: ''
   - test_id: K8S33-01
     requirements:
       - req_id: K8S33
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG064
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 4/5: Topology-aware scheduling for distributed training is described; the NCCL checks run distributed collectives but do not assert topology-aware placement.'
     notes: ''
   - test_id: K8S34-01
     requirements:
       - req_id: K8S34
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG010
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Managed Kubernetes is described; kube-proxy behavior is not.'
     notes: ''
   - test_id: K8S24-01
     requirements:
       - req_id: K8S24
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG060
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: DRA for GPU allocation is named directly.'
     notes: ''
   - test_id: K8S01-01
     requirements:
       - req_id: K8S01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG065
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: CNCF conformance is required directly.'
     notes: ''
   - test_id: K8S17-01
     requirements:
       - req_id: K8S17
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Least-privilege workloads are described; OIDC and workload identity are not.'
     notes: ''
   - test_id: K8S21-01
     requirements:
       - req_id: K8S21
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG052
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Extending Kubernetes with CRDs and operators is described.'
     notes: ''
   - test_id: K8S35-01
     requirements:
       - req_id: K8S35
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG054
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Cloud-native monitoring is described; pod flow logs are not.'
     notes: ''
   - test_id: K8S22-01
     requirements:
       - req_id: K8S22
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: CNI integration is named; NetworkPolicy and dual-stack are not.'
     notes: ''
   - test_id: K8S23-02
     requirements:
       - req_id: K8S23
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: CSI integration with the provider''s storage is named directly.'
     notes: ''
   - test_id: K8S23-03
     requirements:
       - req_id: K8S23
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: CSI integration with the provider''s storage is named directly.'
     notes: ''
   - test_id: K8S23-04
     requirements:
       - req_id: K8S23
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: CSI integration with the provider''s storage is named directly.'
     notes: ''
   - test_id: K8S23-05
     requirements:
       - req_id: K8S23
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: CSI integration with the provider''s storage is named directly.'
     notes: ''
   - test_id: K8S23-06
     requirements:
       - req_id: K8S23
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: CSI integration is named; tenant-scoped CSI credentials are not.'
     notes: ''
   - test_id: K8S23-07
     requirements:
       - req_id: K8S23
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG047
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Quota enforcement is named; per-PVC usage APIs are not.'
     notes: ''
   - test_id: K8S23-08
     requirements:
       - req_id: K8S23
         source: offtake
         coverage: partial
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: CSI integration is named; snapshot and expansion are standard CSI features.'
     notes: ''
   - test_id: K8S23-09
     requirements:
       - req_id: K8S23
         source: offtake
         coverage: partial
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: CSI integration is named; snapshot and expansion are standard CSI features.'
     notes: ''
   - test_id: K8S25-01
     requirements:
       - req_id: K8S25
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG067
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Kubernetes allocation of GPUs with drivers is described; the GPU Operator is the usual mechanism.'
     notes: ''
   - test_id: K8S25-02
     requirements:
       - req_id: K8S25
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG067
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Kubernetes allocation of GPUs with drivers is described; the GPU Operator is the usual mechanism.'
     notes: ''
   - test_id: K8S43-01
     requirements:
@@ -1990,7 +2587,10 @@ mappings:
       - req_id: ENT-REQ-108
         source: gpu-operator-prd
         coverage: partial
-    annotations: 'Group-wide requirements are mapped here once. ENT-REQ-103: only the inputs the binary accepts are exposed.'
+      - req_id: NSRG067
+        source: reference
+        coverage: partial
+    annotations: 'Group-wide requirements are mapped here once. ENT-REQ-103: only the inputs the binary accepts are exposed. NSRG v0.7 clarity 3/5: GPU drivers and allocation in Kubernetes are described; GPU Operator certification sets are not.'
     notes: ''
   - test_id: K8S43-02
     requirements:
@@ -2003,7 +2603,10 @@ mappings:
       - req_id: ENT-REQ-105
         source: gpu-operator-prd
         coverage: partial
-    annotations: 'ENT-REQ-105: the binary restores the settings after the test set; a Job stopped at job_timeout may not be restored.'
+      - req_id: NSRG068
+        source: reference
+        coverage: full
+    annotations: 'ENT-REQ-105: the binary restores the settings after the test set; a Job stopped at job_timeout may not be restored. NSRG v0.7 clarity 4/5: GPU sharing is described; time-slicing is one method.'
     notes: ''
   - test_id: K8S43-03
     requirements:
@@ -2016,7 +2619,10 @@ mappings:
       - req_id: ENT-REQ-105
         source: gpu-operator-prd
         coverage: partial
-    annotations: 'ENT-REQ-105: the binary restores the settings after the test set; a Job stopped at job_timeout may not be restored.'
+      - req_id: NSRG067
+        source: reference
+        coverage: partial
+    annotations: 'ENT-REQ-105: the binary restores the settings after the test set; a Job stopped at job_timeout may not be restored. NSRG v0.7 clarity 3/5: GPU drivers and allocation in Kubernetes are described; GPU Operator certification sets are not.'
     notes: ''
   - test_id: K8S43-04
     requirements:
@@ -2029,7 +2635,10 @@ mappings:
       - req_id: ENT-REQ-105
         source: gpu-operator-prd
         coverage: partial
-    annotations: 'ENT-REQ-105: the binary restores the settings after the test set; a Job stopped at job_timeout may not be restored.'
+      - req_id: NSRG067
+        source: reference
+        coverage: partial
+    annotations: 'ENT-REQ-105: the binary restores the settings after the test set; a Job stopped at job_timeout may not be restored. NSRG v0.7 clarity 3/5: GPU drivers and allocation in Kubernetes are described; GPU Operator certification sets are not.'
     notes: ''
   - test_id: K8S43-05
     requirements:
@@ -2042,7 +2651,10 @@ mappings:
       - req_id: ENT-REQ-105
         source: gpu-operator-prd
         coverage: partial
-    annotations: 'ENT-REQ-105: the binary restores the settings after the test set; a Job stopped at job_timeout may not be restored.'
+      - req_id: NSRG068
+        source: reference
+        coverage: full
+    annotations: 'ENT-REQ-105: the binary restores the settings after the test set; a Job stopped at job_timeout may not be restored. NSRG v0.7 clarity 5/5: MIG partitioning is named directly.'
     notes: ''
   - test_id: K8S43-06
     requirements:
@@ -2055,7 +2667,10 @@ mappings:
       - req_id: ENT-REQ-105
         source: gpu-operator-prd
         coverage: partial
-    annotations: 'ENT-REQ-105: the binary restores the settings after the test set; a Job stopped at job_timeout may not be restored.'
+      - req_id: NSRG068
+        source: reference
+        coverage: full
+    annotations: 'ENT-REQ-105: the binary restores the settings after the test set; a Job stopped at job_timeout may not be restored. NSRG v0.7 clarity 5/5: MIG partitioning is named directly.'
     notes: ''
   - test_id: K8S43-07
     requirements:
@@ -2068,7 +2683,10 @@ mappings:
       - req_id: ENT-REQ-105
         source: gpu-operator-prd
         coverage: partial
-    annotations: 'ENT-REQ-105: the binary restores the settings after the test set; a Job stopped at job_timeout may not be restored.'
+      - req_id: NSRG067
+        source: reference
+        coverage: partial
+    annotations: 'ENT-REQ-105: the binary restores the settings after the test set; a Job stopped at job_timeout may not be restored. NSRG v0.7 clarity 3/5: GPU drivers and allocation in Kubernetes are described; GPU Operator certification sets are not.'
     notes: ''
   - test_id: K8S43-08
     requirements:
@@ -2081,7 +2699,10 @@ mappings:
       - req_id: ENT-REQ-105
         source: gpu-operator-prd
         coverage: partial
-    annotations: 'ENT-REQ-105: the binary restores the settings after the test set; a Job stopped at job_timeout may not be restored. Complements SDN29-05: this checks that the GPU Operator stack can do GPUDirect RDMA over DMA-BUF (the transfer completes over host networking, no bandwidth threshold); SDN29-05 checks DMA-BUF bandwidth against the Launch Kit reference minimum on the Network Operator fabric.'
+      - req_id: NSRG067
+        source: reference
+        coverage: partial
+    annotations: 'ENT-REQ-105: the binary restores the settings after the test set; a Job stopped at job_timeout may not be restored. Complements SDN29-05: this checks that the GPU Operator stack can do GPUDirect RDMA over DMA-BUF (the transfer completes over host networking, no bandwidth threshold); SDN29-05 checks DMA-BUF bandwidth against the Launch Kit reference minimum on the Network Operator fabric. NSRG v0.7 clarity 3/5: GPU drivers and allocation in Kubernetes are described; GPU Operator certification sets are not.'
     notes: ''
   - test_id: K8S43-09
     requirements:
@@ -2094,168 +2715,207 @@ mappings:
       - req_id: ENT-REQ-105
         source: gpu-operator-prd
         coverage: partial
-    annotations: 'ENT-REQ-105: the binary restores the settings after the test set; a Job stopped at job_timeout may not be restored.'
+      - req_id: NSRG067
+        source: reference
+        coverage: partial
+    annotations: 'ENT-REQ-105: the binary restores the settings after the test set; a Job stopped at job_timeout may not be restored. NSRG v0.7 clarity 3/5: GPU drivers and allocation in Kubernetes are described; GPU Operator certification sets are not.'
     notes: ''
   - test_id: K8S02-01
     requirements:
       - req_id: K8S02
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: A minimum Kubernetes version is stated; release support windows, patching and security response are not.'
     notes: ''
   - test_id: K8S02-02
     requirements:
       - req_id: K8S02
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: A minimum Kubernetes version is stated; release support windows, patching and security response are not.'
     notes: ''
   - test_id: K8S08-01
     requirements:
       - req_id: K8S08
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG010
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Operational automation of a managed service is described; upgrade policy is implied.'
     notes: ''
   - test_id: K8S09-01
     requirements:
       - req_id: K8S09
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG010
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Operational automation of a managed service is described; upgrade policy is implied.'
     notes: ''
   - test_id: K8S10-01
     requirements:
       - req_id: K8S10
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG010
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Operational automation of a managed service is described; upgrade policy is implied.'
     notes: ''
   - test_id: K8S11-01
     requirements:
       - req_id: K8S11
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG059
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Control-plane high availability is named; failure recovery is the test of it.'
     notes: ''
   - test_id: K8S12-01
     requirements:
       - req_id: K8S12
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Managed operation is described; backup/DR is not.'
     notes: ''
   - test_id: K8S15-01
     requirements:
       - req_id: K8S15
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: The edge cluster with firewalls is described; API endpoint access controls are not.'
     notes: ''
   - test_id: K8S19-01
     requirements:
       - req_id: K8S19
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Platform security is described; etcd encryption is not.'
     notes: ''
   - test_id: SEC09-01
     requirements:
       - req_id: SEC09
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 1/5, no reference edge: The guide does not discuss key management or certificate rotation.'
     notes: ''
   - test_id: SEC09-02
     requirements:
       - req_id: SEC09
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 1/5, no reference edge: The guide does not discuss key management or certificate rotation.'
     notes: ''
   - test_id: K8S36-01
     requirements:
       - req_id: K8S36
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG062
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Managed node groups and node autoscaling are named directly.'
     notes: ''
   - test_id: K8S04-01
     requirements:
       - req_id: K8S04
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: A minimum Kubernetes version is stated; release support windows, patching and security response are not.'
     notes: ''
   - test_id: K8S06-01
     requirements:
       - req_id: K8S06
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG062
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Managed node groups and node autoscaling are named directly.'
     notes: ''
   - test_id: K8S06-02
     requirements:
       - req_id: K8S06
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG062
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Managed node groups and node autoscaling are named directly.'
     notes: ''
   - test_id: K8S06-03
     requirements:
       - req_id: K8S06
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG062
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Managed node groups and node autoscaling are named directly.'
     notes: ''
   - test_id: K8S06-04
     requirements:
       - req_id: K8S06
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG062
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Managed node groups are named; default labels and taints are not.'
     notes: ''
   - test_id: K8S07-01
     requirements:
       - req_id: K8S07
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG054
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Prometheus-based monitoring is described; API server metrics and control-plane logs are implied.'
     notes: ''
   - test_id: K8S16-01
     requirements:
       - req_id: K8S16
         source: offtake
         coverage: partial
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Least-privilege workloads are described; OIDC and workload identity are not.'
     notes: 'Proves one ServiceAccount identity binding and allowed/denied resource scopes; does not exhaust all identity mechanisms or permission types.'
   - test_id: K8S17-02
     requirements:
       - req_id: K8S17
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Least-privilege workloads are described; OIDC and workload identity are not.'
     notes: ''
   - test_id: K8S20-01
     requirements:
       - req_id: K8S20
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG054
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Prometheus-based monitoring is described; API server metrics and control-plane logs are implied.'
     notes: ''
   - test_id: K8S28-01
     requirements:
       - req_id: K8S28
         source: offtake
         coverage: full
-    annotations: 'Former reference requirement K8S37 was consolidated into the canonical offtake K8S28 requirement.'
+    annotations: 'Former reference requirement K8S37 was consolidated into the canonical offtake K8S28 requirement. NSRG v0.7 clarity 2/5, no reference edge: Managed Kubernetes is described; control-plane SLO targets are not.'
     notes: 'Legacy test IDs: K8S-XX-09, K8S37-01.'
   - test_id: K8S26-01
     requirements:
       - req_id: K8S26
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG053
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Per-tenant clusters are described; several clusters in one VPC is not.'
     notes: ''
   - test_id: POWER01-01
     requirements:
@@ -2290,133 +2950,190 @@ mappings:
       - req_id: OBS01
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG072
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: An OpenTelemetry pipeline is the guide''s observability architecture.'
     notes: ''
   - test_id: OBS02-01
     requirements:
       - req_id: OBS02
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG082
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Service control plane telemetry is listed for every service model.'
     notes: ''
   - test_id: OBS03-01
     requirements:
       - req_id: OBS03
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG074
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Host and VM system logs collected by runtimes are described.'
     notes: ''
   - test_id: OBS04-01
     requirements:
       - req_id: OBS04
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG078
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: The hot path is optimized for alerting.'
     notes: ''
   - test_id: OBS05-01
     requirements:
       - req_id: OBS05
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG076
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Telemetry delivery through the OTel agent and gateway is described; a latency bound is not.'
     notes: ''
   - test_id: OBS06-01
     requirements:
       - req_id: OBS06
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG075
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Network equipment telemetry is described and listed for every service model.'
     notes: ''
   - test_id: OBS07-01
     requirements:
       - req_id: OBS07
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG075
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Network equipment telemetry is described and listed for every service model.'
     notes: ''
   - test_id: OBS08-01
     requirements:
       - req_id: OBS08
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG075
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Network equipment telemetry is described and listed for every service model.'
     notes: ''
   - test_id: OBS09-01
     requirements:
       - req_id: OBS09
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG033
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 4/5: NMX-Telemetry on NVSwitch nodes is described; switch-side NVLink metrics follow.'
     notes: ''
   - test_id: OBS10-01
     requirements:
       - req_id: OBS10
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG075
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Network equipment telemetry is described and listed for every service model.'
     notes: ''
   - test_id: OBS11-01
     requirements:
       - req_id: OBS11
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG080
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Infrastructure telemetry is the universal baseline; Fabric Manager logs are not named.'
     notes: ''
   - test_id: OBS12-01
     requirements:
       - req_id: OBS12
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG034
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 4/5: UFM and its subnet manager are described as the IB control plane; their logs follow.'
     notes: ''
   - test_id: OBS13-01
     requirements:
       - req_id: OBS13
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG034
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 4/5: UFM and its subnet manager are described as the IB control plane; their logs follow.'
     notes: ''
   - test_id: OBS14-01
     requirements:
       - req_id: OBS14
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG075
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Network equipment telemetry is described; switch logs are implied.'
     notes: ''
   - test_id: OBS15-01
     requirements:
       - req_id: OBS15
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG075
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Network equipment telemetry is described; switch logs are implied.'
     notes: ''
   - test_id: OBS16-01
     requirements:
       - req_id: OBS16
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG075
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Network equipment telemetry is described; switch logs are implied.'
     notes: ''
   - test_id: OBS17-01
     requirements:
       - req_id: OBS17
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG084
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: System Event Logs are listed for every service model.'
     notes: ''
   - test_id: OBS18-01
     requirements:
       - req_id: OBS18
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG074
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Host and VM system logs collected by runtimes are described.'
     notes: ''
   - test_id: OBS19-01
     requirements:
       - req_id: OBS19
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG081
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Network telemetry is listed; VPC flow logs are not named.'
     notes: ''
   - test_id: TELEM01-01
     requirements:
@@ -2430,189 +3147,246 @@ mappings:
       - req_id: TELEM02
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG019
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Instance logs are named; serial console access specifically is not.'
     notes: ''
   - test_id: TELEM03-01
     requirements:
       - req_id: TELEM03
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG019
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Instance logs are named; serial console access specifically is not.'
     notes: ''
   - test_id: TELEM04-01
     requirements:
       - req_id: TELEM04
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG085
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: BMC/Redfish telemetry is listed for every service model.'
     notes: ''
   - test_id: TELEM05-01
     requirements:
       - req_id: TELEM05
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG083
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Storage backend telemetry is listed for every service model.'
     notes: ''
   - test_id: TELEM06-01
     requirements:
       - req_id: TELEM06
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG083
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Storage backend telemetry is listed for every service model.'
     notes: ''
   - test_id: TELEM07-01
     requirements:
       - req_id: TELEM07
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG074
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: GPU telemetry via DCGM Exporter is described; NVLink counters are part of it.'
     notes: ''
   - test_id: TELEM08-01
     requirements:
       - req_id: TELEM08
         source: reference
         coverage: full
-    annotations: ''
+      - req_id: NSRG033
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 4/5: NMX-Telemetry on NVSwitch nodes is described; switch-side NVLink metrics follow.'
     notes: ''
   - test_id: SEC12-01
     requirements:
       - req_id: SEC12
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG004
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: A secure out-of-band management network is described; BMC isolation rules are implied.'
     notes: ''
   - test_id: SEC12-02
     requirements:
       - req_id: SEC12
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG004
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: A secure out-of-band management network is described; BMC isolation rules are implied.'
     notes: ''
   - test_id: CNP10-01
     requirements:
       - req_id: CNP10
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG004
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: A secure out-of-band management network is described; BMC isolation rules are implied.'
     notes: ''
   - test_id: SEC12-03
     requirements:
       - req_id: SEC12
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG004
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: A secure out-of-band management network is described; BMC isolation rules are implied.'
     notes: ''
   - test_id: SEC13-01
     requirements:
       - req_id: SEC13
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 1/5, no reference edge: The guide does not discuss transport encryption or protocol hardening.'
     notes: ''
   - test_id: SEC14-01
     requirements:
       - req_id: SEC14
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: The edge cluster with firewalls is described; API endpoint access controls are not.'
     notes: ''
   - test_id: SEC15-01
     requirements:
       - req_id: SEC15
         source: offtake
         coverage: partial
-    annotations: ''
+      - req_id: NSRG041
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Allowing only explicit traffic and blocking the rest is described for the shared network.'
     notes: Source port is opt-in via required_dimensions, since common security group and ACL implementations cannot match on it.
   - test_id: SEC13-02
     requirements:
       - req_id: SEC13
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 1/5, no reference edge: The guide does not discuss transport encryption or protocol hardening.'
     notes: ''
   - test_id: SDN04-04
     requirements:
       - req_id: SDN04
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG038
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Partitioning the east-west network (IB PKEYs) per VPC is described directly.'
     notes: ''
   - test_id: SDN04-05
     requirements:
       - req_id: SDN04
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG039
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: PKEY configuration by the UFM subnet manager is described; the other IB keys are not.'
     notes: ''
   - test_id: SEC11-01
     requirements:
       - req_id: SEC11
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG118
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Strict tenant isolation and no cross-tenant leakage is required directly.'
     notes: ''
   - test_id: SEC01-01
     requirements:
       - req_id: SEC01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG015
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: User authentication is a named IAM function; OIDC specifically is not mentioned.'
     notes: ''
   - test_id: SEC06-01
     requirements:
       - req_id: SEC06
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Credential lifetimes and service-account auth are not discussed beyond IAM in general.'
     notes: ''
   - test_id: SEC03-01
     requirements:
       - req_id: SEC03
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: Credential lifetimes and service-account auth are not discussed beyond IAM in general.'
     notes: ''
   - test_id: SEC07-01
     requirements:
       - req_id: SEC07
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: MFA is not mentioned; only IAM authentication in general.'
     notes: ''
   - test_id: SEC04-02
     requirements:
       - req_id: SEC04
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG119
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: The shared-responsibility model requires access by privileged users per service; least-privilege policies are implied, not specified.'
     notes: ''
   - test_id: SEC08-01
     requirements:
       - req_id: SEC08
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: The guide lists audit logs among VMaaS log use cases; management-API audit trails and retention are not specified.'
     notes: ''
   - test_id: SEC08-02
     requirements:
       - req_id: SEC08
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: The guide lists audit logs among VMaaS log use cases; management-API audit trails and retention are not specified.'
     notes: ''
   - test_id: SEC21-04
     requirements:
       - req_id: SEC21
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG111
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Wiping memory and returning firmware to a known good state between tenants is described directly.'
     notes: ''
   - test_id: SEC21-05
     requirements:
       - req_id: SEC21
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG111
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Wiping memory and returning firmware to a known good state between tenants is described directly.'
     notes: ''
   - test_id: SEC21-06
     requirements:
@@ -2622,7 +3396,10 @@ mappings:
       - req_id: SEC22
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG111
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 5/5: Wiping memory and returning firmware to a known good state between tenants is described directly.'
     notes: ''
   - test_id: SEC20-01
     requirements:
@@ -2639,28 +3416,34 @@ mappings:
       - req_id: SEC10
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 1/5, no reference edge: The guide does not discuss key management or certificate rotation.'
     notes: ''
   - test_id: SEC09-04
     requirements:
       - req_id: SEC09
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 1/5, no reference edge: The guide does not discuss key management or certificate rotation.'
     notes: ''
   - test_id: NET01-01
     requirements:
       - req_id: NET01
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG064
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: Topology discovery for rail-aligned clusters is named; a backend switch API is not.'
     notes: ''
   - test_id: NET02-02
     requirements:
       - req_id: NET02
         source: offtake
         coverage: full
-    annotations: ''
+      - req_id: NSRG005
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: The NVLink domain per rack is described; a query API for it is not.'
     notes: ''
   - test_id: NET04-01
     requirements:
@@ -2789,7 +3572,10 @@ mappings:
       - req_id: ENT-REQ-013
         source: network-operator-prd
         coverage: partial
-    annotations: 'Requirements that apply to the whole group (ENT-REQ-001, 004, 007, 011, 012, 013) are mapped once, here. AI Cloud Labs binary attachment upload remains a gap.'
+      - req_id: NSRG063
+        source: reference
+        coverage: partial
+    annotations: 'Requirements that apply to the whole group (ENT-REQ-001, 004, 007, 011, 012, 013) are mapped once, here. AI Cloud Labs binary attachment upload remains a gap. NSRG v0.7 clarity 3/5: CNI integration optimized for the provider''s network is named; the Network Operator and RDMA paths are implied.'
     notes: ''
   - test_id: SDN29-02
     requirements:
@@ -2802,7 +3588,10 @@ mappings:
       - req_id: ENT-REQ-006
         source: network-operator-prd
         coverage: partial
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: CNI integration optimized for the provider''s network is named; the Network Operator and RDMA paths are implied.'
     notes: ''
   - test_id: SDN29-03
     requirements:
@@ -2818,7 +3607,10 @@ mappings:
       - req_id: ENT-REQ-006
         source: network-operator-prd
         coverage: partial
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: CNI integration optimized for the provider''s network is named; the Network Operator and RDMA paths are implied.'
     notes: ''
   - test_id: SDN29-04
     requirements:
@@ -2834,7 +3626,10 @@ mappings:
       - req_id: ENT-REQ-006
         source: network-operator-prd
         coverage: partial
-    annotations: ''
+      - req_id: NSRG063
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: CNI integration optimized for the provider''s network is named; the Network Operator and RDMA paths are implied.'
     notes: ''
   - test_id: SDN29-05
     requirements:
@@ -2844,26 +3639,39 @@ mappings:
       - req_id: ENT-REQ-008
         source: network-operator-prd
         coverage: partial
-    annotations: 'The requirement asks for peer-to-peer connectivity; this test reports bandwidth. Complements K8S43-08, which checks the GPU Operator side of GPUDirect RDMA over DMA-BUF without a bandwidth threshold.'
+      - req_id: NSRG063
+        source: reference
+        coverage: partial
+    annotations: 'The requirement asks for peer-to-peer connectivity; this test reports bandwidth. Complements K8S43-08, which checks the GPU Operator side of GPUDirect RDMA over DMA-BUF without a bandwidth threshold. NSRG v0.7 clarity 3/5: CNI integration optimized for the provider''s network is named; the Network Operator and RDMA paths are implied.'
     notes: ''
   - test_id: K8S29-01
     requirements:
       - req_id: K8S29
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: CNI integration is named; LoadBalancer Services are not.'
     notes: 'Exercises public/private connectivity and requested static ingress addresses.'
   - test_id: K8S30-01
     requirements:
       - req_id: K8S30
         source: offtake
         coverage: full
-    annotations: ''
+    annotations: 'NSRG v0.7 clarity 2/5, no reference edge: DNS-adjacent metadata services are described; CoreDNS forwarding is not.'
     notes: 'Executes a conditional lookup through cluster DNS and verifies the designated upstream observed it.'
   - test_id: K8S31-01
     requirements:
       - req_id: K8S31
         source: offtake
         coverage: partial
-    annotations: ''
+      - req_id: NSRG030
+        source: reference
+        coverage: partial
+    annotations: 'NSRG v0.7 clarity 3/5: CIDR assignment is described at the VPC level; Kubernetes service and pod ranges are not.'
     notes: 'Corroborates supplied provisioning ranges and fresh allocations; does not prove cluster reconfiguration or provider network range APIs.'
+  - test_id: SEC30-01
+    requirements:
+      - req_id: NSRG041
+        source: reference
+        coverage: full
+    annotations: 'NSRG v0.7 clarity 4/5: Default-deny between tenants and shared services, with explicit allows, is described.'
+    notes: ''
