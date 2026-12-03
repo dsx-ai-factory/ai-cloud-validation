@@ -392,13 +392,16 @@ def child_env(kubeconfig: str | None) -> dict[str, str]:
     """The environment for storage-scale-test: ours, with KUBECONFIG set to *kubeconfig* if given.
 
     Every KUBECONFIG entry is made absolute: storage-scale-test changes directory before it runs
-    kubectl, so a relative entry would stop naming the file this step was given.
+    kubectl, so a relative entry would stop naming the file this step was given. Entries are
+    prefixed with the working directory, not normalized: collapsing ``..`` after a symlink
+    would name a different file.
     """
     env = dict(os.environ)
     value = kubeconfig or env.get("KUBECONFIG", "")
     if value:
+        entries = (os.path.expanduser(entry) for entry in value.split(os.pathsep))
         env["KUBECONFIG"] = os.pathsep.join(
-            os.path.abspath(os.path.expanduser(entry)) if entry else entry for entry in value.split(os.pathsep)
+            os.path.join(os.getcwd(), entry) if entry and not os.path.isabs(entry) else entry for entry in entries
         )
     return env
 

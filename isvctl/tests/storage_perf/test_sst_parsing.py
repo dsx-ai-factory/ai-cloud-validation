@@ -194,6 +194,20 @@ def test_child_env_makes_every_kubeconfig_entry_absolute(
     assert entries == [str(tmp_path / e) if not os.path.isabs(e) else e for e in expected]
 
 
+def test_child_env_keeps_the_file_a_symlink_and_dotdot_name(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """link/../config names the file beside the link's target; collapsing the .. would name another file."""
+    (tmp_path / "clusters" / "team" / "dir").mkdir(parents=True)
+    (tmp_path / "clusters" / "team" / "config").write_text("right")
+    (tmp_path / "work").mkdir()
+    (tmp_path / "work" / "config").write_text("wrong")
+    (tmp_path / "work" / "link").symlink_to(tmp_path / "clusters" / "team" / "dir")
+    monkeypatch.chdir(tmp_path / "work")
+
+    for given in (str(tmp_path / "work" / "link" / ".." / "config"), os.path.join("link", "..", "config")):
+        entry = SST.child_env(given)["KUBECONFIG"]
+        assert os.path.isabs(entry) and Path(entry).read_text() == "right", given
+
+
 def test_child_env_leaves_kubeconfig_unset_when_none_is_given() -> None:
     """Without --kubeconfig or KUBECONFIG, kubectl keeps its own default."""
     assert "KUBECONFIG" not in SST.child_env("")
