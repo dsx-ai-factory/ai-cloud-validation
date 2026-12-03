@@ -191,17 +191,17 @@ tests:
       checks:
         K8sLoadBalancerCheck:
           test_id: "K8S29-01"
-          labels: ["kubernetes", "offtake", "slow", "network"]
+          labels: ["caas", "kubernetes", "network", "nv_cloud_ready", "offtake", "slow"]
           step: k8s_load_balancer_test
           phase: test
         K8sDnsForwardingCheck:
           test_id: "K8S30-01"
-          labels: ["kubernetes", "offtake", "slow", "network"]
+          labels: ["caas", "kubernetes", "network", "nv_cloud_ready", "offtake", "slow"]
           step: k8s_dns_forwarding_test
           phase: test
         K8sCidrRangesCheck:
           test_id: "K8S31-01"
-          labels: ["kubernetes", "offtake", "slow", "network"]
+          labels: ["caas", "kubernetes", "network", "nv_cloud_ready", "offtake", "slow"]
           step: k8s_cidr_ranges_test
           phase: test
 

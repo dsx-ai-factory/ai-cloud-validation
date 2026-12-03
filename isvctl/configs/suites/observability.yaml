@@ -52,17 +52,17 @@ tests:
           step: north_south_network_telemetry
         EastWestNetworkTelemetryCheck:
           test_id: "OBS07-01"
-          labels: ["network", "observability"]
+          labels: ["minicloud", "network", "nv_cloud_ready", "observability"]
           requires: []
           step: east_west_network_telemetry
         ManagementNetworkTelemetryCheck:
           test_id: "OBS08-01"
-          labels: ["network", "observability"]
+          labels: ["minicloud", "network", "nv_cloud_ready", "observability"]
           requires: []
           step: management_network_telemetry
         NvswitchFabricTelemetryCheck:
           test_id: "OBS09-01"
-          labels: ["network", "observability"]
+          labels: ["minicloud", "network", "nv_cloud_ready", "observability"]
           requires: []
           step: nvswitch_fabric_telemetry
         HostNicNetworkTelemetryCheck:
@@ -75,7 +75,7 @@ tests:
       checks:
         VpcFlowLogsCheck:
           test_id: "OBS19-01"
-          labels: ["network", "observability"]
+          labels: ["network", "nv_cloud_ready", "observability"]
           requires: []
           step: vpc_flow_logs
 
@@ -91,7 +91,7 @@ tests:
       checks:
         BmcSelLogsCheck:
           test_id: "OBS17-01"
-          labels: ["observability"]
+          labels: ["minicloud", "nv_cloud_ready", "observability"]
           requires: []
           step: bmc_sel_logs
 
@@ -99,7 +99,7 @@ tests:
       checks:
         BmcGpuTelemetryCheck:
           test_id: "TELEM04-01"
-          labels: ["gpu", "observability"]
+          labels: ["gpu", "minicloud", "nv_cloud_ready", "observability"]
           requires: []
           step: bmc_gpu_telemetry
 
@@ -127,7 +127,7 @@ tests:
       checks:
         GpuNvlinkTelemetryCheck:
           test_id: "TELEM07-01"
-          labels: ["observability", "gpu", "network"]
+          labels: ["gpu", "network", "nv_cloud_ready", "observability"]
           requires: []
           step: gpu_nvlink_telemetry
 
@@ -135,7 +135,7 @@ tests:
       checks:
         SwitchNvlinkTelemetryCheck:
           test_id: "TELEM08-01"
-          labels: ["observability", "network"]
+          labels: ["minicloud", "network", "nv_cloud_ready", "observability"]
           requires: []
           step: switch_nvlink_telemetry
 
@@ -143,12 +143,12 @@ tests:
       checks:
         FabricManagerLogsCheck:
           test_id: "OBS11-01"
-          labels: ["observability", "network"]
+          labels: ["minicloud", "network", "nv_cloud_ready", "observability"]
           requires: []
           step: fabric_manager_logs
         UfmEventLogsCheck:
           test_id: "OBS13-01"
-          labels: ["observability", "network"]
+          labels: ["minicloud", "network", "nv_cloud_ready", "observability"]
           requires: []
           step: ufm_event_logs
 
@@ -156,7 +156,7 @@ tests:
       checks:
         SubnetManagerLogsCheck:
           test_id: "OBS12-01"
-          labels: ["observability", "network"]
+          labels: ["network", "nv_cloud_ready", "observability"]
           requires: []
           step: subnet_manager_logs
 
@@ -164,17 +164,17 @@ tests:
       checks:
         GeneralSwitchLogsCheck:
           test_id: "OBS14-01"
-          labels: ["network", "observability"]
+          labels: ["minicloud", "network", "nv_cloud_ready", "observability"]
           requires: []
           step: general_switch_logs
         SwitchSyslogCheck:
           test_id: "OBS15-01"
-          labels: ["network", "observability"]
+          labels: ["minicloud", "network", "nv_cloud_ready", "observability"]
           requires: []
           step: switch_syslogs
         SwitchKernelLogsCheck:
           test_id: "OBS16-01"
-          labels: ["network", "observability"]
+          labels: ["minicloud", "network", "nv_cloud_ready", "observability"]
           requires: []
           step: switch_kernel_logs
 

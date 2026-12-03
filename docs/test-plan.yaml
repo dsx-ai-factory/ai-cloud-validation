@@ -25,7 +25,9 @@ domains:
             tests:
               - summary: CRUD an custom OS image (iso file) (Upload an ISO file if supported, or remote URL if supported).
                 labels:
+                  - iaas
                   - image_registry
+                  - nv_cloud_ready
                   - offtake
                 priority: P0
                 dependencies:
@@ -52,10 +54,14 @@ domains:
                 status: published
                 notes: ""
                 labels:
+                  - iaas
                   - image_registry
+                  - nv_cloud_ready
                   - offtake
               - summary: CRUD a custom VM image
                 labels:
+                  - iaas
+                  - nv_cloud_ready
                   - offtake
                 priority: P0
                 dependencies:
@@ -70,7 +76,9 @@ domains:
                 notes: ""
               - summary: CRUD (get, list, create, delete) custom OS images for fast boot (raw, qcow2, img, etc) for BM/VM
                 labels:
+                  - iaas
                   - image_registry
+                  - nv_cloud_ready
                   - offtake
                 priority: P0
                 milestone: M3
@@ -128,6 +136,9 @@ domains:
                 status: published
                 notes: ""
               - summary: Verify that an OS image (iso file) with full NVIDIA support is readily available
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 priority: P1
                 milestone: M4
                 req_id: IMG01
@@ -137,6 +148,9 @@ domains:
                 status: approved
                 notes: ""
               - summary: Verify that an OS install configuration (e.g. iPXE config like Carbide) with full NVIDIA support is readily available
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 priority: P1
                 milestone: M4
                 req_id: IMG02
@@ -146,6 +160,9 @@ domains:
                 status: approved
                 notes: ""
               - summary: Verify that an VM image with full NVIDIA support is readily available
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 priority: P1
                 milestone: M4
                 req_id: IMG03
@@ -207,7 +224,11 @@ domains:
             tests:
               - summary: Create user and log in as that user
                 labels:
+                  - caas
+                  - iaas
                   - iam
+                  - nv_cloud_ready
+                  - paas
                 priority: P0
                 dependencies:
                   - LimitedEnv
@@ -222,7 +243,11 @@ domains:
                 notes: ""
               - summary: Delete user
                 labels:
+                  - caas
+                  - iaas
                   - iam
+                  - nv_cloud_ready
+                  - paas
                 priority: P0
                 dependencies:
                   - LimitedEnv
@@ -249,7 +274,9 @@ domains:
                 github_issues:
                   - "#341"
                 labels:
+                  - iaas
                   - iam
+                  - nv_cloud_ready
       - name: DDI
         capabilities:
           - description: core network services for name resolution, IP allocation, and address lifecycle management
@@ -285,7 +312,9 @@ domains:
                 status: published
                 notes: ""
                 labels:
+                  - iaas
                   - network
+                  - nv_cloud_ready
       - name: "Network Underlay & Mgmt"
         capabilities:
           - description: Brings up the physical network fabric for Day 0, base configuration, and network OS installation. Manages switch OS versions, compliance, and safe upgrades over time. Provides base network that overlays and tenants are built upon.
@@ -325,7 +354,11 @@ domains:
             tests:
               - summary: Make sure we can ping the control plane, or get a heart beat/status code
                 labels:
+                  - caas
                   - control_plane
+                  - iaas
+                  - nv_cloud_ready
+                  - paas
                 priority: P0
                 dependencies:
                   - LimitedEnv
@@ -340,6 +373,8 @@ domains:
                 status: published
                 notes: ""
               - summary: Control Plane can be upgraded (measure impact)
+                labels:
+                  - nv_cloud_ready
                 priority: P2
                 dependencies:
                   - LimitedEnv
@@ -366,12 +401,20 @@ domains:
                 status: published
                 notes: ""
                 labels:
+                  - caas
                   - control_plane
+                  - iaas
                   - iam
+                  - nv_cloud_ready
+                  - paas
               - summary: Access keys can expire or be disabled
                 labels:
+                  - caas
                   - control_plane
+                  - iaas
                   - iam
+                  - nv_cloud_ready
+                  - paas
                 priority: P0
                 dependencies:
                   - LimitedEnv
@@ -398,8 +441,12 @@ domains:
                 status: published
                 notes: ""
                 labels:
+                  - caas
                   - control_plane
+                  - iaas
                   - iam
+                  - nv_cloud_ready
+                  - paas
               - summary: Retrieve list of tenants
                 priority: P0
                 dependencies:
@@ -414,8 +461,12 @@ domains:
                 status: published
                 notes: ""
                 labels:
+                  - caas
                   - control_plane
+                  - iaas
                   - iam
+                  - nv_cloud_ready
+                  - paas
               - summary: Retrieve info about individual tenant
                 priority: P0
                 dependencies:
@@ -431,8 +482,12 @@ domains:
                 status: published
                 notes: ""
                 labels:
+                  - caas
                   - control_plane
+                  - iaas
                   - iam
+                  - nv_cloud_ready
+                  - paas
               - summary: Delete Tenant
                 priority: P0
                 dependencies:
@@ -447,9 +502,18 @@ domains:
                 status: published
                 notes: ""
                 labels:
+                  - caas
                   - control_plane
+                  - iaas
                   - iam
+                  - nv_cloud_ready
+                  - paas
               - summary: Add user to tenant
+                labels:
+                  - caas
+                  - iaas
+                  - nv_cloud_ready
+                  - paas
                 priority: P0
                 dependencies:
                   - LimitedEnv
@@ -1469,8 +1533,10 @@ domains:
             tests:
               - summary: Create a VPC
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                 priority: P0
                 dependencies:
                   - LimitedEnv
@@ -1484,8 +1550,10 @@ domains:
                 notes: ""
               - summary: Retrieve a VPC
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                 priority: P0
                 dependencies:
                   - LimitedEnv
@@ -1499,8 +1567,10 @@ domains:
                 notes: ""
               - summary: Update a VPC
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                 priority: P0
                 dependencies:
                   - LimitedEnv
@@ -1514,8 +1584,10 @@ domains:
                 notes: ""
               - summary: Delete a VPC
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                 priority: P0
                 dependencies:
                   - LimitedEnv
@@ -1536,6 +1608,8 @@ domains:
                   - "#16"
                 req_id: SDN04
                 labels:
+                  - iaas
+                  - nv_cloud_ready
                   - offtake
                 test_id: SDN04-01
                 actor: tenant
@@ -1543,8 +1617,10 @@ domains:
                 notes: ""
               - summary: Verify that nodes in two VPCs cannot communicate over the N/S (TAN) network
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                   - security
                 priority: P0
                 dependencies:
@@ -1560,6 +1636,8 @@ domains:
                 notes: ""
               - summary: Verify that nodes in two VPCs cannot communicate over the E/W (CIN) network
                 labels:
+                  - iaas
+                  - nv_cloud_ready
                   - offtake
                 priority: P0
                 dependencies:
@@ -1574,8 +1652,11 @@ domains:
                 notes: ""
               - summary: Support non-conflicting Bring-Your-Own-IP (including 7.0.0.0/8)
                 labels:
-                  - offtake
+                  - iaas
+                  - minicloud
                   - network
+                  - nv_cloud_ready
+                  - offtake
                 priority: P0
                 milestone: M3
                 github_issues:
@@ -1613,8 +1694,11 @@ domains:
                 notes: ""
               - summary: "Localized DNS: Support for custom, localized DNS settings to enable internal domain resolution to private endpoints (e.g. storage endpoints)"
                 labels:
-                  - offtake
+                  - iaas
+                  - minicloud
                   - network
+                  - nv_cloud_ready
+                  - offtake
                 priority: P0
                 milestone: M3
                 github_issues:
@@ -1626,8 +1710,10 @@ domains:
                 notes: ""
               - summary: "Support for VPC peering with full bandwidth and no \"hairpin\" routing."
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                 priority: P0
                 milestone: M3
                 github_issues:
@@ -1639,8 +1725,10 @@ domains:
                 notes: ""
               - summary: Create a Security Group
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                   - security
                 notes: ""
                 req_id: SDN02, SDN03
@@ -1655,8 +1743,10 @@ domains:
                 milestone: M4
               - summary: Retrieve a Security Group/list Security Groups
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                   - security
                 notes: ""
                 req_id: SDN02, SDN03
@@ -1669,8 +1759,10 @@ domains:
                 milestone: ""
               - summary: Update a Security Group
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                   - security
                 notes: ""
                 req_id: SDN02, SDN03
@@ -1683,8 +1775,10 @@ domains:
                 milestone: ""
               - summary: Delete a Security Group
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                   - security
                 notes: ""
                 req_id: SDN02, SDN03
@@ -1710,6 +1804,9 @@ domains:
                 status: published
                 notes: ""
               - summary: "NVLink: Create a new partition; verify success response with partition key."
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 dependencies:
                   - LimitedEnv
                 milestone: M4
@@ -1721,6 +1818,9 @@ domains:
                 notes: ""
                 priority: ""
               - summary: "NVLink: List partitions; retrieve a specific partition by partition ID"
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 dependencies:
                   - LimitedEnv
                 milestone: M4
@@ -1732,6 +1832,9 @@ domains:
                 notes: ""
                 priority: ""
               - summary: "NVLink: Delete an empty partition (no instances); retrieve by ID and verify not found."
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 dependencies:
                   - LimitedEnv
                 milestone: M4
@@ -1743,6 +1846,9 @@ domains:
                 notes: ""
                 priority: ""
               - summary: "NVLink: Create a partition, create instance in that partition, make sure the instance becomes ready, delete instance, verify GPUs removed from partition."
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 dependencies:
                   - LimitedEnv
                 milestone: M4
@@ -1754,6 +1860,9 @@ domains:
                 notes: ""
                 priority: ""
               - summary: "NVLink: Create partition, create 2 instances, verify both share the same nvlink_partition_id and both GPUs are reported for that partition"
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 dependencies:
                   - LimitedEnv
                 milestone: M4
@@ -1878,6 +1987,9 @@ domains:
                 notes: ""
                 priority: ""
               - summary: "IMEX: With IMEX_ENABLE_AUTH_ENCRYPTION=0, form a multi-node domain and assert connectivity without any auth/encryption."
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 dependencies:
                   - LimitedEnv
                 milestone: M4
@@ -1889,6 +2001,9 @@ domains:
                 notes: ""
                 priority: ""
               - summary: "IMEX: Enable IMEX_ENABLE_AUTH_ENCRYPTION=1 with SSL_TLS mode, provide valid server/client certs, and assert mutual authentication and encrypted communication."
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 dependencies:
                   - LimitedEnv
                 milestone: M4
@@ -1900,6 +2015,9 @@ domains:
                 notes: ""
                 priority: ""
               - summary: "IMEX: Enable GSSAPI/Kerberos mode (GSS_AUTH_ENCRYPT), configure KDC/keytabs, and assert mutual auth + encryption between nodes."
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 dependencies:
                   - LimitedEnv
                 milestone: M4
@@ -1911,6 +2029,9 @@ domains:
                 notes: ""
                 priority: ""
               - summary: "IMEX: IMEX/K8s: Submit a workload requesting a ComputeDomain; assert ComputeDomain pods are created on each allocated node."
+                labels:
+                  - caas
+                  - nv_cloud_ready
                 dependencies:
                   - LimitedEnv
                 milestone: M4
@@ -1922,6 +2043,9 @@ domains:
                 notes: ""
                 priority: ""
               - summary: "IMEX: From workload pods in a ComputeDomain run nvbandwidth-test-job"
+                labels:
+                  - caas
+                  - nv_cloud_ready
                 dependencies:
                   - LimitedEnv
                 milestone: M4
@@ -1933,6 +2057,9 @@ domains:
                 notes: ""
                 priority: ""
               - summary: "IMEX: After workload completes, assert ComputeDomain and associated IMEX resources are cleaned up."
+                labels:
+                  - caas
+                  - nv_cloud_ready
                 dependencies:
                   - LimitedEnv
                 milestone: M4
@@ -1944,6 +2071,8 @@ domains:
                 notes: ""
                 priority: ""
               - summary: Redundant Gateways
+                labels:
+                  - nv_cloud_ready
                 notes: REVIEW
                 req_id: SDN28
                 test_id: SDN28-01
@@ -1956,8 +2085,10 @@ domains:
             tests:
               - summary: Verify security group rules can be scoped at workload level
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                   - security
                 priority: P0
                 milestone: M5
@@ -1970,8 +2101,10 @@ domains:
                 status: published
               - summary: Verify security group rules can be scoped at node level
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                   - security
                 priority: P0
                 milestone: M5
@@ -1984,8 +2117,10 @@ domains:
                 status: published
               - summary: Verify security group rules can be scoped at subnet/tenant level
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                   - security
                 priority: P0
                 milestone: M5
@@ -1998,8 +2133,10 @@ domains:
                 status: published
               - summary: Measure and verify policy propagation timing is within acceptable bounds
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                   - security
                 priority: P1
                 milestone: M6
@@ -2012,8 +2149,10 @@ domains:
                 status: published
               - summary: Verify security group rules can be scoped at K8s API service level
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                   - security
                 priority: P0
                 milestone: M5
@@ -2043,8 +2182,10 @@ domains:
             tests:
               - summary: Verify customizable port security policies can be applied to virtual interfaces
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                   - security
                 priority: P1
                 milestone: M6
@@ -2059,8 +2200,10 @@ domains:
             tests:
               - summary: Verify logging is available for network hardware faults
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                 priority: P1
                 milestone: M5
                 notes: ""
@@ -2072,8 +2215,10 @@ domains:
                 status: published
               - summary: Verify logging captures latency/performance fluctuations
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                 priority: P1
                 milestone: M5
                 notes: ""
@@ -2085,8 +2230,10 @@ domains:
                 status: published
               - summary: Verify a detailed audit trail exists for all configuration changes to network filtering rules
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                   - security
                 priority: P1
                 milestone: M5
@@ -2197,6 +2344,11 @@ domains:
             example: AWS EC2 Control Plane
             tests:
               - summary: Needs to have an API we can access from our tests to do actions
+                labels:
+                  - caas
+                  - iaas
+                  - nv_cloud_ready
+                  - paas
                 priority: P0
                 milestone: M4
                 req_id: CTRL01
@@ -2253,6 +2405,9 @@ domains:
             example: AWS Network Load Balancer
             tests:
               - summary: CRUD a load balancer
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 priority: P2
                 dependencies:
                   - LimitedEnv
@@ -2264,6 +2419,9 @@ domains:
                 notes: ""
                 milestone: ""
               - summary: Verify that traffic is distributed across multiple nodes
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 dependencies:
                   - LimitedEnv
                 req_id: LB02
@@ -2275,6 +2433,9 @@ domains:
                 priority: ""
                 milestone: ""
               - summary: Verify that nodes can be marked as down or up (for rolling deployments/etc)
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 req_id: LB03
                 test_id: LB03-01
                 actor: tenant
@@ -2284,6 +2445,9 @@ domains:
                 priority: ""
                 milestone: ""
               - summary: Verify that no traffic is dropped during outages
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 dependencies:
                   - LimitedEnv
                 req_id: LB04
@@ -2532,6 +2696,8 @@ domains:
             tests:
               - summary: Verify storage provisioning via vendor/NCP API
                 labels:
+                  - iaas
+                  - nv_cloud_ready
                   - offtake
                   - storage
                 priority: P1
@@ -2545,6 +2711,8 @@ domains:
                 status: published
               - summary: Verify authentication to the storage management API with the configured credential (basic auth or bearer token)
                 labels:
+                  - iaas
+                  - nv_cloud_ready
                   - offtake
                   - storage
                 priority: P1
@@ -2558,6 +2726,8 @@ domains:
                 status: pending
               - summary: Verify the volume provisioning API provisions a volume of the requested size within NVIDIA's tenant
                 labels:
+                  - iaas
+                  - nv_cloud_ready
                   - offtake
                   - storage
                 priority: P1
@@ -2584,6 +2754,8 @@ domains:
                 status: published
               - summary: Verify K8s CSI integration for storage
                 labels:
+                  - caas
+                  - nv_cloud_ready
                   - offtake
                 priority: P1
                 milestone: M7
@@ -2596,6 +2768,8 @@ domains:
                 status: published
               - summary: Verify the CSI controller Deployment and node DaemonSet pods are running and healthy
                 labels:
+                  - caas
+                  - nv_cloud_ready
                   - offtake
                   - storage
                 priority: P1
@@ -2609,6 +2783,8 @@ domains:
                 status: published
               - summary: Verify the CSIDriver object is registered for the NCP provisioner
                 labels:
+                  - caas
+                  - nv_cloud_ready
                   - offtake
                   - storage
                 priority: P1
@@ -2622,6 +2798,8 @@ domains:
                 status: published
               - summary: Verify at least one StorageClass references the NCP CSI provisioner
                 labels:
+                  - caas
+                  - nv_cloud_ready
                   - offtake
                   - storage
                 priority: P1
@@ -2635,6 +2813,8 @@ domains:
                 status: published
               - summary: Verify a PVC against the NCP StorageClass reaches Bound and creates a PV
                 labels:
+                  - caas
+                  - nv_cloud_ready
                   - offtake
                   - storage
                 priority: P1
@@ -2648,6 +2828,8 @@ domains:
                 status: published
               - summary: Verify the provisioned PV capacity is >= the PVC request
                 labels:
+                  - caas
+                  - nv_cloud_ready
                   - offtake
                   - storage
                 priority: P1
@@ -2661,6 +2843,8 @@ domains:
                 status: published
               - summary: Verify a pod can mount the PVC and read back data it wrote
                 labels:
+                  - caas
+                  - nv_cloud_ready
                   - offtake
                   - storage
                 priority: P1
@@ -2687,6 +2871,9 @@ domains:
                 actor: tenant
                 status: published
               - summary: Verify quota limits can be set on user workloads/volumes
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 priority: P1
                 milestone: M7
                 notes: ""
@@ -2698,6 +2885,8 @@ domains:
                 status: published
               - summary: Verify a functional API reports tenant-level storage utilization and quota
                 labels:
+                  - iaas
+                  - nv_cloud_ready
                   - storage
                 priority: P1
                 milestone: M8
@@ -2710,6 +2899,8 @@ domains:
                 status: pending
               - summary: Verify a functional API lists the quotas configured within the NVIDIA tenancy
                 labels:
+                  - iaas
+                  - nv_cloud_ready
                   - storage
                 priority: P1
                 milestone: M8
@@ -2722,6 +2913,8 @@ domains:
                 status: pending
               - summary: Verify a functional API returns utilization against a given quota by ID
                 labels:
+                  - iaas
+                  - nv_cloud_ready
                   - storage
                 priority: P1
                 milestone: M8
@@ -2734,6 +2927,8 @@ domains:
                 status: pending
               - summary: Verify reported quota consumption reflects data written to the filesystem
                 labels:
+                  - iaas
+                  - nv_cloud_ready
                   - storage
                 priority: P1
                 milestone: M8
@@ -2746,6 +2941,8 @@ domains:
                 status: pending
               - summary: Verify non-disruptive upgrades (NVIDIA can defer maintenance up to 2 weeks)
                 labels:
+                  - iaas
+                  - nv_cloud_ready
                   - storage
                 priority: P1
                 milestone: M7
@@ -2757,6 +2954,9 @@ domains:
                 actor: both
                 status: published
               - summary: "Storage: Config/default/access to network provided storage"
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 notes: REVIEW
                 req_id: STOR01
                 test_id: STOR01-01
@@ -2937,7 +3137,9 @@ domains:
             tests:
               - summary: Verify least-privilege access policies (resource-based and user-based)
                 labels:
+                  - iaas
                   - iam
+                  - nv_cloud_ready
                   - offtake
                   - security
                 priority: P1
@@ -2951,6 +3153,8 @@ domains:
                 status: published
               - summary: Verify multi-tenant isolation — quota listings contain only paths within the tenant's namespace
                 labels:
+                  - iaas
+                  - nv_cloud_ready
                   - offtake
                   - security
                   - storage
@@ -3011,6 +3215,8 @@ domains:
                 status: published
               - summary: "Verify multiple filesystems can exist within total capacity (minimum FS size <= 50 TiB)"
                 labels:
+                  - iaas
+                  - nv_cloud_ready
                   - offtake
                   - storage
                 priority: P1
@@ -3024,6 +3230,8 @@ domains:
                 status: published
               - summary: Verify live filesystem expansion (capacity, inodes, IO, metadata)
                 labels:
+                  - iaas
+                  - nv_cloud_ready
                   - offtake
                   - storage
                 priority: P1
@@ -3037,6 +3245,8 @@ domains:
                 status: published
               - summary: Verify PVC expansion grows PV capacity and pod-visible size (if supported)
                 labels:
+                  - caas
+                  - nv_cloud_ready
                   - offtake
                   - storage
                 priority: P1
@@ -3062,6 +3272,8 @@ domains:
                 status: published
               - summary: Verify root-squash can be enabled and disabled at any time
                 labels:
+                  - iaas
+                  - nv_cloud_ready
                   - offtake
                   - storage
                 priority: P1
@@ -3209,6 +3421,8 @@ domains:
               - summary: Verify S3-compatible API access with authenticated endpoints
                 labels:
                   - control_plane
+                  - iaas
+                  - nv_cloud_ready
                   - storage
                 priority: P2
                 milestone: M6
@@ -3282,6 +3496,9 @@ domains:
             example: ElastiCache
             tests:
               - summary: Create a managed cache instance, write a key-value pair, read it back, verify data integrity
+                labels:
+                  - nv_cloud_ready
+                  - paas
                 priority: P2
                 dependencies:
                   - LimitedEnv
@@ -3298,6 +3515,9 @@ domains:
             example: Vertex AI Vector Search
             tests:
               - summary: Create a vector store, insert an embedding, perform similarity search, verify result
+                labels:
+                  - nv_cloud_ready
+                  - paas
                 priority: P2
                 dependencies:
                   - LimitedEnv
@@ -3314,6 +3534,9 @@ domains:
             example: GCP Cloud SQL
             tests:
               - summary: Create a managed SQL database, create a table, insert/query data, verify results
+                labels:
+                  - nv_cloud_ready
+                  - paas
                 priority: P2
                 dependencies:
                   - LimitedEnv
@@ -3332,6 +3555,9 @@ domains:
             example: AWS backup
             tests:
               - summary: Create a backup of a block volume, delete original, restore from backup, verify data is the same as the original
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 priority: P2
                 milestone: M4
                 req_id: DATASVC08
@@ -3346,6 +3572,9 @@ domains:
             example: AWS Sagemaker Model Registry
             tests:
               - summary: Push a model artifact with a version tag, retrieve by version, verify it matches (prefer a smaller reference model)
+                labels:
+                  - nv_cloud_ready
+                  - paas
                 priority: P2
                 req_id: DATASVC09
                 test_id: DATASVC09-01
@@ -4146,6 +4375,8 @@ domains:
             tests:
               - summary: Verify certificates are rotated on a 60-day cycle
                 labels:
+                  - caas
+                  - nv_cloud_ready
                   - offtake
                   - security
                 priority: P1
@@ -4155,10 +4386,12 @@ domains:
                   - "#301"
                 req_id: SEC09
                 test_id: SEC09-01
-                actor: operator
+                actor: both
                 status: published
               - summary: Verify support for both provider-managed and customer-managed keys
                 labels:
+                  - iaas
+                  - nv_cloud_ready
                   - offtake
                   - security
                 priority: P1
@@ -4353,38 +4586,38 @@ domains:
           - description: LoadBalancer Service Support
             tests:
               - summary: Verify public and private LoadBalancer connectivity and exact static IP assignment
-                labels: [kubernetes, offtake, network, slow]
+                labels: [caas, kubernetes, network, nv_cloud_ready, offtake, slow]
                 priority: P0
                 milestone: M5
                 notes: "Creates three disposable Services and checks their backend responses through assigned ingress IPs; requires provider annotations and reserved static addresses."
                 github_issues: ["#665"]
                 req_id: K8S29
                 test_id: K8S29-01
-                actor: operator
+                actor: tenant
                 status: published
           - description: Conditional DNS Forwarding
             tests:
               - summary: Verify a temporary CoreDNS zone forwards to the designated resolver and cluster DNS still works
-                labels: [kubernetes, offtake, network, slow]
+                labels: [caas, kubernetes, network, nv_cloud_ready, offtake, slow]
                 priority: P0
                 milestone: M5
                 notes: "Adds and restores one unique CoreDNS zone; checks the answer and upstream query log."
                 github_issues: ["#665"]
                 req_id: K8S30
                 test_id: K8S30-01
-                actor: operator
+                actor: tenant
                 status: published
           - description: Configured Kubernetes CIDR Ranges
             tests:
               - summary: Verify configured service, node and pod ranges against live control-plane ranges and fresh allocations
-                labels: [kubernetes, offtake, network, slow]
+                labels: [caas, kubernetes, network, nv_cloud_ready, offtake, slow]
                 priority: P0
                 milestone: M5
                 notes: "Validates a preconfigured cluster; does not reprovision alternate ranges. Requires ServiceCIDR API and node podCIDRs; CNIs without those need a provider-specific probe."
                 github_issues: ["#665"]
                 req_id: K8S31
                 test_id: K8S31-01
-                actor: operator
+                actor: tenant
                 status: published
       - name: Power Policy Management
         capabilities:
@@ -4453,6 +4686,9 @@ domains:
           - description: ""
             tests:
               - summary: Validate that an OTel endpoint is provided and some data can be pulled from it
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 notes: ""
                 priority: P0
                 dependencies:
@@ -4464,6 +4700,9 @@ domains:
                 legacy_ids: [OBS-XX-01]
                 status: published
               - summary: Logging information about the control plane is available
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 notes: ""
                 priority: P0
                 dependencies:
@@ -4475,6 +4714,9 @@ domains:
                 legacy_ids: [OBS-XX-02]
                 status: published
               - summary: Logging information from instances
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 notes: ""
                 priority: P0
                 dependencies:
@@ -4486,6 +4728,9 @@ domains:
                 legacy_ids: [OBS-XX-03]
                 status: published
               - summary: Alerts can be issued by the system in case of problems
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 notes: ""
                 priority: P0
                 dependencies:
@@ -4529,7 +4774,9 @@ domains:
                 status: published
               - summary: Verify telemetry is available for East-West (back-end / GPU interconnect) network
                 labels:
+                  - minicloud
                   - network
+                  - nv_cloud_ready
                   - observability
                 priority: P1
                 milestone: M7
@@ -4543,7 +4790,9 @@ domains:
                 status: published
               - summary: Verify telemetry is available for Management network
                 labels:
+                  - minicloud
                   - network
+                  - nv_cloud_ready
                   - observability
                 priority: P1
                 milestone: M7
@@ -4557,7 +4806,9 @@ domains:
                 status: published
               - summary: Verify telemetry is available for NVSwitch Fabric (GB200+)
                 labels:
+                  - minicloud
                   - network
+                  - nv_cloud_ready
                   - observability
                 priority: P1
                 milestone: M7
@@ -4587,7 +4838,9 @@ domains:
             tests:
               - summary: Verify Fabric Manager logs are available (where applicable)
                 labels:
+                  - minicloud
                   - network
+                  - nv_cloud_ready
                   - observability
                 priority: P1
                 milestone: M7
@@ -4602,6 +4855,7 @@ domains:
               - summary: Verify Subnet Manager logs are available (where applicable)
                 labels:
                   - network
+                  - nv_cloud_ready
                   - observability
                 priority: P1
                 milestone: M7
@@ -4615,7 +4869,9 @@ domains:
                 status: published
               - summary: Verify UFM Event logs are available
                 labels:
+                  - minicloud
                   - network
+                  - nv_cloud_ready
                   - observability
                 priority: P1
                 milestone: M7
@@ -4629,7 +4885,9 @@ domains:
                 status: published
               - summary: Verify general switch logs are available
                 labels:
+                  - minicloud
                   - network
+                  - nv_cloud_ready
                   - observability
                 priority: P1
                 milestone: M7
@@ -4643,7 +4901,9 @@ domains:
                 status: published
               - summary: Verify switch syslogs are available
                 labels:
+                  - minicloud
                   - network
+                  - nv_cloud_ready
                   - observability
                 priority: P1
                 milestone: M7
@@ -4657,7 +4917,9 @@ domains:
                 status: published
               - summary: Verify switch kernel logs are available
                 labels:
+                  - minicloud
                   - network
+                  - nv_cloud_ready
                   - observability
                 priority: P1
                 milestone: M7
@@ -4671,6 +4933,8 @@ domains:
                 status: published
               - summary: Verify BMC SEL logs are available
                 labels:
+                  - minicloud
+                  - nv_cloud_ready
                   - observability
                 priority: P1
                 milestone: M7
@@ -4699,6 +4963,7 @@ domains:
               - summary: Verify VPC Flow logs (all ingress/egress traffic) are available
                 labels:
                   - network
+                  - nv_cloud_ready
                   - observability
                 priority: P1
                 milestone: M7
@@ -4726,6 +4991,10 @@ domains:
                 notes: ""
                 milestone: ""
               - summary: Read only access to a BMaaS system's serial console
+                labels:
+                  - iaas
+                  - minicloud
+                  - nv_cloud_ready
                 notes: MinAPI
                 priority: P0
                 dependencies:
@@ -4739,6 +5008,9 @@ domains:
                 legacy_ids: [TELEM-XX-02]
                 status: published
               - summary: Read only access to a VM serial console
+                labels:
+                  - iaas
+                  - nv_cloud_ready
                 notes: MinAPI
                 priority: P0
                 dependencies:
@@ -4756,6 +5028,8 @@ domains:
               - summary: Verify BMC/Redfish telemetry is accessible via API for GPU metrics not available from the host OS
                 labels:
                   - gpu
+                  - minicloud
+                  - nv_cloud_ready
                   - observability
                 priority: P1
                 milestone: M7
@@ -4803,6 +5077,7 @@ domains:
                 labels:
                   - gpu
                   - network
+                  - nv_cloud_ready
                   - observability
                 priority: P1
                 milestone: M5
@@ -4816,7 +5091,9 @@ domains:
                 status: approved
               - summary: Verify NVLink metrics are available from the switch perspective (port-level counters, error rates)
                 labels:
+                  - minicloud
                   - network
+                  - nv_cloud_ready
                   - observability
                 priority: P1
                 milestone: M5
@@ -4836,8 +5113,10 @@ domains:
             tests:
               - summary: Verify BMC management is on a dedicated, restricted network (physically separate or VLAN/VRF-isolated)
                 labels:
-                  - offtake
+                  - minicloud
                   - network
+                  - nv_cloud_ready
+                  - offtake
                   - security
                 priority: P0
                 milestone: M5
@@ -4850,8 +5129,11 @@ domains:
                 status: published
               - summary: Verify BMC interfaces are not reachable from tenant networks
                 labels:
-                  - offtake
+                  - iaas
+                  - minicloud
                   - network
+                  - nv_cloud_ready
+                  - offtake
                   - security
                 priority: P0
                 milestone: M5
@@ -4864,8 +5146,10 @@ domains:
                 status: published
               - summary: Verify IPMI is disabled; Redfish over TLS is used with AAA
                 labels:
-                  - offtake
+                  - minicloud
                   - network
+                  - nv_cloud_ready
+                  - offtake
                   - security
                 priority: P0
                 milestone: M5
@@ -4878,8 +5162,10 @@ domains:
                 status: published
               - summary: Verify BMC is only accessible via a hardened bastion (jumphost) server; direct public/corporate network access is blocked
                 labels:
-                  - offtake
+                  - minicloud
                   - network
+                  - nv_cloud_ready
+                  - offtake
                   - security
                 priority: P0
                 milestone: M5
@@ -4894,8 +5180,10 @@ domains:
             tests:
               - summary: Verify mTLS (or equivalent) for all east-west and north-south traffic
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                   - security
                 priority: P1
                 milestone: M5
@@ -4910,8 +5198,11 @@ domains:
             tests:
               - summary: Verify no public internet access to API endpoints by default
                 labels:
-                  - offtake
+                  - caas
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                   - security
                 priority: P0
                 milestone: M5
@@ -4924,8 +5215,10 @@ domains:
                 status: published
               - summary: Verify insecure protocols (HTTP, SSLv3, TLSv1) are disabled
                 labels:
-                  - offtake
+                  - iaas
                   - network
+                  - nv_cloud_ready
+                  - offtake
                   - security
                 priority: P1
                 milestone: M6
@@ -5061,6 +5354,7 @@ domains:
                 actor: operator
                 labels:
                   - network
+                  - nv_cloud_ready
                   - security
                 priority: P0
                 milestone: ""
@@ -5074,7 +5368,9 @@ domains:
             tests:
               - summary: Verify user authentication via OIDC for platform services
                 labels:
+                  - iaas
                   - iam
+                  - nv_cloud_ready
                   - offtake
                   - security
                 priority: P0
@@ -5090,7 +5386,9 @@ domains:
             tests:
               - summary: Verify workloads and nodes receive short-lived credentials/tokens
                 labels:
+                  - iaas
                   - iam
+                  - nv_cloud_ready
                   - offtake
                   - security
                 priority: P0
@@ -5107,7 +5405,9 @@ domains:
             tests:
               - summary: Verify out-of-cluster service accounts can authenticate with long-lived credentials
                 labels:
+                  - iaas
                   - iam
+                  - nv_cloud_ready
                   - offtake
                   - security
                 priority: P0
@@ -5123,7 +5423,9 @@ domains:
             tests:
               - summary: Verify all administrative interfaces (UI, CLI, API) are protected by Multi-Factor Authentication
                 labels:
+                  - iaas
                   - iam
+                  - nv_cloud_ready
                   - offtake
                   - security
                 priority: P0
@@ -5133,7 +5435,7 @@ domains:
                   - "#298"
                 req_id: SEC07
                 test_id: SEC07-01
-                actor: operator
+                actor: tenant
                 status: published
       - name: Authorization
         capabilities:
@@ -5141,7 +5443,9 @@ domains:
             tests:
               - summary: Assign a minimal role to a user; verify they cannot perform actions outside that role on Compute, Storage, and Network APIs
                 labels:
+                  - iaas
                   - iam
+                  - nv_cloud_ready
                   - offtake
                   - security
                 priority: P1
@@ -5159,6 +5463,8 @@ domains:
             tests:
               - summary: Perform a management API call; verify an audit log entry is generated with correct metadata
                 labels:
+                  - iaas
+                  - nv_cloud_ready
                   - offtake
                   - security
                 priority: P1
@@ -5168,10 +5474,12 @@ domains:
                   - "#299"
                 req_id: SEC08
                 test_id: SEC08-01
-                actor: operator
+                actor: tenant
                 status: published
               - summary: Verify audit logs are retained for at least 30 days
                 labels:
+                  - iaas
+                  - nv_cloud_ready
                   - offtake
                   - security
                 priority: P1
@@ -5181,7 +5489,7 @@ domains:
                   - "#300"
                 req_id: SEC08
                 test_id: SEC08-02
-                actor: operator
+                actor: tenant
                 status: published
       - name: "Hardware Security & Compliance"
         capabilities:
@@ -5281,6 +5589,8 @@ domains:
             tests:
               - summary: Verify a centralized KMS is used for all encryption keys and secrets
                 labels:
+                  - iaas
+                  - nv_cloud_ready
                   - offtake
                   - security
                 priority: P1
@@ -5290,10 +5600,12 @@ domains:
                   - "#303"
                 req_id: SEC09, SEC10
                 test_id: SEC09-03
-                actor: operator
+                actor: tenant
                 status: published
               - summary: Verify support for Customer Managed Keys (BYOK)
                 labels:
+                  - iaas
+                  - nv_cloud_ready
                   - offtake
                   - security
                   - slow
