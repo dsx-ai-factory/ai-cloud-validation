@@ -65,24 +65,26 @@ sweep from submit to release.
 | Phase | Step | Does |
 |---|---|---|
 | setup | `setup_cluster` | Provider: inventories the cluster; may also report its kubeconfig and the claim and nodes to use (`storage_perf`) |
+| setup | `preflight_storage_test` | Runs storage-scale-test's `validate_env.sh` for the claim and nodes; when it fails, setup fails and the test phase (the sweep) is skipped; teardown still runs |
 | test | `run_storage_test` | Submits the sweep, waits for it, collects it |
 | test | `evaluate_storage_test` | Reads the results and compares them with the floors |
 | teardown | `release_storage_test` | Releases every sweep under the results root that still holds cluster resources |
 | teardown | `teardown_cluster` | Provider: removes what setup created (nothing, as shipped) |
 
-Two checks: the sweep test, with a subtest per stage, and a teardown check that the
-sweep was released, which happens in teardown, a later phase.
+Three checks: the preflight, the sweep test with a subtest per stage, and a teardown
+check that the sweep was released, which happens in teardown, a later phase.
 
 | Check | Test ID | Step | Passes when |
 |---|---|---|---|
-| `StoragePerfSweepCheck` | `HSS02-02` | `evaluate_storage_test` | All four subtests pass: `sweep_completed` (the run step finished the sweep with state `SUCCESS`), `results_present` (`batch_outcome.complete` is true, with write and read numbers), `bandwidth_meets_min` (`perf_min_mbps`) and `iops_meets_min` (`perf_min_iops`). A floor of `0` is no floor: that subtest passes and only reports the measured numbers |
+| `StoragePerfPreflightCheck` | `N/A` (before the sweep) | `preflight_storage_test` | `validate_env.sh` passed: each claim is Bound, the selector matches Ready nodes, and a short validation Job could pull the image and write, read and remove on the claim's test directory as the workload's UID/GID. On failure it reports `validate_env.sh`'s errors |
+| `StoragePerfSweepCheck` | `HSS02-02` | `evaluate_storage_test` | All four subtests pass: `sweep_completed` (the run step finished the sweep with state `SUCCESS`), `results_present` (`batch_outcome.complete` is true, with write and read numbers), `bandwidth_meets_min` (`storage_perf_min_mbps`) and `iops_meets_min` (`storage_perf_min_iops`). A floor of `0` is no floor: that subtest passes and only reports the measured numbers |
 | `StoragePerfSweepReleasedCheck` | `N/A` (teardown) | `release_storage_test` | No sweep still holds cluster resources |
 
 Each subtest carries `evaluate_storage_test`'s message for it, with the measured
 numbers: for example `bandwidth_meets_min: 7123.0 MB/s >= floor 5000.0 MB/s (write
 7123.0 MB/s, read 7628.4 MB/s)`, or, below a floor, `7123.0 MB/s < floor 100000.0 MB/s`.
 With no floor the subtest passes and only reports the numbers: `no floor set
-(perf_min_mbps); 7123.0 MB/s measured (write 7123.0 MB/s, read 7628.4 MB/s)`. The
+(storage_perf_min_mbps); 7123.0 MB/s measured (write 7123.0 MB/s, read 7628.4 MB/s)`. The
 check's own message repeats the headline (`Sweep completed; 2 executions complete:
 write ... MB/s, ... IOPS, ... ms avg latency; read ...`). The full numbers are in the
 sweep directory's `report.txt` and `results.json`. On a failure the summary names the
@@ -121,20 +123,25 @@ variable.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `perf_claim` | `$STORAGE_PERF_CLAIM` | Required. The existing claim to test, as `namespace/claim` |
-| `perf_node_selector` | `$STORAGE_PERF_NODE_SELECTOR` | Required. Labels of the nodes that run the benchmark, e.g. `storage-test=true` |
-| `perf_nodes` | `1` | Node counts to sweep (storage-scale-test `--nodes` syntax, e.g. `1,2`) |
-| `perf_io_sizes` | `r4K,1M` | IO sizes; an `r` prefix means random IO. No `WRITE,READ` pairs: storage-scale-test v2.1.0 cannot collect them on Kubernetes |
-| `perf_threads` | `1` | Threads per node |
-| `perf_iodepth` | `1` | IO depths |
-| `perf_duration_s` | `10` | Seconds per write and read phase |
-| `perf_wait_timeout_s` | `auto` | How long `run_storage_test` waits for the sweep: `auto` or seconds, at most 12 h; see [Time limits](#time-limits) |
-| `perf_live_interval_ms` | `1000` | elbencho's live statistics interval; its per-interval CSVs feed storage-scale-test's own reports and are what grows a collect |
-| `perf_min_mbps`, `perf_min_iops` | `0` | Floors; `0` (or empty) is no floor: that subtest only reports the measured numbers |
+| `storage_perf_claim` | `$STORAGE_PERF_CLAIM` | Required. The existing claim to test, as `namespace/claim` |
+| `storage_perf_node_selector` | `$STORAGE_PERF_NODE_SELECTOR` | Required. Labels of the nodes that run the benchmark, e.g. `storage-test=true` |
+| `storage_perf_nodes` | `1` | Node counts to sweep (storage-scale-test `--nodes` syntax, e.g. `1,2`) |
+| `storage_perf_io_sizes` | `r4K,1M` | IO sizes; an `r` prefix means random IO. No `WRITE,READ` pairs: storage-scale-test v2.1.0 cannot collect them on Kubernetes |
+| `storage_perf_threads` | `1` | Threads per node |
+| `storage_perf_iodepth` | `1` | IO depths |
+| `storage_perf_duration_s` | `10` | Seconds per write and read phase |
+| `storage_perf_wait_timeout_s` | `auto` | How long `run_storage_test` waits for the sweep: `auto` or seconds, at most 12 h; see [Time limits](#time-limits) |
+| `storage_perf_live_interval_ms` | `1000` | elbencho's live statistics interval; its per-interval CSVs feed storage-scale-test's own reports and are what grows a collect |
+| `storage_perf_min_mbps`, `storage_perf_min_iops` | `0` | Floors; `0` (or empty) is no floor: that subtest only reports the measured numbers |
+| `storage_perf_groups` | empty | Several workloads in one run, as a storage-scale-test batch; see [Batches](#batches). Empty runs one sweep from the settings above |
+
+These settings were named `perf_*` (`perf_min_mbps`, say) before. The old names still
+work: an old name that is set wins over its `storage_perf_*` setting. Rename them in
+your configs; the old names will be removed.
 
 storage-scale-test checks these values itself before it touches the cluster; a bad
 one is rejected (`NOT_SUBMITTED`) with its errors, which name its own variables
-(`ELBENCHO_SCALE_THREAD_LIST` for `perf_threads`, say).
+(`ELBENCHO_SCALE_THREAD_LIST` for `storage_perf_threads`, say).
 
 A provider whose `setup_cluster` discovers the claim and nodes from its own APIs
 reports them in a `storage_perf` block (`claim` as `namespace/claim`,
@@ -147,18 +154,54 @@ sweeps, storage-scale-test's
 [BENCHMARK_RECIPES_FILESYSTEM.md](https://github.com/NVIDIA/storage-scale-test/blob/v2.1.0/BENCHMARK_RECIPES_FILESYSTEM.md)
 has ready-made shapes, starting with its quick validation recipe.
 
+### Batches
+
+`storage_perf_groups` runs several workloads in one run: a list of groups, each with any
+of `nodes`, `io_sizes`, `threads`, `iodepth` and `duration`. A key a group leaves
+out (or sets to null) takes the `storage_perf_*` setting of the same name. Give it in the
+provider config:
+
+```yaml
+tests:
+  settings:
+    storage_perf_groups:
+      - {io_sizes: "r4K", min_iops: 1000}
+      - {io_sizes: "1M", threads: "1,2", nodes: "1,2", min_mbps: 500}
+```
+
+or per run as JSON:
+`--set 'tests.settings.storage_perf_groups=[{"io_sizes": "r4K"}, {"io_sizes": "1M", "threads": "2"}]'`.
+
+`run_storage_test` writes one workload file per group and runs them as one
+storage-scale-test
+[prepared batch](https://github.com/NVIDIA/storage-scale-test/blob/v2.1.0/docs/FILESYSTEM_TESTING.md#prepared-filesystem-batches):
+`--batch` with the first group, `--append` for each further one (1 to 20 groups),
+then `--start`. The groups run one after another in one attempt on the same claim
+and nodes. The batch stops at its first failed execution, so later groups do not
+run; a rerun starts a new batch with every group. An unknown key, or a `duration`
+or floor that is not a usable number, is rejected before anything is submitted;
+storage-scale-test rejects any other bad value itself, also before it touches the
+cluster.
+
 ### Floors
 
 `evaluate_storage_test` reports a headline per operation: the best bandwidth
 (MB/s, 10^6 bytes) and IOPS across the sweep's cells, and the lowest average
 latency. The floor checks compare the slower operation's best result with
-`perf_min_mbps` and `perf_min_iops`. A floor of `0` is no floor: that check
+`storage_perf_min_mbps` and `storage_perf_min_iops`. A floor of `0` is no floor: that check
 passes and only reports the numbers. Set floors from your own expectations for the sweep you configure: a
 small random IO size gives far higher IOPS and far lower bandwidth than 1M.
 
+In a batch, `storage_perf_min_mbps` and `storage_perf_min_iops` judge the best numbers across all
+groups, which can come from different groups (one group's MB/s, another's IOPS).
+To judge each workload on its own, give the group its own `min_mbps` or `min_iops`
+(see [Batches](#batches)): the floor check then also needs that group's slower
+operation to meet it. The evaluate step's output reports each group's headline
+under `groups`, and `results_present` summarises each group separately.
+
 ### Time limits
 
-The deadline (`perf_wait_timeout_s`) limits only how long `run_storage_test` waits
+The deadline (`storage_perf_wait_timeout_s`) limits only how long `run_storage_test` waits
 for the sweep to finish. It counts from the end of submit (up to 600 s), not its start:
 
 1. The run submits the sweep and checks its status every 60 s. A check that cannot
@@ -182,12 +225,15 @@ waits out the deadline.
 
 The steps have no isvctl `timeout`; each storage-scale-test call has its own limit:
 300 s for a status check, 600 s for submit and for each cancel (up to 3), and 3900 s
-for each collect (up to 2), each confirmed by a status check. So each step has its
-own bound:
+for each collect (up to 2), each confirmed by a status check. A batch submits with one
+600 s call per group plus one to start it. A step that writes `env.sh` also waits up
+to about 3.5 h for another run's submitting calls from the same storage-scale-test
+checkout (21 calls, enough for a 20-group batch). So each step has its own bound:
 
 | Step | At most |
 |---|---|
-| `run_storage_test` | the deadline, plus about 3.5 h to submit, cancel and collect |
+| `preflight_storage_test` | about 3.7 h: the wait for the checkout, then 600 s for `validate_env.sh` |
+| `run_storage_test` | the deadline, plus about 10.5 h: the wait for the checkout, then submit (3.5 h for a 20-group batch), cancel and collect |
 | `evaluate_storage_test` | the report extractor's limit: 1800 s, or 2 s per cell if larger |
 | `release_storage_test` | about 3.5 h for each sweep it releases (they are released one at a time) |
 
@@ -203,7 +249,7 @@ holds no credentials.
 storage-scale-test collects at most 50,000 files per sweep, 8 per cell, so the run
 rejects (`NOT_SUBMITTED`) a sweep of more than 5,624 cells, 10% under that limit.
 It also collects at most 2 GiB; the per-interval live CSVs are what grows with a
-long sweep, so raise `perf_live_interval_ms` if a collect fails on size.
+long sweep, so raise `storage_perf_live_interval_ms` if a collect fails on size.
 
 Use cluster credentials that stay valid for the whole sweep.
 
@@ -215,12 +261,12 @@ on one node:
 
 ```bash
 uv run isvctl test run ... --label performance \
-    --set tests.settings.perf_nodes=1 \
-    --set tests.settings.perf_io_sizes=r4K,4K,r8K,8K \
-    --set tests.settings.perf_threads=63 \
-    --set tests.settings.perf_iodepth=1 \
-    --set tests.settings.perf_duration_s=900 \
-    --set tests.settings.perf_live_interval_ms=25
+    --set tests.settings.storage_perf_nodes=1 \
+    --set tests.settings.storage_perf_io_sizes=r4K,4K,r8K,8K \
+    --set tests.settings.storage_perf_threads=63 \
+    --set tests.settings.storage_perf_iodepth=1 \
+    --set tests.settings.storage_perf_duration_s=900 \
+    --set tests.settings.storage_perf_live_interval_ms=25
 ```
 
 Its live CSVs came to about 1.25 GiB, under the 2 GiB collect limit; a 25 ms live
@@ -231,13 +277,16 @@ that resolution. Collecting took under 2 min; `evaluate_storage_test` took about
 ## Locks and unreleased sweeps
 
 Each sweep's lifecycle lives in its own sweep directory
-(`_output/storage-perf/results/elbencho-<UTC timestamp>/`), and the teardown step
+(`_output/storage-perf/results/elbencho-<UTC timestamp>/`, or
+`filesystem-batch-<UTC timestamp>/` for a [batch](#batches)), and the teardown step
 reads it with `--status`. A sweep holds nothing once it is collected
 (`RESULT_COLLECTION=COMPLETE`) or rolled back (`SUBMISSION_FAILED`), or when
 submit stopped before it created anything (no `kubernetes/current-attempt`). Any
 other sweep, including one whose status cannot be read, is unreleased: it may
 still hold the claim. `release_storage_test` cancels and collects every
-unreleased sweep under the results root, not just this run's. A collected sweep
+unreleased sweep under the results root, not just this run's, oldest first. A
+status it cannot read is asked again a few times before that sweep is left for a
+later teardown. A collected sweep
 answers from its own files; any other costs one status check against the
 cluster, until you remove its directory.
 
@@ -262,9 +311,9 @@ start each run from its own directory.
 
 Runs from different directories may share a storage-scale-test checkout: the
 launcher reads its settings from `env.sh` in the checkout root, so each run holds
-the checkout's lock while it writes `env.sh` and submits. It waits for another
-run's submit for up to one submit's time (about 10 min), then fails with
-`REFUSED`.
+the checkout's lock while it writes `env.sh` and submits (for a batch: `--batch`,
+each `--append` and `--start`). It waits for another run's submit for up to the
+time the largest batch could take, then fails with `REFUSED`.
 
 ## Results
 
@@ -276,6 +325,8 @@ Each run writes under `_output/storage-perf/` in the directory isvctl runs from:
   [MACHINE_READABLE_RESULTS.md](https://github.com/NVIDIA/storage-scale-test/blob/v2.1.0/docs/MACHINE_READABLE_RESULTS.md),
   including its jq spot checks). `evaluate_storage_test` passes `results_present`
   only when the document's own `batch_outcome.complete` is true.
+- `results/filesystem-batch-<UTC timestamp>/` is a [batch](#batches) directory: one
+  `groups/<id>/` per group, and the document under `reports/results.json`.
 - `results/` also holds the generated target and workload files, the progress
   logs (`run-logs/`) and the steps' lock file (`.lock`).
 
@@ -307,7 +358,7 @@ its wait, and was cancelled and collected).
 | Submit failed (`NOT_SUBMITTED`) because an earlier sweep holds the claim | Rerun; the teardown step has already released it if it was in this results root |
 | Submit failed (`NOT_SUBMITTED`) in phase `test-dir-access` | Check that `scale-test/` exists on the claim and is writable by UID/GID 2000. On a fresh claim (NFS especially), the first write can also outlast storage-scale-test's 30 s limit: rerun |
 | Teardown reported `released: false` for sweeps that ran on another cluster | Move those sweep directories out of this results root, or run each cluster from its own directory |
-| The sweep outlived its wait (`TIMEOUT`) | Raise `perf_wait_timeout_s`, or shrink the sweep |
+| The sweep outlived its wait (`TIMEOUT`) | Raise `storage_perf_wait_timeout_s`, or shrink the sweep |
 | Teardown reported `released: false`: the cluster was out of reach, or `KUBECONFIG` or the context now points at another cluster | Once the cluster answers, run `--phase teardown` with the run's kubeconfig and context |
 | Teardown reported `released: false` because another run or teardown holds the results root's lock | Wait for it to finish, then run `--phase teardown` |
 | The claim was deleted or replaced while its sweep still ran (`IDENTITY_MISMATCH`), the sweep directory was lost, or the machine that ran isvctl is gone | See [Releasing a sweep teardown cannot](#releasing-a-sweep-teardown-cannot) |

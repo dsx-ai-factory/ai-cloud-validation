@@ -374,6 +374,34 @@ def test_the_interrupt_handler_reports_and_exits_130(
     assert written == expected
 
 
+@pytest.mark.parametrize("fails", [False, True], ids=["runs", "fails"])
+def test_the_interrupt_handler_runs_on_exit_before_it_exits(fails: bool, monkeypatch: pytest.MonkeyPatch) -> None:
+    """on_exit runs before the exit, and a failing on_exit still lets the handler report and exit 130."""
+    events: list[str] = []
+
+    def on_exit() -> None:
+        """Record the call, then fail if asked to."""
+        events.append("on_exit")
+        if fails:
+            raise OSError("disk full")
+
+    def exit_(code: int) -> None:
+        """Stop the handler as os._exit would, keeping the exit code."""
+        events.append(f"exit {code}")
+        raise SystemExit(code)
+
+    monkeypatch.setattr(SST.os, "write", lambda fd, data: events.append("report") or len(data))
+    monkeypatch.setattr(SST.os, "_exit", exit_)
+    restore = SST.install_interrupt_handler(hint=None, on_exit=on_exit)
+    try:
+        with pytest.raises(SystemExit):
+            signal.getsignal(signal.SIGINT)(signal.SIGINT, None)
+    finally:
+        restore()
+
+    assert events == ["on_exit", "report", "exit 130"]
+
+
 # --- Tools that cannot run: always a JSON result ---
 
 
