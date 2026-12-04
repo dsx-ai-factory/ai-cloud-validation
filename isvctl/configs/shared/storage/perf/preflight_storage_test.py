@@ -56,6 +56,8 @@ FAILED_HEADER = "Validation failed with the following errors:"
 # kubectl's client/server version-skew warning, which validate_env.sh passes on inside an error.
 SKEW_WARNING = "exceeds the supported minor version skew"
 PASSED = "All validation checks passed successfully"
+# Where validate_env.sh's Pod and Job dump starts, when it prints one inside an error.
+DUMP_MARKER = "===== Kubernetes validation diagnostic: "
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -79,14 +81,19 @@ def _summary(stdout: str) -> str:
 
 
 def _errors(ran: sst.Ran) -> str:
-    """validate_env.sh's errors (the lines after FAILED_HEADER), else the end of its output."""
+    """validate_env.sh's errors (the lines after FAILED_HEADER), else the end of its output.
+
+    An error's Pod and Job dump is left out. validate_env.sh prints it inline only when it
+    cannot save it under LOGS_DIR; it runs from DUMP_MARKER to the end of that error, whose
+    continuation lines are indented further than an error's first line.
+    """
     lines = ran.stdout.splitlines()
     if FAILED_HEADER in lines:
-        found = [
-            line.strip(" -")
-            for line in lines[lines.index(FAILED_HEADER) + 1 :]
-            if line.strip() and SKEW_WARNING not in line
-        ]
+        found, in_dump = [], False
+        for line in lines[lines.index(FAILED_HEADER) + 1 :]:
+            in_dump = (in_dump and line.startswith("    ")) or DUMP_MARKER in line
+            if not in_dump and line.strip() and SKEW_WARNING not in line:
+                found.append(line.strip(" -"))
         if found:
             return "; ".join(found)
     return (ran.stderr.strip() or ran.stdout.strip())[-1000:] or f"exited {ran.returncode} with no output"
@@ -111,15 +118,18 @@ def _check(args: argparse.Namespace, result: dict[str, Any]) -> None:
         result["error"] = f"another run is still submitting from {base}; try again once it has"
         return
     settings = sst.env_settings(args.results_dir, args.node_selector)
+    # Leave env.sh as the run step writes it, without this claim, however this ends: someone
+    # running validate_env.sh or the launcher by hand from the checkout should not target it.
+    # An interrupt exits without running the finally below, so its handler puts env.sh back.
+    restore = sst.install_interrupt_handler(hint=None, on_exit=lambda: sst.install_env_sh(base, settings))
     try:
         sst.install_env_sh(base, [*settings, sst.test_dirs(args.claim)])
         ran = sst.run([str(base / sst.VALIDATE_ENV)], sst.COMMAND_TIMEOUT_S, sst.child_env(args.kubeconfig))
     finally:
-        # Leave env.sh as the run step writes it, without this claim: someone running
-        # validate_env.sh or the launcher by hand from the checkout should not target it.
         try:
             sst.install_env_sh(base, settings)
         finally:
+            restore()
             sst.unlock(checkout)
     if ran.timed_out:
         result["error"] = f"validate_env.sh did not finish within {sst.COMMAND_TIMEOUT_S}s"

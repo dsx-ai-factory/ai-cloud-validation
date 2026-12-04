@@ -24,6 +24,7 @@ helpers drive that lifecycle synchronously, so one isvctl step can submit, wait 
 
 from __future__ import annotations
 
+import contextlib
 import fcntl
 import json
 import os
@@ -291,7 +292,9 @@ def run(cmd: list[str], timeout: float, env: dict[str, str] | None = None) -> Ra
 
 
 def install_interrupt_handler(
-    progress: ProgressLog | None = None, hint: str | None = TEARDOWN_HINT
+    progress: ProgressLog | None = None,
+    hint: str | None = TEARDOWN_HINT,
+    on_exit: Callable[[], None] | None = None,
 ) -> Callable[[], None]:
     """On SIGINT or SIGTERM, stop the call in flight and exit 130; returns the restore function.
 
@@ -303,6 +306,9 @@ def install_interrupt_handler(
 
     The message, with *hint* if given, goes to stderr and to *progress*, if given. isvctl does
     not show an interrupted step's stderr, so the progress log is where a user finds it.
+
+    *on_exit*, if given, runs once the call in flight has stopped: the exit skips the step's
+    own finally blocks, so this is where a step undoes what it must not leave behind.
     """
 
     def handle(signum: int, _frame: Any) -> None:
@@ -317,6 +323,10 @@ def install_interrupt_handler(
                 while proc.poll() is None and time.monotonic() < deadline:
                     time.sleep(0.05)
                 _signal_group(proc, signal.SIGKILL)
+            if on_exit is not None:
+                # Its failure must not stop the report or the exit.
+                with contextlib.suppress(Exception):
+                    on_exit()
             name = signal.Signals(signum).name
             message = f"interrupted ({name})" + (f"; {hint}" if hint else "")
             try:

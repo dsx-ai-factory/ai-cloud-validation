@@ -225,12 +225,15 @@ waits out the deadline.
 
 The steps have no isvctl `timeout`; each storage-scale-test call has its own limit:
 300 s for a status check, 600 s for submit and for each cancel (up to 3), and 3900 s
-for each collect (up to 2), each confirmed by a status check. So each step has its
-own bound:
+for each collect (up to 2), each confirmed by a status check. A batch submits with one
+600 s call per group plus one to start it. A step that writes `env.sh` also waits up
+to about 3.5 h for another run's submitting calls from the same storage-scale-test
+checkout (21 calls, enough for a 20-group batch). So each step has its own bound:
 
 | Step | At most |
 |---|---|
-| `run_storage_test` | the deadline, plus about 3.5 h to submit, cancel and collect |
+| `preflight_storage_test` | about 3.7 h: the wait for the checkout, then 600 s for `validate_env.sh` |
+| `run_storage_test` | the deadline, plus about 10.5 h: the wait for the checkout, then submit (3.5 h for a 20-group batch), cancel and collect |
 | `evaluate_storage_test` | the report extractor's limit: 1800 s, or 2 s per cell if larger |
 | `release_storage_test` | about 3.5 h for each sweep it releases (they are released one at a time) |
 

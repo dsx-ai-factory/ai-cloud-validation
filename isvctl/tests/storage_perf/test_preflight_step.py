@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import os
+import signal
 from pathlib import Path
 from typing import Any
 
@@ -101,6 +102,59 @@ def test_preflight_reports_validate_envs_errors(perf: InProcess, base: Path, mon
         "validate_env.sh failed: PVC perf-ns/perf-claim is not Bound; no Ready node matches storage-test=true"
     )
     assert_schema("preflight_storage_test", out)
+
+
+def test_preflight_leaves_out_an_inline_pod_and_job_dump(
+    perf: InProcess, base: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """When validate_env.sh cannot save its Pod and Job dump to a file it prints it inside the
+    error; the step's error keeps the error's own lines and the errors after it, not the dump."""
+    stdout = (
+        f"{PREFLIGHT.FAILED_HEADER}\n"
+        "  runtime validation Job failed in perf-ns\n"
+        "    the Pod did not start within 120s\n"
+        "    \n"
+        f"    {PREFLIGHT.DUMP_MARKER}runtime-perf-ns =====\n"
+        "    Name: storage-scale-test-validate-abc\n"
+        "    Status: Pending\n"
+        "  no Ready node matches storage-test=true\n"
+    )
+    fake_validate(monkeypatch, ran(1, stdout=stdout))
+
+    rc, out = preflight(perf, base)
+
+    assert rc == 1
+    assert out["error"] == (
+        "validate_env.sh failed: runtime validation Job failed in perf-ns; the Pod did not start within 120s; "
+        "no Ready node matches storage-test=true"
+    )
+
+
+def test_preflight_puts_env_sh_back_when_interrupted(
+    perf: InProcess, base: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Ctrl-C during validate_env.sh exits at once (os._exit, so no finally runs); env.sh is put
+    back without the claim before that exit."""
+    at_exit: list[str] = []
+
+    def exit_(code: int) -> None:
+        """Record env.sh as os._exit would leave it, then stop the step."""
+        at_exit.append((base / SST.ENV_SH).read_text())
+        raise SystemExit(code)
+
+    def interrupted(cmd: list[str], timeout: float, env: dict[str, str] | None = None) -> Any:
+        """Ctrl-C arrives while validate_env.sh runs."""
+        assert "perf-claim" in (base / SST.ENV_SH).read_text()
+        signal.getsignal(signal.SIGINT)(signal.SIGINT, None)
+
+    monkeypatch.setattr(SST.os, "_exit", exit_)
+    monkeypatch.setattr(SST, "run", interrupted)
+
+    with pytest.raises(SystemExit):
+        preflight(perf, base)
+
+    assert len(at_exit) == 1
+    assert "perf-claim" not in at_exit[0] and "export KUBECTL_NODE_SELECTOR='storage-test=true'" in at_exit[0]
 
 
 @pytest.mark.parametrize(
