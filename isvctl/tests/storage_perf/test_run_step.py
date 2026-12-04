@@ -712,6 +712,7 @@ def test_groups_prepare_append_and_start_one_batch(perf: InProcess, launcher: Fa
         ('[{"duration": true}]', "--groups entry 1: duration is true; give a whole number of seconds, 1 or more"),
         ('[{"min_mbps": -1}]', "--groups entry 1: min_mbps is -1; give a number, 0 or more"),
         ('[{"min_iops": "lots"}]', '--groups entry 1: min_iops is "lots"; give a number, 0 or more'),
+        ('[{"min_iops": 1' + "0" * 400 + "}]", "--groups entry 1: min_iops is 1" + "0" * 400 + "; give a number"),
     ],
 )
 def test_bad_groups_are_rejected_before_submit(

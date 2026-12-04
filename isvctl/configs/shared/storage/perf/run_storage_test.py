@@ -210,7 +210,7 @@ def _group_value(key: str, value: Any) -> Any:
     if key in FLOOR_KEYS:
         try:
             floor = None if isinstance(value, bool) else float(value)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             floor = None
         if floor is None or not math.isfinite(floor) or floor < 0:
             raise ValueError(f"is {json.dumps(value)}; give a number, 0 or more")
