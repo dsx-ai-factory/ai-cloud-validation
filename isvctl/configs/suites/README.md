@@ -408,6 +408,7 @@ Validations use `sinfo`/`srun` directly: partitions, GPU allocation, job schedul
 | `bmc_tenant_isolation` | test | `providers/my-isv/scripts/security/bmc_isolation_test.py` | BMC/IPMI/Redfish unreachable from tenant network |
 | `bmc_protocol_security` | test | `providers/my-isv/scripts/security/bmc_protocol_security_test.py` | CNP10-01: IPMI disabled; Redfish over TLS with AAA |
 | `bmc_bastion_access` | test | `providers/my-isv/scripts/security/bmc_bastion_access_test.py` | SEC12-03: BMC reachable only through a hardened bastion |
+| `dpu_host_management` | test | `providers/my-isv/scripts/security/dpu_host_management_test.py` | SEC47-02: host-side DPU management operations denied to privileged tenants (`bare_metal`) |
 | `api_endpoint_isolation` | test | `providers/my-isv/scripts/security/api_endpoint_test.py` | API endpoints not publicly accessible |
 | `mutual_tls_test` | test | `shared/security/mutual_tls_test.py` | SEC13-01: mTLS (or equivalent) for north-south and east-west traffic |
 | `insecure_protocols_test` | test | `shared/security/insecure_protocols_test.py` | SEC13-02: insecure protocols (HTTP, SSLv3, TLSv1) disabled |

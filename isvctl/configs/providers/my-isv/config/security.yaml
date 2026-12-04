@@ -25,6 +25,7 @@
 #   SEC12-02: BMC tenant isolation (BmcTenantIsolationCheck)
 #   SEC12-03: BMC bastion access (BmcBastionAccessCheck)
 #   CNP10-01: BMC protocol security (BmcProtocolSecurityCheck)
+#   SEC47-02: Privileged host DPU management denial (DpuHostManagementBlockedCheck)
 #   SEC14-01: API endpoint isolation (ApiEndpointIsolationCheck)
 #   SEC13-02: Insecure protocols disabled (InsecureProtocolsCheck)
 #   SEC18-01: Interconnect link protection to the NVIDIA POP (InterconnectProtectionCheck)
@@ -85,6 +86,11 @@ commands:
         phase: test
         command: "python ../scripts/security/bmc_bastion_access_test.py"
         args: ["--region", "{{region}}"]
+        timeout: 60
+
+      - name: dpu_host_management
+        phase: test
+        command: "python ../scripts/security/dpu_host_management_test.py"
         timeout: 60
 
       - name: api_endpoint_isolation
@@ -240,7 +246,8 @@ tests:
     requested_network: 1
     requested_storage: 0
 
-  # Example inventory; replace with every link to the NVIDIA POP.
+  # Example inventories; replace with every link to the NVIDIA POP and every
+  # prohibited DPU management path on every target.
   validations:
     interconnect_protection:
       checks:
@@ -256,3 +263,7 @@ tests:
             demo-pop-link-1:
               local_endpoint: "demo-edge-router-1:Ethernet1/1"
               remote_endpoint: "demo-nvidia-pop:Ethernet1/1"
+    dpu_host_management:
+      checks:
+        DpuHostManagementBlockedCheck:
+          required_probes: ["demo-host/demo-dpu/device_configuration", "demo-host/demo-dpu/firmware_update"]
