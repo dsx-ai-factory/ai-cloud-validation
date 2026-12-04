@@ -71,7 +71,9 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--kubeconfig", default="", help="Kubeconfig for the cluster (default: kubectl's own)")
     parser.add_argument("--claim", default="", help="Existing claim to test, as namespace/claim")
     parser.add_argument("--node-selector", default="", help="Worker node labels, e.g. storage-test=true")
-    parser.add_argument("--results-dir", required=True, help="Results root, as run_storage_test uses it")
+    parser.add_argument(
+        "--results-dir", required=True, type=sst.absolute_dir, help="Results root, as run_storage_test uses it"
+    )
     return parser.parse_args(argv)
 
 

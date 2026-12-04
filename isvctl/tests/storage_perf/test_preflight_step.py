@@ -85,6 +85,27 @@ def test_preflight_runs_validate_env_with_the_claim_in_env_sh(
     assert_schema("preflight_storage_test", out)
 
 
+def test_preflight_resolves_a_relative_results_root(
+    perf: InProcess, base: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """validate_env.sh runs from the checkout, so env.sh names the results root the step was given as absolute."""
+    calls = fake_validate(monkeypatch, ran(stdout=PASSED_OUTPUT))
+    monkeypatch.chdir(base)
+
+    rc, out = perf(
+        "preflight_storage_test",
+        f"--scale-test-base={base}",
+        "--claim=perf-ns/perf-claim",
+        "--node-selector=storage-test=true",
+        "--results-dir=results",
+    )
+
+    assert rc == 0, out
+    results = base.resolve() / "results"
+    assert f"export RESULTS_DIR={SST.bash_quote(str(results))}" in calls[0][2]
+    assert f"export LOGS_DIR={SST.bash_quote(str(results / 'logs'))}" in calls[0][2]
+
+
 def test_preflight_reports_validate_envs_errors(perf: InProcess, base: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """A failed validation fails the step with each error validate_env.sh listed."""
     stdout = (
