@@ -4098,7 +4098,7 @@ class ImexDomainRebootRejoinCheck(_ComputeDomainCheck):
         if state is None:
             return error
         daemon = state.daemons.get(target)
-        if daemon is not None and _pod_is_ready(daemon):
+        if daemon is not None and pod_is_ready(daemon):
             reached.setdefault("daemon_rescheduled", elapsed)
         if target in state.members and all(status == READY for status in state.members.values()):
             reached.setdefault("domain_ready", elapsed)
