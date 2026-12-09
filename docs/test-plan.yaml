@@ -4950,6 +4950,20 @@ domains:
                 test_id: SEC15-01
                 actor: tenant
                 status: pending
+              - summary: Verify the provider declares each edge enforcement technology (hardware firewall, SDN, DPU or SmartNIC), its enforcement point, traffic scope, and placement in the packet path, with an evidence reference
+                labels:
+                  - offtake
+                  - network
+                  - security
+                priority: P1
+                milestone: ""
+                notes: "Checks the declaration is complete and covers north-south traffic; SEC15-01 and SEC30-01 check that enforcement actually filters traffic."
+                github_issues:
+                  - "#712"
+                req_id: SEC16
+                test_id: SEC16-01
+                actor: operator
+                status: pending
               - summary: Verify every provider-to-NVIDIA POP interconnect link is up with link protection (MACsec) operationally active, on the configured endpoints, with fresh evidence
                 labels:
                   - offtake

@@ -377,6 +377,99 @@ class AllowRuleApprovalCheck(BaseValidation):
         return scope
 
 
+class EnforcementPlacementDeclarationCheck(BaseValidation):
+    """Verify the provider declares its edge enforcement technology and packet-path placement (SEC16).
+
+    ``step_output`` must contain ``success: true`` and a non-empty
+    ``enforcement_points`` list. Each record must give:
+
+    - ``technology``: one of ``hardware_firewall``, ``sdn``, ``dpu`` or ``smartnic``
+    - ``enforcement_point``: the component that enforces policy, unique per record
+    - ``traffic_scope``: a non-empty list drawn from ``north_south`` and ``east_west``
+    - ``packet_path_position``: where enforcement sits in the packet path
+    - ``evidence_ref``: where the declaration is documented or can be observed
+
+    Together the records must cover every scope in ``required_traffic_scopes``
+    (default ``["north_south"]``, the edge). This checks the declaration is
+    complete; that enforcement actually filters traffic is SEC15-01 and SEC30-01.
+    """
+
+    description: ClassVar[str] = "Check the provider declares its edge enforcement technology and packet-path placement"
+
+    _TECHNOLOGIES: ClassVar[frozenset[str]] = frozenset({"hardware_firewall", "sdn", "dpu", "smartnic"})
+    _SCOPES: ClassVar[frozenset[str]] = frozenset({"north_south", "east_west"})
+    _TEXT_FIELDS: ClassVar[tuple[str, ...]] = ("enforcement_point", "packet_path_position", "evidence_ref")
+
+    def run(self) -> None:
+        """Require a complete declaration for every enforcement point and the required scopes."""
+        required = self.config.get("required_traffic_scopes", ["north_south"])
+        if not self._is_scope_list(required):
+            self.set_failed(f"required_traffic_scopes must be a non-empty list drawn from {sorted(self._SCOPES)}")
+            return
+
+        output = self.config.get("step_output")
+        if not isinstance(output, dict) or output.get("success") is not True:
+            self.set_failed("Enforcement declaration step did not report success=true")
+            return
+        if output.get("skipped") or output.get("error"):
+            self.set_failed("Enforcement declaration step reported a skip or error")
+            return
+        points = output.get("enforcement_points")
+        if not isinstance(points, list) or not points:
+            self.set_failed("Enforcement declaration must contain a non-empty enforcement_points list")
+            return
+
+        failures = 0
+        covered: set[str] = set()
+        seen: set[str] = set()
+        for index, record in enumerate(points):
+            reason = self._record_failure(record)
+            if reason is None and record["enforcement_point"] in seen:
+                reason = "duplicate enforcement_point"
+            if reason is None:
+                name = record["enforcement_point"]
+                seen.add(name)
+                covered.update(record["traffic_scope"])
+                message = f"{name}: {record['technology']} at {record['packet_path_position']}"
+                self.report_subtest(name, passed=True, message=message)
+            else:
+                failures += 1
+                name = f"enforcement_points[{index}]"
+                self.report_subtest(name, passed=False, message=f"{name}: {reason}")
+
+        missing = sorted(set(required) - covered)
+        if failures:
+            self.set_failed(f"Enforcement declaration incomplete for {failures} enforcement point(s)")
+        elif missing:
+            self.set_failed(f"No declared enforcement point covers traffic scope(s): {', '.join(missing)}")
+        else:
+            self.set_passed(f"{len(points)} enforcement point(s) declared covering {', '.join(sorted(covered))}")
+
+    @classmethod
+    def _is_scope_list(cls, scopes: Any) -> bool:
+        """Accept a non-empty list of known traffic scopes."""
+        return (
+            isinstance(scopes, list)
+            and bool(scopes)
+            and all(isinstance(scope, str) and scope in cls._SCOPES for scope in scopes)
+        )
+
+    @classmethod
+    def _record_failure(cls, record: Any) -> str | None:
+        """Explain a missing, unknown, or blank declaration field."""
+        if not isinstance(record, dict):
+            return "not an enforcement point record"
+        technology = record.get("technology")
+        if not isinstance(technology, str) or technology not in cls._TECHNOLOGIES:
+            return f"technology must be one of {sorted(cls._TECHNOLOGIES)}"
+        for field in cls._TEXT_FIELDS:
+            if not _is_non_empty_string(record.get(field)):
+                return f"missing {field}"
+        if not cls._is_scope_list(record.get("traffic_scope")):
+            return f"traffic_scope must be a non-empty list drawn from {sorted(cls._SCOPES)}"
+        return None
+
+
 class InterconnectProtectionCheck(BaseValidation):
     """Verify provider-to-NVIDIA interconnect links run with link protection active (SEC18).
 

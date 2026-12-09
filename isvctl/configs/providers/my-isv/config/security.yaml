@@ -29,6 +29,7 @@
 #   SEC47-02: Privileged host DPU management denial (DpuHostManagementBlockedCheck)
 #   SEC14-01: API endpoint isolation (ApiEndpointIsolationCheck)
 #   SEC13-02: Insecure protocols disabled (InsecureProtocolsCheck)
+#   SEC16-01: Edge enforcement technology and packet-path placement (EnforcementPlacementDeclarationCheck)
 #   SEC18-01: Interconnect link protection to the NVIDIA POP (InterconnectProtectionCheck)
 #   SEC18-02: Interconnect fails closed when protection is lost (InterconnectProtectionFailClosedCheck)
 #   SEC07-01: MFA enforcement (MfaEnforcedCheck)
@@ -120,6 +121,11 @@ commands:
         phase: test
         command: "python ../../../shared/security/insecure_protocols_test.py"
         args: ["--endpoints={{insecure_protocols_endpoints}}"]
+        timeout: 60
+
+      - name: enforcement_placement
+        phase: test
+        command: "python ../scripts/security/enforcement_placement_test.py"
         timeout: 60
 
       - name: interconnect_protection

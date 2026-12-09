@@ -5282,8 +5282,8 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/366[#366]
 | approved
 |
 
-.31+| Security & Identity
-.16+| Network Security
+.32+| Security & Identity
+.17+| Network Security
 .4+| BMC Security
 .4+|
 | [[SEC12-01]]SEC12-01
@@ -5363,8 +5363,8 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/309[#309]
 | pending
 |
 
-.5+| Edge Security
-.5+|
+.6+| Edge Security
+.6+|
 | [[SEC14-01]]SEC14-01
 | SEC14
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/311[#311]
@@ -5407,6 +5407,21 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/711[#711]
 |
 |
 | Verify traffic filtering enforces each five-tuple match dimension - an allowed baseline flow succeeds and flows differing only in protocol, source IP, destination IP, or destination port are blocked
+| pending
+|
+
+| [[SEC16-01]]SEC16-01
+| SEC16
+| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/712[#712]
+| offtake, network, security
+| operator
+| Checks the declaration is complete and covers north-south traffic; SEC15-01 and SEC30-01 check that enforcement actually filters traffic.
+| P1
+a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/712[#712]
+|
+|
+|
+| Verify the provider declares each edge enforcement technology (hardware firewall, SDN, DPU or SmartNIC), its enforcement point, traffic scope, and placement in the packet path, with an evidence reference
 | pending
 |
 

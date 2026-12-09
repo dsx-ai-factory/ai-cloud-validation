@@ -123,6 +123,16 @@ tests:
           requires: []
           step: insecure_protocols_test
 
+    enforcement_placement:
+      checks:
+        EnforcementPlacementDeclarationCheck:
+          test_id: "SEC16-01"
+          labels: ["offtake", "network", "security"]
+          requires: []
+          step: enforcement_placement
+          # The edge is north-south; add east_west if east-west enforcement must be declared too.
+          required_traffic_scopes: ["north_south"]
+
     interconnect_protection:
       checks:
         InterconnectProtectionCheck:
