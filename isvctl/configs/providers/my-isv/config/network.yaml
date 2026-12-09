@@ -359,6 +359,12 @@ commands:
         timeout: 60
         output_schema: backend_switch_fabric
 
+      # DISRUPTIVE: reboots each switch and updates its firmware (CNP08-05).
+      - name: switch_identifier_stability
+        phase: test
+        command: "python ../scripts/network/switch_identifier_stability_test.py"
+        timeout: 60
+
       - name: nvlink_domain
         phase: test
         command: "python ../scripts/network/nvlink_domain_test.py"

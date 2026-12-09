@@ -187,6 +187,7 @@ its plan item is not platform-scoped.
 | `sdn_filter_audit_trail` | test | `providers/my-isv/scripts/network/sdn_logging_test.py` | Audit trail for filtering rule changes |
 | `peering_test` | test | `providers/my-isv/scripts/network/peering_test.py` | Cross-VPC connectivity |
 | `backend_switch_fabric` | test | `providers/my-isv/scripts/network/backend_switch_fabric_test.py` | Backend leaf, spine, and core switch IDs |
+| `switch_identifier_stability` | test | `providers/my-isv/scripts/network/switch_identifier_stability_test.py` | CNP08-05: switch IDs unchanged after a reboot and a firmware update |
 | `nvlink_domain` | test | `providers/my-isv/scripts/network/nvlink_domain_test.py` | NVLink domain ID when the node supports NVLink |
 | `imex_domain` | test | `providers/my-isv/scripts/network/imex_domain_test.py` | `domain.{domain_id,state,expected_members}`, `nodes[].{node_id,domain_member,peers_reachable}` (SDN21-01) |
 | `imex_service` | test | `providers/my-isv/scripts/network/imex_service_test.py` | `nodes[].{node_id,in_nvlink_allocation,service_present,control_tooling_present,service_registration}` (SDN17-01) |

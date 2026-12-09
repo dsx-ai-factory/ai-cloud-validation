@@ -2238,14 +2238,15 @@ domains:
               - summary: Verify that switch identifiers are stable across reboots and firmware updates
                 labels:
                   - offtake
+                  - network
                 priority: P1
                 milestone: M5
-                notes: ""
+                notes: "Disruptive: the provider step reboots each switch and updates its firmware. Each event must be proven (a later boot time, a changed firmware version) before the unchanged identifier counts."
                 github_issues:
                   - "#205"
                 req_id: CNP08
                 test_id: CNP08-05
-                actor: tenant
+                actor: operator
                 status: pending
       - name: Load Balancing
         capabilities:

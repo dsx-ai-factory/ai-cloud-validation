@@ -348,6 +348,15 @@ tests:
           requires: [vm, bare_metal]
           step: storage_l3_routing
 
+    # Disruptive: the provider step reboots each switch and updates its firmware.
+    switch_identifier_stability:
+      checks:
+        SwitchIdentifierStabilityCheck:
+          test_id: "CNP08-05"
+          labels: ["offtake", "network"]
+          requires: []
+          step: switch_identifier_stability
+
     # Read-only metadata/API checks for provider-reported backend fabric
     # topology. These do not test isolation, IB keying, or data-plane bandwidth.
     fabric_topology:

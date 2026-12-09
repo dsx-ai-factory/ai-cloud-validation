@@ -2393,9 +2393,9 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/204[#204]
 | [[CNP08-05]]CNP08-05
 | CNP08
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/205[#205]
-| offtake
-| tenant
-|
+| offtake, network
+| operator
+| Disruptive: the provider step reboots each switch and updates its firmware. Each event must be proven (a later boot time, a changed firmware version) before the unchanged identifier counts.
 | P1
 a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/205[#205]
 |
