@@ -58,6 +58,11 @@ def _entry(**overrides: Any) -> dict[str, Any]:
     return {key: value for key, value in entry.items() if value is not None}
 
 
+def _demo_entry(**overrides: Any) -> dict[str, Any]:
+    """Return a valid demo entry, which must point at a repository this project owns."""
+    return _entry(status="demo", repo_url="https://github.com/dsx-ai-factory/external-provider-acme", **overrides)
+
+
 def _configs_root(tmp_path: Path, entries: dict[str, dict[str, Any]], suites: tuple[str, ...] = ("vm",)) -> Path:
     """Write suites and ``<filename>: entry`` registry files under a temporary configs root."""
     configs_root = tmp_path / "configs"
@@ -252,6 +257,39 @@ def test_rejects_unknown_suite(tmp_path: Path) -> None:
     problems = _problems(_configs_root(tmp_path, {"acme.yaml": _entry(suites=["vm", "nope"])}))
 
     assert "acme.yaml: suites: 'nope' is not a suite in suites/" in problems
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://github.com/dsx-ai-factory/external-provider-example",
+        "https://github.com/dsx-ai-factory/external-provider-example.git",
+    ],
+)
+def test_accepts_demo_entry_from_project_org(tmp_path: Path, url: str) -> None:
+    """A demo entry may point at a repository this project owns."""
+    [entry] = load_registry(_configs_root(tmp_path, {"acme.yaml": _entry(status="demo", repo_url=url)}))
+
+    assert entry.status == "demo"
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://github.com/acme/external-provider-acme",
+        "https://github.com/dsx-ai-factory-evil/x",
+        "https://github.com/dsx-ai-factory/../acme/x",
+        "https://github.com/dsx-ai-factory/..",
+        "https://github.com/dsx-ai-factory/x/../../acme/y",
+        "https://github.com.evil.example/dsx-ai-factory/x",
+        "https://user@github.com/dsx-ai-factory/x",
+    ],
+)
+def test_rejects_demo_entry_from_other_repositories(tmp_path: Path, url: str) -> None:
+    """CI runs demo scripts for real, so a third-party repository cannot be a demo entry."""
+    problems = _problems(_configs_root(tmp_path, {"acme.yaml": _entry(status="demo", repo_url=url)}))
+
+    assert "acme.yaml: status: 'demo' is reserved for repositories under" in problems
 
 
 @pytest.mark.parametrize("url", ["http://github.com/acme/x", "file:///tmp/x", "ext::sh -c true"])
@@ -719,7 +757,7 @@ def test_local_provider_runs_without_fetch_checks(monkeypatch: pytest.MonkeyPatc
 
     It runs without the entry's settings, which describe the pinned commit, and is listed as local.
     """
-    configs_root = _configs_root(tmp_path, {"acme.yaml": _entry(status="demo")})
+    configs_root = _configs_root(tmp_path, {"acme.yaml": _demo_entry()})
     _local_provider(tmp_path, "acme")
 
     entry = ensure_fetched("acme", configs_root)
@@ -735,7 +773,7 @@ def test_local_config_file_does_not_inherit_registry_demo_mode(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, registered: bool, via_import: bool
 ) -> None:
     """A direct-file run of local work neither requires fetching nor adopts the pin's demo status."""
-    configs_root = _configs_root(tmp_path, {"acme.yaml": _entry(status="demo")} if registered else {})
+    configs_root = _configs_root(tmp_path, {"acme.yaml": _demo_entry()} if registered else {})
     local = _local_provider(tmp_path, "acme")
     config = local / "config" / "vm.yaml"
     config.parent.mkdir()
@@ -881,7 +919,7 @@ def test_config_file_rejects_stale_checkout(monkeypatch: pytest.MonkeyPatch, tmp
 def test_fetched_provider_cannot_run_with_invalid_registry(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Rejecting duplicate keys must also block an existing checkout, not treat it as unregistered."""
     url, first, _ = _upstream_repo(tmp_path)
-    configs_root = _configs_root(tmp_path, {"acme.yaml": _entry(commit=first, status="demo")})
+    configs_root = _configs_root(tmp_path, {"acme.yaml": _demo_entry(commit=first)})
     _fetch(monkeypatch, tmp_path, _registry_entry(url, commit=first), "acme")
     path = configs_root / "providers-registry" / "acme.yaml"
     path.write_text(path.read_text(encoding="utf-8") + "status: supported\n", encoding="utf-8")
@@ -956,7 +994,7 @@ def test_test_run_by_name_requires_a_fetch(monkeypatch: pytest.MonkeyPatch, tmp_
 
 def test_demo_status_loads(tmp_path: Path) -> None:
     """`demo` is a valid status."""
-    [demo] = load_registry(_configs_root(tmp_path, {"acme.yaml": _entry(status="demo")}))
+    [demo] = load_registry(_configs_root(tmp_path, {"acme.yaml": _demo_entry()}))
 
     assert demo.status == "demo"
 
@@ -1009,7 +1047,7 @@ def test_test_run_turns_on_demo_mode_for_demo_provider(
     _git(checkout, "commit", "-q", "--allow-empty", "-m", "fetched")
     mark_fetched(checkout, provider_path)
     (configs_root / "providers-registry" / "acme.yaml").write_text(
-        yaml.safe_dump(_entry(status="demo", commit=_head(checkout), path=provider_path)), encoding="utf-8"
+        yaml.safe_dump(_demo_entry(commit=_head(checkout), path=provider_path)), encoding="utf-8"
     )
     # Registers the variable for restoration; the CLI overwrites it in os.environ.
     monkeypatch.setenv("ISVCTL_DEMO_MODE", "0")
@@ -1043,7 +1081,7 @@ def test_registry_demo_mode_is_scoped_to_run(
 ) -> None:
     """Demo policy is restored on every exit, so a later ordinary invocation keeps its upload policy."""
     url, first, _ = _upstream_repo(tmp_path)
-    configs_root = _configs_root(tmp_path, {"acme.yaml": _entry(commit=first, status="demo")})
+    configs_root = _configs_root(tmp_path, {"acme.yaml": _demo_entry(commit=first)})
     _fetch(monkeypatch, tmp_path, _registry_entry(url, commit=first), "acme")
     config = _checkout(tmp_path) / "config" / "vm.yaml"
     monkeypatch.setattr(test_cli, "CONFIGS_ROOT", configs_root)

@@ -27,13 +27,15 @@ def _configs_root(tmp_path: Path, statuses: dict[str, str]) -> Path:
         (configs_root / "suites" / f"{suite}.yaml").write_text("tests: {}\n", encoding="utf-8")
     (configs_root / "providers-registry").mkdir()
     for name, status in statuses.items():
+        # Demo entries must come from the project's own org.
+        org = "dsx-ai-factory" if status == "demo" else "acme"
         (configs_root / "providers-registry" / f"{name}.yaml").write_text(
             f"""\
 schema_version: 1
 name: {name}
 vendor: Acme Cloud Inc.
 description: Acme GPU instances.
-repo_url: https://github.com/acme/external-provider-{name}
+repo_url: https://github.com/{org}/external-provider-{name}
 commit: 0123456789abcdef0123456789abcdef01234567
 tested_with: "0.13.0"
 suites: [vm, iam]
