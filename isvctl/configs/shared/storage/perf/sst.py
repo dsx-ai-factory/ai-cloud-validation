@@ -24,6 +24,7 @@ helpers drive that lifecycle synchronously, so one isvctl step can submit, wait 
 
 from __future__ import annotations
 
+import contextlib
 import fcntl
 import json
 import os
@@ -43,6 +44,9 @@ from typing import Any
 DEMO_MODE = os.environ.get("ISVCTL_DEMO_MODE") == "1"
 
 LAUNCHER = Path("storage-tests") / "fs" / "nv-elbencho-sweep.sh"
+VALIDATE_ENV = Path("validate_env.sh")
+# The directory inside the claim the sweep writes under.
+TEST_PATH = "scale-test"
 EXTRACTOR = Path("utils") / "extract-elbencho.py"
 # The pinned release `make vendor-storage-scale-test` (or `make vendor`) extracts.
 VENDORED = Path(__file__).resolve().parents[5] / "isvtest" / "vendor" / "storage-scale-test"
@@ -67,6 +71,12 @@ SUBMISSION_FAILED = "SUBMISSION_FAILED"
 # Submit publishes this pointer before it changes anything in the cluster, so a sweep
 # directory without it owns no cluster resource (and --status cannot inspect it).
 CURRENT_ATTEMPT = Path("kubernetes") / "current-attempt"
+# What --batch and --append print the batch directory as.
+BATCH_RESULTS_KEY = "STORAGE_SCALE_TEST_BATCH_RESULTS"
+# What --batch and --append print the group they added as.
+BATCH_GROUP_KEY = "STORAGE_SCALE_TEST_BATCH_GROUP"
+# The names storage-scale-test gives a plain IO sweep's directory and a batch's.
+SWEEP_PREFIXES = ("elbencho-", "filesystem-batch-")
 # Every lifecycle command holds the sweep directory's lock (flock -n), and a concurrent
 # one is refused with this message; storage-scale-test's answer is to wait and retry.
 LOCK_BUSY = "another Kubernetes lifecycle operation is active"
@@ -89,6 +99,11 @@ INTERRUPT_GRACE_S = 0.5
 # and up to about 100 s. Submit and cancel get COMMAND_TIMEOUT_S each. The wait polls every
 # POLL_INTERVAL_S.
 COMMAND_TIMEOUT_S = 600
+# The most groups one batch takes (storage-scale-test's own limit is higher).
+MAX_GROUPS = 20
+# How long a step waits for the checkout: the longest a submit can hold it, a batch's --batch,
+# its --appends and its --start, each with its timeout, grace and drain.
+CHECKOUT_WAIT_S = (MAX_GROUPS + 1) * (COMMAND_TIMEOUT_S + TERM_GRACE_S + DRAIN_S)
 STATUS_TIMEOUT_S = 300
 POLL_INTERVAL_S = 60
 
@@ -277,7 +292,9 @@ def run(cmd: list[str], timeout: float, env: dict[str, str] | None = None) -> Ra
 
 
 def install_interrupt_handler(
-    progress: ProgressLog | None = None, hint: str | None = TEARDOWN_HINT
+    progress: ProgressLog | None = None,
+    hint: str | None = TEARDOWN_HINT,
+    on_exit: Callable[[], None] | None = None,
 ) -> Callable[[], None]:
     """On SIGINT or SIGTERM, stop the call in flight and exit 130; returns the restore function.
 
@@ -289,6 +306,9 @@ def install_interrupt_handler(
 
     The message, with *hint* if given, goes to stderr and to *progress*, if given. isvctl does
     not show an interrupted step's stderr, so the progress log is where a user finds it.
+
+    *on_exit*, if given, runs once the call in flight has stopped: the exit skips the step's
+    own finally blocks, so this is where a step undoes what it must not leave behind.
     """
 
     def handle(signum: int, _frame: Any) -> None:
@@ -303,6 +323,10 @@ def install_interrupt_handler(
                 while proc.poll() is None and time.monotonic() < deadline:
                     time.sleep(0.05)
                 _signal_group(proc, signal.SIGKILL)
+            if on_exit is not None:
+                # Its failure must not stop the report or the exit.
+                with contextlib.suppress(Exception):
+                    on_exit()
             name = signal.Signals(signum).name
             message = f"interrupted ({name})" + (f"; {hint}" if hint else "")
             try:
@@ -507,14 +531,19 @@ def count_cells(nodes: str, io_sizes: list[str], threads: list[str], iodepths: l
     return count_node_counts(nodes) * len(io_sizes) * len(threads) * len(iodepths)
 
 
-def estimate_s(cells: int, duration_s: int) -> int:
-    """Seconds from submit until the run notices a sweep of *cells* cells has finished."""
-    return FIXED_OVERHEAD_S + cells * (2 * duration_s + PER_CELL_OVERHEAD_S)
+def estimate_s(groups: list[tuple[int, int]]) -> int:
+    """Seconds from submit until the run notices a sweep has finished.
+
+    *groups* is ``(cells, phase duration in seconds)`` per group: one for a plain sweep, one per
+    group of a batch. A batch's groups run back to back in one attempt, so it pays the fixed
+    overhead once.
+    """
+    return FIXED_OVERHEAD_S + sum(cells * (2 * duration_s + PER_CELL_OVERHEAD_S) for cells, duration_s in groups)
 
 
-def auto_wait_s(cells: int, duration_s: int) -> int:
-    """The automatic wait for a sweep of *cells* cells, between WAIT_FLOOR_S and WAIT_CAP_S."""
-    return min(WAIT_CAP_S, max(WAIT_FLOOR_S, int(SAFETY * estimate_s(cells, duration_s))))
+def auto_wait_s(estimate: int) -> int:
+    """The automatic wait for a sweep estimated at *estimate* seconds, between WAIT_FLOOR_S and WAIT_CAP_S."""
+    return min(WAIT_CAP_S, max(WAIT_FLOOR_S, int(SAFETY * estimate)))
 
 
 def wait_for_terminal(
@@ -666,6 +695,21 @@ def install_env_sh(base: Path, settings: list[str]) -> Path:
     return path
 
 
+def env_settings(results_dir: str, node_selector: str) -> list[str]:
+    """The env.sh settings isvctl owns: substrate, results location and Pod placement."""
+    return [
+        "export EXECUTION_SUBSTRATE=kubectl",
+        f"export RESULTS_DIR={bash_quote(results_dir)}",
+        f"export LOGS_DIR={bash_quote(str(Path(results_dir) / 'logs'))}",
+        f"export KUBECTL_NODE_SELECTOR={bash_quote(node_selector)}",
+    ]
+
+
+def test_dirs(claim: str) -> str:
+    """The TEST_DIRS assignment for *claim* (namespace/claim): its scale-test directory, weight 1."""
+    return f"TEST_DIRS=([{bash_quote(f'{claim}:{TEST_PATH}')}]=1)"
+
+
 def bash_quote(value: str) -> str:
     """Single-quote a value for Bash."""
     return "'" + value.replace("'", "'\\''") + "'"
@@ -733,7 +777,10 @@ def unreleased(base: Path, results_root: str, env: dict[str, str]) -> list[tuple
     """
     found = []
     # iterdir, not glob: glob hides a directory it cannot list, which would read as nothing held.
-    for path in sorted(p for p in Path(results_root).iterdir() if p.name.startswith("elbencho-")):
+    # Oldest first by the UTC datestamp both kinds of directory end with (elbencho-<ds>,
+    # filesystem-batch-<ds>), so plain sweeps and batches interleave in the order they ran.
+    held = (p for p in Path(results_root).iterdir() if p.name.startswith(SWEEP_PREFIXES))
+    for path in sorted(held, key=lambda p: (p.name.rsplit("-", 1)[-1], p.name)):
         if not (path / CURRENT_ATTEMPT).is_file():
             continue
         kind, status = query(base, str(path), env, lock_window_s=LOCK_WINDOW_S)
