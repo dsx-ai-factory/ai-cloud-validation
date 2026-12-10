@@ -16,9 +16,13 @@
 """Tests for the ISV Lab Service API client."""
 
 import json
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
+
+import pytest
 
 from isvreporter.client import calculate_duration, create_test_run, load_test_run_id
 
@@ -110,7 +114,7 @@ class TestCreateTestRunPayload:
         response.__exit__ = lambda *args: False
         return response
 
-    @patch("isvreporter.client.urlopen")
+    @patch("isvreporter.client.open_url")
     def test_sends_suite_and_capability(self, mock_urlopen: MagicMock, tmp_path: Path) -> None:
         """Both axes of the run reach the service in the create payload."""
         mock_urlopen.return_value = self._response()
@@ -136,7 +140,7 @@ class TestCreateTestRunPayload:
         assert payload["suite"] == "network"
         assert payload["capability"] == "vm"
 
-    @patch("isvreporter.client.urlopen")
+    @patch("isvreporter.client.open_url")
     def test_core_only_run_omits_capability(self, mock_urlopen: MagicMock, tmp_path: Path) -> None:
         """A core-only run sends no capability - the absence is the signal.
 
@@ -165,3 +169,53 @@ class TestCreateTestRunPayload:
         payload = self._posted_payload(mock_urlopen)
         assert payload["suite"] == "network"
         assert "capability" not in payload
+
+
+class TestBearerCallsDoNotFollowRedirects:
+    """A redirect must not carry the bearer token to its target."""
+
+    def test_redirect_is_not_followed(self, tmp_path: Path) -> None:
+        """A redirecting service is an error; the redirect target never sees the token."""
+        hits: list[str | None] = []
+
+        class Handler(BaseHTTPRequestHandler):
+            """Redirect every POST and record what reaches the redirect target."""
+
+            def do_GET(self) -> None:
+                """Record the Authorization header of any request that reached the target."""
+                hits.append(self.headers.get("Authorization"))
+                self.send_response(200)
+                self.end_headers()
+
+            def do_POST(self) -> None:
+                """Redirect the create request elsewhere on this server."""
+                self.send_response(302)
+                self.send_header("Location", "/elsewhere")
+                self.end_headers()
+
+            def log_message(self, *args: object) -> None:
+                """Keep test output quiet."""
+
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            with (
+                patch("isvreporter.client.OUTPUT_DIR", tmp_path),
+                patch("isvreporter.client.TEST_RUN_ID_FILE", tmp_path / "testrun_id.txt"),
+                pytest.raises(SystemExit) as exc,
+            ):
+                create_test_run(
+                    endpoint=f"http://127.0.0.1:{server.server_port}",
+                    lab_id=1,
+                    jwt_token="jwt",
+                    test_target_type="VM",
+                    tags=[],
+                    executed_by="isvctl",
+                    ci_reference="local-run",
+                    start_time="2026-07-24T12:00:00Z",
+                )
+        finally:
+            server.shutdown()
+            server.server_close()
+        assert exc.value.code == 1
+        assert hits == []

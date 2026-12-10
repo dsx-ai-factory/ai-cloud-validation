@@ -21,8 +21,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
+from isvreporter.auth import open_url
 from isvreporter.version import build_is_release
 
 # Constants
@@ -97,7 +98,7 @@ def create_test_run(
 
     try:
         request = Request(url, data=json.dumps(payload).encode(), headers=headers, method="POST")
-        with urlopen(request, timeout=30) as response:
+        with open_url(request, timeout=30) as response:
             result = json.loads(response.read().decode())
             test_run_id = result["data"]["testRunId"]
             print("Test run created successfully")
@@ -210,7 +211,7 @@ def update_test_run(
 
     try:
         request = Request(url, data=json.dumps(payload).encode(), headers=headers, method="PUT")
-        with urlopen(request, timeout=30) as response:
+        with open_url(request, timeout=30) as response:
             result = json.loads(response.read().decode())
             print("Test run updated successfully")
             print(f"  Test Run ID: {test_run_id}")
@@ -288,7 +289,7 @@ def report_test_results(
 
     try:
         request = Request(url, data=json.dumps(payload).encode(), headers=headers, method="POST")
-        with urlopen(request, timeout=30) as response:
+        with open_url(request, timeout=30) as response:
             result = json.loads(response.read().decode())
             xml_size = len(junit_xml)
             print("Test results uploaded successfully")
@@ -389,7 +390,7 @@ def upload_test_catalog(
 
     try:
         request = Request(url, data=json.dumps(payload).encode(), headers=headers, method="POST")
-        with urlopen(request, timeout=30) as response:
+        with open_url(request, timeout=30) as response:
             json.loads(response.read().decode())
             print(f"Test catalog uploaded successfully (version: {isv_test_version}, {len(entries)} entries)")
             return True
