@@ -197,6 +197,12 @@ def _groups(args: argparse.Namespace) -> list[Group]:
     return groups
 
 
+def _shown(value: Any) -> str:
+    """*value* as an error shows it: JSON, cut to 40 characters so a huge number stays readable."""
+    text = json.dumps(value)
+    return text if len(text) <= 40 else f"{text[:37]}..."
+
+
 def _group_value(key: str, value: Any) -> Any:
     """One --groups value as this step uses it; ValueError (completing "<key> ...") when unusable.
 
@@ -205,7 +211,7 @@ def _group_value(key: str, value: Any) -> Any:
     """
     if key == "duration":
         if isinstance(value, bool) or not _is_whole_number(str(value)) or int(value) < 1:
-            raise ValueError(f"is {json.dumps(value)}; give a whole number of seconds, 1 or more")
+            raise ValueError(f"is {_shown(value)}; give a whole number of seconds, 1 or more")
         return int(value)
     if key in FLOOR_KEYS:
         try:
@@ -213,7 +219,7 @@ def _group_value(key: str, value: Any) -> Any:
         except (TypeError, ValueError, OverflowError):
             floor = None
         if floor is None or not math.isfinite(floor) or floor < 0:
-            raise ValueError(f"is {json.dumps(value)}; give a number, 0 or more")
+            raise ValueError(f"is {_shown(value)}; give a number, 0 or more")
         return floor
     return ",".join(str(item) for item in value) if isinstance(value, list) else str(value)
 

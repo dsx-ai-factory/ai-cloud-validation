@@ -451,6 +451,27 @@ def test_evaluate_does_not_extract_a_run_that_was_never_submitted(
     }
 
 
+def test_input_rejected_before_submit_is_not_reported_as_a_failed_submit(
+    perf: InProcess, launcher: FakeLauncher
+) -> None:
+    """A run step that rejected its input never submitted: no results_dir, and no sweep that may have started."""
+
+    def extractor(args: list[str]) -> Any:
+        """Never called."""
+        raise AssertionError(f"extracted {args}")
+
+    launcher.extractor = extractor
+    run = json.dumps({"success": False, "state": "NOT_SUBMITTED", "error": "--groups entry 1: duration is 0"})
+
+    rc, out = perf("evaluate_storage_test", f"--scale-test-base={launcher.base}", f"--run={run}")
+
+    assert rc == 1
+    assert out["tests"]["results_present"] == {
+        "passed": False,
+        "error": "nothing to report: the run step rejected its input before submitting (--groups entry 1: duration is 0)",
+    }
+
+
 def test_a_sweep_wide_floor_is_reported_with_the_group_floors() -> None:
     """With storage_perf_min_iops set too, the IOPS check reports the sweep-wide verdict, then each group's."""
     run = {**RUN_OK, "groups": [{"group_id": "0001", "min_iops": 1000.0}, {"group_id": "0002"}]}
