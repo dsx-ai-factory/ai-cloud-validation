@@ -444,7 +444,10 @@ def test_evaluate_does_not_extract_a_run_that_was_never_submitted(
     assert rc == 1
     assert out["tests"]["results_present"] == {
         "passed": False,
-        "error": "nothing to report: the run step did not get the sweep running (bad)",
+        "error": (
+            "nothing to report: the run step's submit failed, so it did not wait for or collect the sweep (bad); "
+            "the sweep may have started anyway, and teardown releases it"
+        ),
     }
 
 

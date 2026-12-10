@@ -151,6 +151,38 @@ def test_preflight_leaves_out_an_inline_pod_and_job_dump(
     )
 
 
+@pytest.mark.parametrize(
+    ("stdout", "stderr", "expected"),
+    [
+        pytest.param(
+            "warning: could not save diagnostics under the logs directory\n"
+            f"{PREFLIGHT.DUMP_MARKER}runtime-perf-ns =====\n"
+            "Name: storage-scale-test-validate-abc\n"
+            "Status: Pending\n",
+            "",
+            "warning: could not save diagnostics under the logs directory",
+            id="no-failure-header",
+        ),
+        pytest.param(
+            f"{PREFLIGHT.FAILED_HEADER}\n    {PREFLIGHT.DUMP_MARKER}runtime-perf-ns =====\n    Name: abc\n",
+            f"validate_env.sh: runtime check failed\n  {PREFLIGHT.DUMP_MARKER}runtime-perf-ns =====\n  Status: Pending\n",
+            "validate_env.sh: runtime check failed",
+            id="no-parsed-errors",
+        ),
+    ],
+)
+def test_preflight_leaves_a_dump_out_of_the_fallback_error(
+    perf: InProcess, base: Path, monkeypatch: pytest.MonkeyPatch, stdout: str, stderr: str, expected: str
+) -> None:
+    """With no error lines to report, the step reports the end of the output, still without a dump."""
+    fake_validate(monkeypatch, ran(1, stdout=stdout, stderr=stderr))
+
+    rc, out = preflight(perf, base)
+
+    assert rc == 1
+    assert out["error"] == f"validate_env.sh failed: {expected}"
+
+
 def test_preflight_puts_env_sh_back_when_interrupted(
     perf: InProcess, base: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

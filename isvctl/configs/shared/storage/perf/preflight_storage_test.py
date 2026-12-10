@@ -82,23 +82,40 @@ def _summary(stdout: str) -> str:
     return "; ".join(line.strip() for line in stdout.splitlines() if line.strip().endswith(": OK"))
 
 
+def _without_dumps(text: str) -> list[str]:
+    """*text*'s lines without validate_env.sh's Pod and Job dumps.
+
+    validate_env.sh prints a dump inline only when it cannot save it under LOGS_DIR. A dump runs
+    from its DUMP_MARKER line through the lines indented at least as far as that line.
+    """
+    kept: list[str] = []
+    dump_indent: int | None = None
+    for line in text.splitlines():
+        indent = len(line) - len(line.lstrip())
+        if dump_indent is not None and (not line.strip() or indent >= dump_indent):
+            continue
+        dump_indent = indent if DUMP_MARKER in line else None
+        if dump_indent is None:
+            kept.append(line)
+    return kept
+
+
 def _errors(ran: sst.Ran) -> str:
     """validate_env.sh's errors (the lines after FAILED_HEADER), else the end of its output.
 
-    An error's Pod and Job dump is left out. validate_env.sh prints it inline only when it
-    cannot save it under LOGS_DIR; it runs from DUMP_MARKER to the end of that error, whose
-    continuation lines are indented further than an error's first line.
+    Either way any Pod and Job dump is left out (_without_dumps).
     """
-    lines = ran.stdout.splitlines()
+    lines = _without_dumps(ran.stdout)
     if FAILED_HEADER in lines:
-        found, in_dump = [], False
-        for line in lines[lines.index(FAILED_HEADER) + 1 :]:
-            in_dump = (in_dump and line.startswith("    ")) or DUMP_MARKER in line
-            if not in_dump and line.strip() and SKEW_WARNING not in line:
-                found.append(line.strip(" -"))
+        found = [
+            line.strip(" -")
+            for line in lines[lines.index(FAILED_HEADER) + 1 :]
+            if line.strip() and SKEW_WARNING not in line
+        ]
         if found:
             return "; ".join(found)
-    return (ran.stderr.strip() or ran.stdout.strip())[-1000:] or f"exited {ran.returncode} with no output"
+    output = "\n".join(_without_dumps(ran.stderr)).strip() or "\n".join(lines).strip()
+    return output[-1000:] or f"exited {ran.returncode} with no output"
 
 
 def _check(args: argparse.Namespace, result: dict[str, Any]) -> None:
