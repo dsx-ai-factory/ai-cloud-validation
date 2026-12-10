@@ -37,7 +37,6 @@ REDACTED = "***"
 
 SENSITIVE_ARG_PATTERNS: list[str] = [
     r"--secret[-_]?access[-_]?key",
-    r"--access[-_]?key[-_]?id",
     r"--password",
     r"--token",
     r"--api[-_]?key",
@@ -107,9 +106,8 @@ def mask_sensitive_args(
 # ---------------------------------------------------------------------------
 
 SENSITIVE_KEY_PATTERNS: list[str] = [
-    # AWS
+    # AWS (access key IDs are identifiers, like ARNs, and are left visible)
     r"secret[-_]?access[-_]?key",
-    r"access[-_]?key[-_]?id",
     r"secret[-_]?key",
     # Azure
     r"account[-_]?key",

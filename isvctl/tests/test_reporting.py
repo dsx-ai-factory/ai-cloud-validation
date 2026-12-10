@@ -15,7 +15,9 @@
 
 """Tests for reporting module."""
 
+import json
 import os
+from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -204,6 +206,37 @@ class TestUpdateTestRun:
 
         assert mock_update_run.call_args.kwargs["isv_test_build_ref"] is None
         reporter_build_ref.assert_not_called()
+
+    @patch("isvreporter.client.update_test_run")
+    @patch("isvreporter.auth.get_jwt_token", return_value="jwt-token")
+    @patch(
+        "isvctl.reporting.get_environment_config", return_value=("https://api.example.com", "https://ssa.example.com")
+    )
+    @patch("isvctl.reporting.check_upload_credentials", return_value=(True, "client-id", "client-secret"))
+    def test_step_outputs_file_is_uploaded_redacted(
+        self,
+        _mock_credentials: MagicMock,
+        _mock_environment: MagicMock,
+        _mock_token: MagicMock,
+        mock_update_run: MagicMock,
+        tmp_path: Path,
+    ) -> None:
+        """The step-output file is read, redacted again, and sent with the run update."""
+        step_file = tmp_path / "junit-validation-steps.json"
+        step_file.write_text(
+            json.dumps({"steps": [{"name": "create_user", "output": {"retries": 3, "password": "hunter2"}}]})
+        )
+
+        assert update_test_run(
+            lab_id=7,
+            test_run_id="run-123",
+            success=True,
+            start_time="2026-07-24T12:00:00Z",
+            step_outputs_file=step_file,
+        )
+
+        sent = mock_update_run.call_args.kwargs["step_outputs"]
+        assert sent == {"steps": [{"name": "create_user", "output": {"retries": 3, "password": "***"}}]}
 
     def test_envelope_fixture_matches_the_real_catalog_document(self) -> None:
         """Pin the hand-built fixture above to what the producer actually emits.

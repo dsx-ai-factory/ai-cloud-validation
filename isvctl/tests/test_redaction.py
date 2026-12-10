@@ -46,10 +46,11 @@ class TestMaskSensitiveArgs:
         assert "wJalrXUtnFEMI" not in result
         assert REDACTED in result
 
-    def test_masks_access_key_id(self) -> None:
-        parts = ["cmd", "--access-key-id", "AKIAIOSFODNN7EXAMPLE"]
+    def test_keeps_access_key_id_visible(self) -> None:
+        parts = ["cmd", "--access-key-id", "AKIAIOSFODNN7EXAMPLE", "--secret-access-key", "wJalrXUtnFEMI"]
         result = mask_sensitive_args(parts)
-        assert "AKIAIOSFODNN7EXAMPLE" not in result
+        assert "AKIAIOSFODNN7EXAMPLE" in result
+        assert "wJalrXUtnFEMI" not in result
 
     def test_masks_connection_string(self) -> None:
         parts = ["cmd", "--connection-string", "Server=tcp:myserver.database.windows.net"]
@@ -94,9 +95,9 @@ class TestIsSensitiveKey:
 
     def test_aws_keys(self) -> None:
         assert is_sensitive_key("secret_access_key")
-        assert is_sensitive_key("access_key_id")
         assert is_sensitive_key("AWS_SECRET_ACCESS_KEY")
-        assert is_sensitive_key("AWS_ACCESS_KEY_ID")
+        assert not is_sensitive_key("access_key_id")
+        assert not is_sensitive_key("AWS_ACCESS_KEY_ID")
 
     def test_azure_keys(self) -> None:
         assert is_sensitive_key("account_key")
@@ -139,7 +140,7 @@ class TestRedactDict:
         }
         result = redact_dict(data)
         assert result["success"] is True
-        assert result["access_key_id"] == REDACTED
+        assert result["access_key_id"] == "AKIAIOSFODNN7EXAMPLE"
         assert result["secret_access_key"] == REDACTED
 
     def test_redacts_azure_credentials(self) -> None:
@@ -187,7 +188,7 @@ class TestRedactDict:
         }
         result = redact_dict(data)
         assert result["username"] == "test-user"
-        assert result["access_key_id"] == REDACTED
+        assert result["access_key_id"] == "AKIAIOSFODNN7EXAMPLE"
         assert result["secret_access_key"] == REDACTED
 
 

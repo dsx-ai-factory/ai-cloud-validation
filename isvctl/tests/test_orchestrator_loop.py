@@ -771,6 +771,134 @@ EOF
         assert cases["ProbeFieldPresentCheck"].find("error").attrib["type"] == "template_render_failed"
 
 
+class TestStepOutputFile:
+    """The step-output file records every requested step, including the ones that never ran."""
+
+    _OK = json.dumps({"success": True, "platform": "kubernetes"})
+
+    @staticmethod
+    def _records(path: Path) -> dict[str, dict[str, Any]]:
+        """Return the file's step records keyed by step name, in file order."""
+        return {record["name"]: record for record in json.loads(path.read_text())["steps"]}
+
+    def test_failed_setup_records_outcomes_reasons_and_redacted_output(self, tmp_path: Path) -> None:
+        """Ran, skipped and never-run steps all appear, with secrets masked in output and stdout."""
+        output = json.dumps({"success": True, "platform": "kubernetes", "password": "hunter2", "count": 3})
+        failing = "echo 'not json api_key=abc123'; exit 3"
+        config = RunConfig(
+            commands={
+                "kubernetes": PlatformCommands(
+                    phases=["setup", "test", "teardown"],
+                    steps=[
+                        StepConfig(name="alpha", command="echo", args=[output], phase="setup"),
+                        StepConfig(name="bravo", command="echo", args=[self._OK], phase="setup", skip=True),
+                        StepConfig(name="charlie", command="sh", args=["-c", failing], phase="setup"),
+                        StepConfig(name="delta", command="echo", args=[self._OK], phase="setup"),
+                        StepConfig(name="foxtrot", command="echo", args=[self._OK], phase="test"),
+                        StepConfig(name="golf", command="echo", args=[self._OK], phase="teardown"),
+                    ],
+                )
+            },
+            tests=ValidationConfig(capability="kubernetes"),
+        )
+        path = tmp_path / "junit-steps.json"
+
+        Orchestrator(config).run(step_output_path=str(path))
+
+        records = self._records(path)
+        assert list(records) == ["alpha", "bravo", "charlie", "delta", "foxtrot", "golf"]
+        assert {name: (r["phase"], r["status"]) for name, r in records.items()} == {
+            "alpha": ("setup", "passed"),
+            "bravo": ("setup", "skipped"),
+            "charlie": ("setup", "failed"),
+            "delta": ("setup", "not_run"),
+            "foxtrot": ("test", "not_run"),
+            "golf": ("teardown", "passed"),
+        }
+        assert records["alpha"]["output"] == {"success": True, "platform": "kubernetes", "password": "***", "count": 3}
+        assert records["alpha"]["stdout"] is None
+        assert records["bravo"]["reason"] == "skip: true in config"
+        assert records["charlie"]["exit_code"] == 3
+        assert records["charlie"]["output"] is None
+        assert records["charlie"]["stdout"] == "not json api_key=***"
+        assert records["delta"]["reason"] == "an earlier step in this phase failed"
+        assert records["foxtrot"]["reason"] == "test phase skipped: previous phase failed"
+
+    def test_interrupted_run_keeps_finished_steps(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Ctrl-C mid-run leaves the steps that finished, and the rest marked as not run."""
+        config = RunConfig(
+            commands={
+                "kubernetes": PlatformCommands(
+                    phases=["setup"],
+                    steps=[
+                        StepConfig(name="alpha", command="echo", args=[self._OK], phase="setup"),
+                        StepConfig(name="bravo", command="echo", args=[self._OK], phase="setup"),
+                        StepConfig(name="charlie", command="echo", args=[self._OK], phase="setup"),
+                    ],
+                )
+            },
+            tests=ValidationConfig(capability="kubernetes"),
+        )
+        execute_step = StepExecutor._execute_step
+
+        def interrupt_at_bravo(self: StepExecutor, step: StepConfig, context: Context) -> Any:
+            """Run steps normally until bravo, then simulate Ctrl-C."""
+            if step.name == "bravo":
+                raise KeyboardInterrupt
+            return execute_step(self, step, context)
+
+        monkeypatch.setattr(StepExecutor, "_execute_step", interrupt_at_bravo)
+        path = tmp_path / "junit-steps.json"
+
+        with pytest.raises(KeyboardInterrupt):
+            Orchestrator(config).run(phases=[Phase.SETUP], step_output_path=str(path))
+
+        records = self._records(path)
+        assert records["alpha"]["status"] == "passed"
+        assert [records[name]["status"] for name in ("bravo", "charlie")] == ["not_run", "not_run"]
+        assert records["bravo"]["reason"] == "the run ended before this step finished"
+
+    @pytest.mark.parametrize("verbose", [True, False])
+    def test_verbose_prints_each_step_output_redacted(self, capsys: pytest.CaptureFixture[str], verbose: bool) -> None:
+        """With -v each step's redacted output is printed after its phase; without it nothing is."""
+        output = json.dumps({"success": True, "platform": "kubernetes", "password": "hunter2", "retries": 3})
+        config = RunConfig(
+            commands={
+                "kubernetes": PlatformCommands(
+                    phases=["setup"],
+                    steps=[StepConfig(name="alpha", command="echo", args=[output], phase="setup")],
+                )
+            },
+            tests=ValidationConfig(capability="kubernetes"),
+        )
+
+        Orchestrator(config).run(phases=[Phase.SETUP], verbose=verbose)
+
+        stderr = capsys.readouterr().err
+        assert ("--- output from step 'alpha' (setup, passed, exit 0) ---" in stderr) is verbose
+        assert ('"retries": 3' in stderr) is verbose
+        assert "hunter2" not in stderr
+
+    def test_steps_of_unrequested_phases_are_left_out(self, tmp_path: Path) -> None:
+        """A standalone teardown records only the teardown steps."""
+        config = RunConfig(
+            commands={
+                "kubernetes": PlatformCommands(
+                    steps=[
+                        StepConfig(name="alpha", command="echo", args=[self._OK], phase="setup"),
+                        StepConfig(name="golf", command="echo", args=[self._OK], phase="teardown"),
+                    ]
+                )
+            },
+            tests=ValidationConfig(capability="kubernetes"),
+        )
+        path = tmp_path / "junit-steps.json"
+
+        Orchestrator(config).run(phases=[Phase.TEARDOWN], step_output_path=str(path))
+
+        assert list(self._records(path)) == ["golf"]
+
+
 class TestPytestSessionStatus:
     """Session errors must fail orchestration even without failed validation results."""
 

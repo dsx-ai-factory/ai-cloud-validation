@@ -244,6 +244,13 @@ def update(
             help="Path to the execution catalog artifact whose identity should be reported",
         ),
     ] = None,
+    step_outputs: Annotated[
+        Path | None,
+        typer.Option(
+            "--step-outputs",
+            help="Path to the step-output file (junit-validation-steps.json) with the values behind the results",
+        ),
+    ] = None,
 ) -> None:
     """Update an existing test run with completion status.
 
@@ -252,7 +259,8 @@ def update(
             --calculate-duration-from "$CI_JOB_STARTED_AT"
 
         isvctl report update --lab-id 3 --status FAILED \\
-            --log-file pytest-output.log --junit-xml junit-validation.xml
+            --log-file pytest-output.log --junit-xml junit-validation.xml \\
+            --step-outputs junit-validation-steps.json
     """
     endpoint, ssa_issuer, client_id, client_secret = _get_credentials()
 
@@ -328,6 +336,16 @@ def update(
         except Exception as e:
             typer.echo(f"Warning: Failed to read test catalog: {e}", err=True)
 
+    step_outputs_document = None
+    if step_outputs:
+        try:
+            typer.echo(f"Reading step outputs: {step_outputs}")
+            step_outputs_document = json.loads(step_outputs.read_text())
+        except FileNotFoundError:
+            typer.echo(f"Warning: Step outputs file not found: {step_outputs}", err=True)
+        except Exception as e:
+            typer.echo(f"Warning: Failed to read step outputs: {e}", err=True)
+
     # Update test run with status and log
     update_test_run(
         endpoint=endpoint,
@@ -342,6 +360,7 @@ def update(
         isv_test_version=identity.isv_test_version,
         isv_test_catalog_digest=identity.catalog_digest,
         isv_test_build_ref=identity.build_ref,
+        step_outputs=step_outputs_document,
     )
 
     # Raised only now, so the exit code still reports the upload failure while

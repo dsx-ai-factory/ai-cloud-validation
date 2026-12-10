@@ -177,6 +177,24 @@ def test_a_missing_junit_file_remains_a_warning(_service: MagicMock, tmp_path: P
     assert result.exit_code == 0, result.output
 
 
+def test_the_step_outputs_travel_with_the_run(_service: MagicMock, tmp_path: Path) -> None:
+    """A split flow sends the values behind the verdicts, read from the run's step file."""
+    document = {"steps": [{"name": "create_user", "status": "passed", "output": {"retries": 3}}]}
+    path = tmp_path / "junit-validation-steps.json"
+    path.write_text(json.dumps(document))
+
+    _update("--step-outputs", str(path))
+
+    assert _service.call_args.kwargs["step_outputs"] == document
+
+
+def test_a_missing_step_outputs_file_remains_a_warning(_service: MagicMock, tmp_path: Path) -> None:
+    """Like the other artifacts: the run is still closed, without step outputs."""
+    _update("--step-outputs", str(tmp_path / "absent.json"))
+
+    assert _service.call_args.kwargs["step_outputs"] is None
+
+
 def test_no_catalog_means_no_provenance(_service: MagicMock) -> None:
     """Nothing to read is unknown, which is the honest answer."""
     _update()

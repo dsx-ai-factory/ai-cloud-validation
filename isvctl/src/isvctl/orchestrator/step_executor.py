@@ -53,6 +53,7 @@ import re
 import shlex
 import subprocess
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -266,6 +267,7 @@ class StepExecutor:
         steps: list[StepConfig],
         context: Context,
         best_effort: bool = False,
+        on_step_done: Callable[[StepConfig, StepResult], None] | None = None,
     ) -> StepResults:
         """Execute all steps sequentially.
 
@@ -275,6 +277,8 @@ class StepExecutor:
             best_effort: When True, continue executing remaining steps even if
                 one fails.  Used for teardown phases where all cleanup steps
                 should be attempted regardless of individual failures.
+            on_step_done: Called with each step and its result as soon as the
+                step finishes, including ``skip: true`` placeholders.
 
         Returns:
             StepResults with all step outcomes
@@ -284,21 +288,24 @@ class StepExecutor:
         for step in steps:
             if step.skip:
                 logger.info(f"Skipping step '{step.name}' (skip: true) and its validations")
-                results.add_step(
-                    StepResult(
-                        name=step.name,
-                        success=True,
-                        exit_code=0,
-                        stdout="",
-                        stderr="",
-                        error="Step skipped",
-                    )
+                placeholder = StepResult(
+                    name=step.name,
+                    success=True,
+                    exit_code=0,
+                    stdout="",
+                    stderr="",
+                    error="Step skipped",
                 )
+                results.add_step(placeholder)
+                if on_step_done:
+                    on_step_done(step, placeholder)
                 continue
 
             logger.info(f"Executing step: {step.name}")
             step_result = self._execute_step(step, context)
             results.add_step(step_result)
+            if on_step_done:
+                on_step_done(step, step_result)
 
             # Store output in context for subsequent steps
             if step_result.output:

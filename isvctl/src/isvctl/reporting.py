@@ -19,6 +19,7 @@ This module provides functions for creating and updating test runs
 in the ISV Lab Service.
 """
 
+import json
 import logging
 import os
 from datetime import UTC, datetime
@@ -27,7 +28,7 @@ from typing import Any
 
 from isvreporter.version import build_ref, parse_build_ref, run_identity
 
-from isvctl.redaction import redact_text
+from isvctl.redaction import redact_dict, redact_text
 
 logger = logging.getLogger(__name__)
 
@@ -200,6 +201,7 @@ def update_test_run(
     log_content: str | None = None,
     isv_software_version: str | None = None,
     catalog_document: dict[str, Any] | None = None,
+    step_outputs_file: Path | None = None,
 ) -> bool:
     """Update a test run in ISV Lab Service.
 
@@ -213,6 +215,7 @@ def update_test_run(
         log_content: Direct log content string (optional, alternative to log_file)
         isv_software_version: ISV software stack version (opaque string from ISV)
         catalog_document: Catalog identity artifact produced by the executing build (optional)
+        step_outputs_file: Path to the run's step-output JSON file (optional)
 
     Returns:
         True if successful, False otherwise
@@ -255,6 +258,13 @@ def update_test_run(
         log_output = log_output.replace("\x00", "")
         log_output = redact_text(log_output)
 
+    step_outputs = None
+    if step_outputs_file and step_outputs_file.exists():
+        try:
+            step_outputs = redact_dict(json.loads(step_outputs_file.read_text()))
+        except (OSError, json.JSONDecodeError) as e:
+            logger.warning(f"Failed to read step outputs: {e}")
+
     # An artifact may have crossed machines in a remote or split flow, so the
     # executing build's own record of what it was wins over this reporter's
     # local package metadata.
@@ -295,6 +305,7 @@ def update_test_run(
             isv_test_version=isv_test_version,
             isv_test_catalog_digest=identity.catalog_digest,
             isv_test_build_ref=identity.build_ref,
+            step_outputs=step_outputs,
         )
         return True
     except SystemExit:

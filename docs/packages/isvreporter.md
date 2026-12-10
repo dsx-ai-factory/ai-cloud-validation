@@ -205,6 +205,8 @@ Update an existing test run record.
 - `--calculate-duration-from`: Calculate duration from this start time (ISO 8601 format)
 - `--log-file`: Path to log file to include (e.g., pytest output)
 - `--junit-xml`: Path to JUnit XML file to upload test results (optional)
+- `--step-outputs`: Path to the step-output file written by `isvctl test run`
+  (`_output/junit-validation-steps.json`), with the values behind the results (optional)
 
 ## Testing Locally
 

@@ -328,7 +328,10 @@ def run(
         bool,
         typer.Option(
             "--cleanup",
-            help="Delete downloaded artifacts (pytest-output.log, junit-validation.xml) after completion",
+            help=(
+                "Delete downloaded artifacts (pytest-output.log, junit-validation.xml, "
+                "junit-validation-steps.json) after completion"
+            ),
         ),
     ] = False,
     isv_software_version: Annotated[
@@ -594,6 +597,13 @@ exit ${{TEST_RESULT:-1}}
             print_warning("Failed to copy JUnit XML from remote (may not exist)")
             local_junit = None
 
+        local_step_outputs: Path | None = output_dir / "junit-validation-steps.json"
+        if scp.download_optional(f"{effective_remote_dir}/junit-validation-steps.json", local_step_outputs):
+            print_step(f"Step outputs copied to {local_step_outputs}")
+        else:
+            print_warning("Failed to copy step outputs from remote (may not exist)")
+            local_step_outputs = None
+
         local_catalog: Path | None = output_dir / "test_catalog.json"
         catalog_data: dict[str, Any] | None = None
         if scp.download_optional(f"{effective_remote_dir}/_output/test_catalog.json", local_catalog):
@@ -619,6 +629,7 @@ exit ${{TEST_RESULT:-1}}
                 junit_xml=local_junit if local_junit and local_junit.exists() else None,
                 isv_software_version=isv_software_version,
                 catalog_document=catalog_data,
+                step_outputs_file=local_step_outputs,
             ):
                 print_step("Test results uploaded successfully")
             else:
@@ -630,6 +641,8 @@ exit ${{TEST_RESULT:-1}}
                 local_log.unlink()
             if local_junit and local_junit.exists():
                 local_junit.unlink()
+            if local_step_outputs and local_step_outputs.exists():
+                local_step_outputs.unlink()
             if local_catalog and local_catalog.exists():
                 local_catalog.unlink()
 

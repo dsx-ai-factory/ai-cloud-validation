@@ -146,6 +146,7 @@ def update_test_run(
     isv_test_version: str | None = None,
     isv_test_catalog_digest: str | None = None,
     isv_test_build_ref: str | None = None,
+    step_outputs: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """
     Update an existing test run record with completion status.
@@ -169,6 +170,8 @@ def update_test_run(
             is one (e.g. ``"v0.9.0-9-g08339c7"``). It independently classifies
             source provenance and is absent for the many partners running from
             a copied tree or an air-gapped cluster.
+        step_outputs: The run's redacted step-output document (``{"steps": [...]}``),
+            the evidence each verdict was based on.
 
     Returns:
         API response dictionary
@@ -204,6 +207,9 @@ def update_test_run(
     if isv_test_build_ref is not None:
         payload["isvTestBuildRef"] = isv_test_build_ref
 
+    if step_outputs is not None:
+        payload["stepOutputs"] = step_outputs
+
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {jwt_token}",
@@ -221,6 +227,8 @@ def update_test_run(
             if log_output:
                 log_size = len(log_output)
                 print(f"  Log output: {log_size} characters")
+            if step_outputs is not None:
+                print(f"  Step outputs: {len(step_outputs.get('steps', []))} steps")
             return result
     except HTTPError as e:
         print(f"ERROR: Failed to update test run (HTTP {e.code})", file=sys.stderr)

@@ -382,6 +382,13 @@ def run(
             help="Path to write JUnit XML test report",
         ),
     ] = Path(OUTPUT_DIR_NAME) / "junit-validation.xml",
+    step_output: Annotated[
+        bool,
+        typer.Option(
+            "--step-output/--no-step-output",
+            help="Write each step's redacted output next to the JUnit report, as <report name>-steps.json",
+        ),
+    ] = True,
     color: Annotated[
         str | None,
         typer.Option(
@@ -532,6 +539,7 @@ def run(
                 verbose=verbose,
                 no_user_config=no_user_config,
                 junitxml=_junitxml_for_discovered_config(junitxml, match, len(matches)),
+                step_output=step_output,
                 color=color,
                 no_upload=no_upload,
                 lab_id=lab_id,
@@ -673,6 +681,7 @@ def run(
     orchestrator = Orchestrator(config, working_dir=effective_working_dir)
     output_dir = get_output_dir()
     log_file_path = output_dir / "pytest-output.log"
+    step_output_path = junitxml.with_name(f"{junitxml.stem}-steps.json") if step_output else None
 
     # Build test catalog early so it runs inside the TeeWriter context
     # (avoids logging errors from stale stream references after the log file closes)
@@ -692,6 +701,7 @@ def run(
                 capability=capability_context,
                 verbose=verbose,
                 junitxml=str(junitxml),
+                step_output_path=str(step_output_path) if step_output_path else None,
             )
             try:
                 catalog_entries = build_catalog()
@@ -732,6 +742,7 @@ def run(
             log_file=log_file_path if log_file_path.exists() else None,
             isv_software_version=isv_software_version,
             catalog_document=test_catalog_document,
+            step_outputs_file=step_output_path,
         ):
             print_progress(typer.style("[OK]", fg=typer.colors.GREEN) + " Test results uploaded successfully")
         else:
@@ -825,6 +836,8 @@ def run(
                     )
 
     typer.echo("-" * 60)
+    if step_output_path and step_output_path.exists():
+        typer.echo(f"See each step's detailed outputs in: {step_output_path}")
     if result.success:
         status = typer.style("[PASS]", fg=typer.colors.GREEN)
         typer.echo(f"{status} All phases completed successfully")
