@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 from dataclasses import dataclass
 from functools import cache
@@ -27,6 +28,11 @@ from isvctl.config.suite_resolution import (
 
 SCHEMA_PATH = CONFIGS_ROOT.parent / "schemas" / "provider-registry.schema.json"
 REGISTRY_DIRNAME = "providers-registry"
+
+# CI runs a demo entry's scripts for real, so only repositories this project
+# owns may be demo entries; a third-party entry is only ever dry-run. A full
+# match, so look-alike orgs and dot segments cannot reach another repository.
+DEMO_REPO_URL = re.compile(r"https://github\.com/dsx-ai-factory/[\w-][\w.-]*")
 
 FetchState = Literal["missing", "local", "stale", "current"]
 
@@ -80,6 +86,8 @@ def _entry_errors(path: Path, data: Any, configs_root: Path) -> list[str]:
         for suite in data["suites"]
         if not (suites_dir / f"{suite}.yaml").is_file()
     )
+    if data["status"] == "demo" and not DEMO_REPO_URL.fullmatch(data["repo_url"]):
+        errors.append("status: 'demo' is reserved for repositories under https://github.com/dsx-ai-factory/")
     return errors
 
 
@@ -201,6 +209,11 @@ def _git_env() -> dict[str, str]:
     }
 
 
+# GitHub answers a missing or private repository by asking for credentials, so
+# git reports "could not read Username" when it cannot prompt (as in CI).
+_UNREACHABLE_REPO_MARKERS = ("could not read Username", "Repository not found")
+
+
 def run_git(*args: str, cwd: Path, timeout: float = 600) -> str:
     """Run a git command and return its stripped stdout.
 
@@ -217,7 +230,10 @@ def run_git(*args: str, cwd: Path, timeout: float = 600) -> str:
     except subprocess.TimeoutExpired as exc:
         raise RuntimeError(f"git {args[0]} timed out after {timeout:g}s") from exc
     if result.returncode != 0:
-        raise RuntimeError(f"git {args[0]} failed: {result.stderr.strip()}")
+        stderr = result.stderr.strip()
+        if any(marker in stderr for marker in _UNREACHABLE_REPO_MARKERS):
+            raise RuntimeError(f"git {args[0]} failed: the repository does not exist or is not public ({stderr})")
+        raise RuntimeError(f"git {args[0]} failed: {stderr}")
     return result.stdout.strip()
 
 

@@ -21,10 +21,10 @@ on:
   workflow_dispatch:
 
 # Fetched code belongs to the providers, not to this repository: read-only
-# token, no secrets.
+# token, no secrets. Only demo entries run scripts, and the registry restricts
+# them to repositories this project owns. The container image is public.
 permissions:
   contents: read
-  packages: read
 
 jobs:
   check-registered-providers:

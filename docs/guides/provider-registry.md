@@ -149,6 +149,8 @@ link is the entry's `documentation_url`, which is why it must explain them.
 - `deprecated`: no longer maintained or validated; hidden from `provider list`
   unless `--all`.
 - `demo`: dummy results only; runs in demo mode and is never uploaded.
+  Reserved for repositories under `https://github.com/dsx-ai-factory/`,
+  because CI runs a demo entry's scripts.
 
 This repository's CI fetches entries at their pinned commits and dry-runs
 each declared suite: the configs must load against the current suites, but
