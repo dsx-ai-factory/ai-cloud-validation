@@ -410,18 +410,18 @@ def upload_test_catalog(
         return False
 
 
-def calculate_duration(start_time_str: str) -> int:
+def calculate_duration(start_time_str: str, end_time_str: str | None = None) -> int:
     """
-    Calculate duration in seconds from start time to now.
+    Calculate duration in seconds from start time to end time.
 
     Args:
         start_time_str: ISO 8601 formatted start time string
+        end_time_str: ISO 8601 formatted end time string (defaults to now)
 
     Returns:
         Duration in seconds
     """
-    # Parse ISO 8601 format (GitLab CI format: 2024-01-01T12:00:00Z)
-    start_time = datetime.fromisoformat(start_time_str.replace("Z", "+00:00"))
-    end_time = datetime.now(UTC)
+    start_time = datetime.fromisoformat(start_time_str)
+    end_time = datetime.fromisoformat(end_time_str) if end_time_str else datetime.now(UTC)
     duration = int((end_time - start_time).total_seconds())
     return duration
