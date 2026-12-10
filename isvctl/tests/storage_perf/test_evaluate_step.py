@@ -427,48 +427,41 @@ def test_a_group_floor_without_results_fails() -> None:
     assert out["tests"]["bandwidth_meets_min"] == {"passed": False, "error": "group 0002: no measurement to compare"}
 
 
+@pytest.mark.parametrize(
+    ("results_dir", "why"),
+    [
+        pytest.param(True, "start exited 1: bad", id="failed-start-with-a-directory"),
+        pytest.param(False, "submit exited 124: timed out after 600s", id="timed-out-submit-with-no-directory"),
+        pytest.param(False, "--groups entry 1: duration is 0", id="rejected-input"),
+    ],
+)
 def test_evaluate_does_not_extract_a_run_that_was_never_submitted(
-    perf: InProcess, launcher: FakeLauncher, tmp_path: Path
+    perf: InProcess, launcher: FakeLauncher, tmp_path: Path, results_dir: bool, why: str
 ) -> None:
-    """A run rejected before it ran (bad input) fails fast: its draft directory is not extracted."""
+    """A run that stopped before waiting fails fast, is never extracted, and its error does not guess why.
+
+    A missing results_dir does not mean the input was rejected: a submit that timed out before
+    printing its directory has none either, and may have started the sweep.
+    """
 
     def extractor(args: list[str]) -> Any:
         """Never called."""
         raise AssertionError(f"extracted {args}")
 
     launcher.extractor = extractor
-    run = json.dumps({"success": False, "state": "NOT_SUBMITTED", "results_dir": str(tmp_path), "error": "bad"})
+    run: dict[str, Any] = {"success": False, "state": "NOT_SUBMITTED", "error": why}
+    if results_dir:
+        run["results_dir"] = str(tmp_path)
 
-    rc, out = perf("evaluate_storage_test", f"--scale-test-base={launcher.base}", f"--run={run}")
+    rc, out = perf("evaluate_storage_test", f"--scale-test-base={launcher.base}", f"--run={json.dumps(run)}")
 
     assert rc == 1
     assert out["tests"]["results_present"] == {
         "passed": False,
         "error": (
-            "nothing to report: the run step's submit failed, so it did not wait for or collect the sweep (bad); "
-            "the sweep may have started anyway, and teardown releases it"
+            f"nothing to report: the run step stopped before it waited for a sweep ({why}); "
+            "if it got as far as submitting, the sweep may have started, and teardown releases it"
         ),
-    }
-
-
-def test_input_rejected_before_submit_is_not_reported_as_a_failed_submit(
-    perf: InProcess, launcher: FakeLauncher
-) -> None:
-    """A run step that rejected its input never submitted: no results_dir, and no sweep that may have started."""
-
-    def extractor(args: list[str]) -> Any:
-        """Never called."""
-        raise AssertionError(f"extracted {args}")
-
-    launcher.extractor = extractor
-    run = json.dumps({"success": False, "state": "NOT_SUBMITTED", "error": "--groups entry 1: duration is 0"})
-
-    rc, out = perf("evaluate_storage_test", f"--scale-test-base={launcher.base}", f"--run={run}")
-
-    assert rc == 1
-    assert out["tests"]["results_present"] == {
-        "passed": False,
-        "error": "nothing to report: the run step rejected its input before submitting (--groups entry 1: duration is 0)",
     }
 
 

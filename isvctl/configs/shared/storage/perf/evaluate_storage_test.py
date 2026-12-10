@@ -442,18 +442,16 @@ def main(argv: list[str] | None = None) -> int:
         return sst.emit({**failure, "error": f"--run is not a JSON object: {args.run}"})
     document, report_error = None, "the run step reported no results_dir"
     if run.get("state") == NOT_SUBMITTED:
-        # Rejected before submit (no results_dir: nothing was created), or its submit (a batch's
-        # --start, say) failed. The run step then neither waits nor collects, so a batch's
-        # directory has no results to report. A submit that timed out may still have started
-        # the sweep; teardown releases it.
+        # Rejected before submit, or its submit (a batch's --start, say) failed. The run step then
+        # neither waits nor collects, so a batch's directory has no results to report. results_dir
+        # does not tell the two apart (a submit that timed out before printing it has none), so
+        # the run step's own error says which; a submit that timed out may still have started
+        # the sweep, and teardown releases it.
         why = run.get("error") or "no error reported"
-        if run.get("results_dir"):
-            report_error = (
-                f"nothing to report: the run step's submit failed, so it did not wait for or collect the sweep "
-                f"({why}); the sweep may have started anyway, and teardown releases it"
-            )
-        else:
-            report_error = f"nothing to report: the run step rejected its input before submitting ({why})"
+        report_error = (
+            f"nothing to report: the run step stopped before it waited for a sweep ({why}); "
+            "if it got as far as submitting, the sweep may have started, and teardown releases it"
+        )
     elif run.get("results_dir"):
         timeout = _extract_timeout(args.extract_timeout, run)
         # The extractor holds nothing in the cluster, so an interrupt needs no teardown hint.
