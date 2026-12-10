@@ -994,6 +994,7 @@ def test_run_git_names_a_missing_or_private_repository(
     """A repository that is gone or private says so, instead of only git's credential prompt error."""
 
     def fail(*args: Any, **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        """Fail like git does for a repository it cannot reach."""
         return subprocess.CompletedProcess(args=["git"], returncode=128, stdout="", stderr=stderr)
 
     monkeypatch.setattr(provider_registry, "run_command_process", fail)
