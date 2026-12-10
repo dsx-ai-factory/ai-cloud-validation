@@ -179,6 +179,8 @@ class TestBearerCallsDoNotFollowRedirects:
         hits: list[str | None] = []
 
         class Handler(BaseHTTPRequestHandler):
+            """Redirect every POST and record what reaches the redirect target."""
+
             def do_GET(self) -> None:
                 """Record the Authorization header of any request that reached the target."""
                 hits.append(self.headers.get("Authorization"))
