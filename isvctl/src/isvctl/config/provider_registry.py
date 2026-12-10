@@ -209,6 +209,11 @@ def _git_env() -> dict[str, str]:
     }
 
 
+# GitHub answers a missing or private repository by asking for credentials, so
+# git reports "could not read Username" when it cannot prompt (as in CI).
+_UNREACHABLE_REPO_MARKERS = ("could not read Username", "Repository not found")
+
+
 def run_git(*args: str, cwd: Path, timeout: float = 600) -> str:
     """Run a git command and return its stripped stdout.
 
@@ -225,7 +230,10 @@ def run_git(*args: str, cwd: Path, timeout: float = 600) -> str:
     except subprocess.TimeoutExpired as exc:
         raise RuntimeError(f"git {args[0]} timed out after {timeout:g}s") from exc
     if result.returncode != 0:
-        raise RuntimeError(f"git {args[0]} failed: {result.stderr.strip()}")
+        stderr = result.stderr.strip()
+        if any(marker in stderr for marker in _UNREACHABLE_REPO_MARKERS):
+            raise RuntimeError(f"git {args[0]} failed: the repository does not exist or is not public ({stderr})")
+        raise RuntimeError(f"git {args[0]} failed: {stderr}")
     return result.stdout.strip()
 
 

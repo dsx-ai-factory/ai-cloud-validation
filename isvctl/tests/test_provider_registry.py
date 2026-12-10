@@ -981,6 +981,30 @@ def test_run_git_reports_timeout(monkeypatch: pytest.MonkeyPatch, tmp_path: Path
         run_git("fetch", "origin", cwd=tmp_path, timeout=5)
 
 
+@pytest.mark.parametrize(
+    "stderr",
+    [
+        "fatal: could not read Username for 'https://github.com': No such device or address",
+        "remote: Repository not found.\nfatal: repository 'https://github.com/acme/gone/' not found",
+    ],
+)
+def test_run_git_names_a_missing_or_private_repository(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, stderr: str
+) -> None:
+    """A repository that is gone or private says so, instead of only git's credential prompt error."""
+
+    def fail(*args: Any, **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(args=["git"], returncode=128, stdout="", stderr=stderr)
+
+    monkeypatch.setattr(provider_registry, "run_command_process", fail)
+
+    with pytest.raises(RuntimeError) as excinfo:
+        run_git("fetch", "origin", cwd=tmp_path)
+
+    assert "git fetch failed: the repository does not exist or is not public" in str(excinfo.value)
+    assert stderr in str(excinfo.value)
+
+
 def test_test_run_by_name_requires_a_fetch(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """`test run --provider <registered name>` stops with the fetch command before running anything."""
     configs_root = _configs_root(tmp_path, {"acme.yaml": _entry()})
