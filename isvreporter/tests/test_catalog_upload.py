@@ -44,7 +44,7 @@ def _on_a_release_tag() -> Iterator[None]:
 class TestUploadTestCatalogReleaseGate:
     """Who is allowed to publish a catalog, and who is only presumed to be."""
 
-    @patch("isvreporter.client.urlopen")
+    @patch("isvreporter.client.open_url")
     def test_a_clean_release_tag_may_publish(self, mock_urlopen: MagicMock) -> None:
         post_response = MagicMock()
         post_response.read.return_value = json.dumps({"status": "created"}).encode()
@@ -55,13 +55,13 @@ class TestUploadTestCatalogReleaseGate:
         assert _upload("1.2.3", source_ref=RELEASE_REF) is True
         assert mock_urlopen.call_count == 1
 
-    @patch("isvreporter.client.urlopen")
+    @patch("isvreporter.client.open_url")
     def test_a_build_past_the_tag_may_not(self, mock_urlopen: MagicMock) -> None:
         """The lab-42 build: its checks are not the ones 1.2.3 published."""
         assert _upload("1.2.3", source_ref="v1.2.3-9-g08339c7") is False
         mock_urlopen.assert_not_called()
 
-    @patch("isvreporter.client.urlopen")
+    @patch("isvreporter.client.open_url")
     def test_a_build_that_cannot_tell_may_not_either(self, mock_urlopen: MagicMock) -> None:
         """A copied tree or an air-gapped cluster is not thereby a release.
 
@@ -72,7 +72,7 @@ class TestUploadTestCatalogReleaseGate:
         assert _upload("1.2.3", source_ref="unknown") is False
         mock_urlopen.assert_not_called()
 
-    @patch("isvreporter.client.urlopen")
+    @patch("isvreporter.client.open_url")
     def test_a_stale_install_may_not_either(self, mock_urlopen: MagicMock) -> None:
         """Metadata says 1.2.3, the tree is at v2.0.0: neither is safe to publish."""
         assert _upload("1.2.3", source_ref="v2.0.0-0-gdeadbee") is False
@@ -111,7 +111,7 @@ class TestUploadTestCatalog:
                 entries=[{"name": "TestA"}],
             )
 
-    @patch("isvreporter.client.urlopen")
+    @patch("isvreporter.client.open_url")
     def test_successful_upload(self, mock_urlopen: MagicMock) -> None:
         """Test successful catalog upload returns True."""
         post_response = MagicMock()
@@ -178,7 +178,7 @@ class TestUploadTestCatalog:
         assert payload["entries"][1]["labels"] == []
         assert payload["entries"][1]["test_ids"] == []
 
-    @patch("isvreporter.client.urlopen")
+    @patch("isvreporter.client.open_url")
     def test_idempotent_backend_response_returns_true(self, mock_urlopen: MagicMock) -> None:
         """The backend accepts an identical repeat upload."""
         get_response = MagicMock()
@@ -202,7 +202,7 @@ class TestUploadTestCatalog:
         assert result is True
         mock_urlopen.assert_called_once()
 
-    @patch("isvreporter.client.urlopen")
+    @patch("isvreporter.client.open_url")
     def test_conflict_returns_false(self, mock_urlopen: MagicMock) -> None:
         """Changed identity under an existing version is a real conflict."""
         mock_urlopen.side_effect = HTTPError(
@@ -227,7 +227,7 @@ class TestUploadTestCatalog:
 
         assert result is False
 
-    @patch("isvreporter.client.urlopen")
+    @patch("isvreporter.client.open_url")
     def test_server_error_returns_false(self, mock_urlopen: MagicMock) -> None:
         """Test that 500 error returns False."""
         mock_urlopen.side_effect = HTTPError(
@@ -252,7 +252,7 @@ class TestUploadTestCatalog:
 
         assert result is False
 
-    @patch("isvreporter.client.urlopen")
+    @patch("isvreporter.client.open_url")
     def test_connection_error_returns_false(self, mock_urlopen: MagicMock) -> None:
         """Test that connection error returns False."""
         mock_urlopen.side_effect = URLError("Connection refused")
@@ -271,7 +271,7 @@ class TestUploadTestCatalog:
 
         assert result is False
 
-    @patch("isvreporter.client.urlopen")
+    @patch("isvreporter.client.open_url")
     def test_empty_optional_fields_use_defaults(self, mock_urlopen: MagicMock) -> None:
         """Test that missing optional fields get empty defaults."""
         mock_response = MagicMock()
@@ -309,7 +309,7 @@ class TestUploadTestCatalog:
         assert entry["requires"] == []
         assert entry["test_ids"] == []
 
-    @patch("isvreporter.client.urlopen")
+    @patch("isvreporter.client.open_url")
     def test_forwards_catalog_axis_vocabulary(self, mock_urlopen: MagicMock) -> None:
         """Schema version and catalog axis lists are sent in the envelope."""
         post_response = MagicMock()
@@ -336,7 +336,7 @@ class TestUploadTestCatalog:
         assert payload["capabilities"] == ["kubernetes", "vm"]
         assert payload["suites"] == ["storage", "iam"]
 
-    @patch("isvreporter.client.urlopen")
+    @patch("isvreporter.client.open_url")
     def test_markers_field_is_not_forwarded(self, mock_urlopen: MagicMock) -> None:
         """The upload payload no longer carries the legacy ``markers`` field."""
         mock_response = MagicMock()
