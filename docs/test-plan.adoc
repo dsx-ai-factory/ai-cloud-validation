@@ -18,7 +18,7 @@ Run `make plan` to regenerate.
 | [[BOOT01-01]]BOOT01-01
 | BOOT01
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/37[#37]
-| image_registry, offtake
+| iaas, image_registry, nv_cloud_ready, offtake
 | tenant
 |
 | P0
@@ -34,7 +34,7 @@ https://github.com/dsx-ai-factory/ai-cloud-validation/issues/38[#38]
 | [[BOOT01-02]]BOOT01-02
 | BOOT01
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/39[#39]
-| image_registry, offtake
+| iaas, image_registry, nv_cloud_ready, offtake
 | tenant
 |
 | P0
@@ -49,7 +49,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/39[#39]
 | [[BOOT03-01]]BOOT03-01
 | BOOT03
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/40[#40]
-| offtake
+| iaas, nv_cloud_ready, offtake
 | tenant
 |
 | P0
@@ -64,7 +64,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/40[#40]
 | [[BOOT03-02]]BOOT03-02
 | BOOT03
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/104[#104]
-| image_registry, offtake
+| iaas, image_registry, nv_cloud_ready, offtake
 | tenant
 |
 | P0
@@ -124,7 +124,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/44[#44]
 | [[IMG01-01]]IMG01-01
 | IMG01
 |
-|
+| iaas, nv_cloud_ready
 | tenant
 |
 | P1
@@ -139,7 +139,7 @@ a|
 | [[IMG02-01]]IMG02-01
 | IMG02
 |
-|
+| iaas, nv_cloud_ready
 | tenant
 |
 | P1
@@ -154,7 +154,7 @@ a|
 | [[IMG03-01]]IMG03-01
 | IMG03
 |
-|
+| iaas, nv_cloud_ready
 | tenant
 |
 | P1
@@ -220,7 +220,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/248[#248]
 | [[IAM01-01]]IAM01-01
 | IAM01
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/21[#21]
-| iam
+| caas, iaas, iam, nv_cloud_ready, paas
 | tenant
 |
 | P0
@@ -235,7 +235,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/21[#21]
 | [[IAM02-01]]IAM02-01
 | IAM02
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/23[#23]
-| iam
+| caas, iaas, iam, nv_cloud_ready, paas
 | tenant
 |
 | P0
@@ -250,7 +250,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/23[#23]
 | [[IAM03-01]]IAM03-01
 | IAM03
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/341[#341]
-| iam
+| iaas, iam, nv_cloud_ready
 | tenant
 |
 | P1
@@ -283,7 +283,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/131[#131]
 | [[IPAM02-01]]IPAM02-01
 | IPAM02
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/132[#132]
-| network
+| iaas, network, nv_cloud_ready
 | tenant
 |
 | P0
@@ -338,7 +338,7 @@ a|
 | [[CP03-01]]CP03-01
 | CP03
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/26[#26]
-| control_plane
+| caas, control_plane, iaas, nv_cloud_ready, paas
 | tenant
 |
 | P0
@@ -354,7 +354,7 @@ https://github.com/dsx-ai-factory/ai-cloud-validation/issues/27[#27]
 | [[CP04-01]]CP04-01
 | CP04
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/261[#261]
-|
+| nv_cloud_ready
 | operator
 |
 | P2
@@ -369,7 +369,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/261[#261]
 | [[CP05-01]]CP05-01
 | CP05
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/28[#28]
-| control_plane, iam
+| caas, control_plane, iaas, iam, nv_cloud_ready, paas
 | tenant
 |
 | P0
@@ -384,7 +384,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/28[#28]
 | [[CP06-01]]CP06-01
 | CP06
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/29[#29]
-| control_plane, iam
+| caas, control_plane, iaas, iam, nv_cloud_ready, paas
 | tenant
 |
 | P0
@@ -399,7 +399,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/29[#29]
 | [[CP07-01]]CP07-01
 | CP07
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/30[#30]
-| control_plane, iam
+| caas, control_plane, iaas, iam, nv_cloud_ready, paas
 | tenant
 |
 | P0
@@ -414,7 +414,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/30[#30]
 | [[CP08-01]]CP08-01
 | CP08
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/31[#31]
-| control_plane, iam
+| caas, control_plane, iaas, iam, nv_cloud_ready, paas
 | tenant
 |
 | P0
@@ -429,7 +429,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/31[#31]
 | [[CP09-01]]CP09-01
 | CP09
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/32[#32]
-| control_plane, iam
+| caas, control_plane, iaas, iam, nv_cloud_ready, paas
 | tenant
 |
 | P0
@@ -445,7 +445,7 @@ https://github.com/dsx-ai-factory/ai-cloud-validation/issues/33[#33]
 | [[CP10-01]]CP10-01
 | CP10
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/34[#34]
-| control_plane, iam
+| caas, control_plane, iaas, iam, nv_cloud_ready, paas
 | tenant
 |
 | P0
@@ -460,7 +460,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/34[#34]
 | [[CP11-01]]CP11-01
 | CP11
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/35[#35]
-|
+| caas, iaas, nv_cloud_ready, paas
 | tenant
 |
 | P0
@@ -1532,7 +1532,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/257[#257]
 | [[SDN01-01]]SDN01-01
 | SDN01
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/11[#11]
-| offtake, network
+| iaas, network, nv_cloud_ready, offtake
 | tenant
 |
 | P0
@@ -1547,7 +1547,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/11[#11]
 | [[SDN01-02]]SDN01-02
 | SDN01
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/12[#12]
-| offtake, network
+| iaas, network, nv_cloud_ready, offtake
 | tenant
 |
 | P0
@@ -1562,7 +1562,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/12[#12]
 | [[SDN01-03]]SDN01-03
 | SDN01
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/13[#13]
-| offtake, network
+| iaas, network, nv_cloud_ready, offtake
 | tenant
 |
 | P0
@@ -1577,7 +1577,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/13[#13]
 | [[SDN01-04]]SDN01-04
 | SDN01
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/14[#14]
-| offtake, network
+| iaas, network, nv_cloud_ready, offtake
 | tenant
 |
 | P0
@@ -1592,7 +1592,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/14[#14]
 | [[SDN04-01]]SDN04-01
 | SDN04
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/16[#16]
-| offtake
+| iaas, nv_cloud_ready, offtake
 | tenant
 |
 | P0
@@ -1607,7 +1607,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/16[#16]
 | [[SDN04-02]]SDN04-02
 | SDN04
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/17[#17]
-| offtake, network, security
+| iaas, network, nv_cloud_ready, offtake, security
 | tenant
 |
 | P0
@@ -1623,7 +1623,7 @@ https://github.com/dsx-ai-factory/ai-cloud-validation/issues/18[#18]
 | [[SDN04-03]]SDN04-03
 | SDN04
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/18[#18]
-| offtake
+| iaas, nv_cloud_ready, offtake
 | tenant
 |
 | P0
@@ -1638,7 +1638,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/18[#18]
 | [[NET03-01]]NET03-01
 | NET03, SDN01
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/115[#115]
-| offtake, network
+| iaas, minicloud, network, nv_cloud_ready, offtake
 | tenant
 |
 | P0
@@ -1683,7 +1683,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/117[#117]
 | [[SDN06-01]]SDN06-01
 | SDN06
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/118[#118]
-| offtake, network
+| iaas, minicloud, network, nv_cloud_ready, offtake
 | tenant
 |
 | P0
@@ -1698,7 +1698,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/118[#118]
 | [[SDN07-01]]SDN07-01
 | SDN07
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/119[#119]
-| offtake, network
+| iaas, network, nv_cloud_ready, offtake
 | tenant
 |
 | P0
@@ -1713,7 +1713,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/119[#119]
 | [[SDN02-01]]SDN02-01
 | SDN02, SDN03
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/199[#199]
-| offtake, network, security
+| iaas, network, nv_cloud_ready, offtake, security
 | tenant
 |
 | P0
@@ -1730,7 +1730,7 @@ https://github.com/dsx-ai-factory/ai-cloud-validation/issues/178[#178]
 | [[SDN02-02]]SDN02-02
 | SDN02, SDN03
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/200[#200]
-| offtake, network, security
+| iaas, network, nv_cloud_ready, offtake, security
 | tenant
 |
 | P0
@@ -1745,7 +1745,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/200[#200]
 | [[SDN02-03]]SDN02-03
 | SDN02, SDN03
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/201[#201]
-| offtake, network, security
+| iaas, network, nv_cloud_ready, offtake, security
 | tenant
 |
 | P0
@@ -1760,7 +1760,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/201[#201]
 | [[SDN02-04]]SDN02-04
 | SDN02, SDN03
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/202[#202]
-| offtake, network, security
+| iaas, network, nv_cloud_ready, offtake, security
 | tenant
 |
 | P0
@@ -1790,7 +1790,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/19[#19]
 | [[SDN12-01]]SDN12-01
 | SDN12
 |
-|
+| iaas, nv_cloud_ready
 | tenant
 |
 |
@@ -1805,7 +1805,7 @@ a|
 | [[SDN13-01]]SDN13-01
 | SDN13
 |
-|
+| iaas, nv_cloud_ready
 | tenant
 |
 |
@@ -1820,7 +1820,7 @@ a|
 | [[SDN14-01]]SDN14-01
 | SDN14
 |
-|
+| iaas, nv_cloud_ready
 | tenant
 |
 |
@@ -1835,7 +1835,7 @@ a|
 | [[SDN15-01]]SDN15-01
 | SDN15
 |
-|
+| iaas, nv_cloud_ready
 | tenant
 |
 |
@@ -1850,7 +1850,7 @@ a|
 | [[SDN16-01]]SDN16-01
 | SDN16
 |
-|
+| iaas, nv_cloud_ready
 | tenant
 |
 |
@@ -1985,7 +1985,7 @@ a|
 | [[SDN22-01]]SDN22-01
 | SDN22
 |
-|
+| iaas, nv_cloud_ready
 | tenant
 |
 |
@@ -2000,7 +2000,7 @@ a|
 | [[SDN23-01]]SDN23-01
 | SDN23
 |
-|
+| iaas, nv_cloud_ready
 | tenant
 |
 |
@@ -2015,7 +2015,7 @@ a|
 | [[SDN24-01]]SDN24-01
 | SDN24
 |
-|
+| iaas, nv_cloud_ready
 | tenant
 |
 |
@@ -2030,7 +2030,7 @@ a|
 | [[SDN25-01]]SDN25-01
 | SDN25
 |
-|
+| caas, nv_cloud_ready
 | tenant
 |
 |
@@ -2045,7 +2045,7 @@ a|
 | [[SDN26-01]]SDN26-01
 | SDN26
 |
-|
+| caas, nv_cloud_ready
 | tenant
 |
 |
@@ -2060,7 +2060,7 @@ a|
 | [[SDN27-01]]SDN27-01
 | SDN27
 |
-|
+| caas, nv_cloud_ready
 | tenant
 |
 |
@@ -2075,7 +2075,7 @@ a|
 | [[SDN28-01]]SDN28-01
 | SDN28
 |
-|
+| nv_cloud_ready
 | provider-dependent
 | REVIEW
 |
@@ -2092,7 +2092,7 @@ a|
 | [[SDN02-05]]SDN02-05
 | SDN02
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/281[#281]
-| offtake, network, security
+| iaas, network, nv_cloud_ready, offtake, security
 | tenant
 |
 | P0
@@ -2107,7 +2107,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/281[#281]
 | [[SDN02-06]]SDN02-06
 | SDN02
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/282[#282]
-| offtake, network, security
+| iaas, network, nv_cloud_ready, offtake, security
 | tenant
 |
 | P0
@@ -2122,7 +2122,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/282[#282]
 | [[SDN02-07]]SDN02-07
 | SDN02
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/283[#283]
-| offtake, network, security
+| iaas, network, nv_cloud_ready, offtake, security
 | tenant
 |
 | P0
@@ -2137,7 +2137,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/283[#283]
 | [[SDN02-08]]SDN02-08
 | SDN02
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/284[#284]
-| offtake, network, security
+| iaas, network, nv_cloud_ready, offtake, security
 | tenant
 |
 | P1
@@ -2152,7 +2152,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/284[#284]
 | [[SDN02-09]]SDN02-09
 | SDN02
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/285[#285]
-| offtake, network, security
+| iaas, network, nv_cloud_ready, offtake, security
 | tenant
 |
 | P0
@@ -2186,7 +2186,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/289[#289]
 | [[SDN02-10]]SDN02-10
 | SDN02
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/286[#286]
-| offtake, network, security
+| iaas, network, nv_cloud_ready, offtake, security
 | tenant
 |
 | P1
@@ -2203,7 +2203,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/286[#286]
 | [[SDN09-01]]SDN09-01
 | SDN09
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/290[#290]
-| offtake, network
+| iaas, network, nv_cloud_ready, offtake
 | tenant
 |
 | P1
@@ -2218,7 +2218,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/290[#290]
 | [[SDN09-02]]SDN09-02
 | SDN09
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/291[#291]
-| offtake, network
+| iaas, network, nv_cloud_ready, offtake
 | tenant
 |
 | P1
@@ -2233,7 +2233,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/291[#291]
 | [[SDN09-03]]SDN09-03
 | SDN09
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/292[#292]
-| offtake, network, security
+| iaas, network, nv_cloud_ready, offtake, security
 | tenant
 |
 | P1
@@ -2346,7 +2346,7 @@ a|
 | [[CTRL01-01]]CTRL01-01
 | CTRL01
 |
-|
+| caas, iaas, nv_cloud_ready, paas
 | tenant
 |
 | P0
@@ -2411,7 +2411,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/205[#205]
 | [[LB01-01]]LB01-01
 | LB01
 |
-|
+| iaas, nv_cloud_ready
 | tenant
 |
 | P2
@@ -2426,7 +2426,7 @@ a|
 | [[LB02-01]]LB02-01
 | LB02
 |
-|
+| iaas, nv_cloud_ready
 | tenant
 |
 |
@@ -2441,7 +2441,7 @@ a|
 | [[LB03-01]]LB03-01
 | LB03
 |
-|
+| iaas, nv_cloud_ready
 | tenant
 |
 |
@@ -2456,7 +2456,7 @@ a|
 | [[LB04-01]]LB04-01
 | LB04
 |
-|
+| iaas, nv_cloud_ready
 | tenant
 |
 |
@@ -2709,7 +2709,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/215[#215]
 | [[HSS01-01]]HSS01-01
 | HSS01
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/327[#327]
-| offtake, storage
+| iaas, nv_cloud_ready, offtake, storage
 | tenant
 |
 | P1
@@ -2724,7 +2724,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/327[#327]
 | [[HSS01-02]]HSS01-02
 | HSS01
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/505[#505]
-| offtake, storage
+| iaas, nv_cloud_ready, offtake, storage
 | tenant
 |
 | P1
@@ -2739,7 +2739,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/505[#505]
 | [[HSS01-03]]HSS01-03
 | HSS01
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/506[#506]
-| offtake, storage
+| iaas, nv_cloud_ready, offtake, storage
 | tenant
 |
 | P1
@@ -2769,7 +2769,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/328[#328]
 | [[HSS03-01]]HSS03-01
 | HSS03, K8S23
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/329[#329]
-| offtake
+| caas, nv_cloud_ready, offtake
 | tenant
 |
 | P1
@@ -2784,7 +2784,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/329[#329]
 | [[HSS03-02]]HSS03-02
 | HSS03
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/486[#486]
-| offtake, storage
+| caas, nv_cloud_ready, offtake, storage
 | tenant
 | Implemented in #523 (K8sCsiDriverHealthCheck).
 | P1
@@ -2799,7 +2799,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/486[#486]
 | [[HSS03-03]]HSS03-03
 | HSS03
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/487[#487]
-| offtake, storage
+| caas, nv_cloud_ready, offtake, storage
 | tenant
 | Implemented in #523 (K8sCsiDriverHealthCheck).
 | P1
@@ -2814,7 +2814,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/487[#487]
 | [[HSS03-04]]HSS03-04
 | HSS03
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/488[#488]
-| offtake, storage
+| caas, nv_cloud_ready, offtake, storage
 | tenant
 | Implemented in #523 (K8sCsiDriverHealthCheck).
 | P1
@@ -2829,7 +2829,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/488[#488]
 | [[HSS03-05]]HSS03-05
 | HSS03, K8S23
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/489[#489]
-| offtake, storage
+| caas, nv_cloud_ready, offtake, storage
 | tenant
 |
 | P1
@@ -2844,7 +2844,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/489[#489]
 | [[HSS03-06]]HSS03-06
 | HSS03, K8S23
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/490[#490]
-| offtake, storage
+| caas, nv_cloud_ready, offtake, storage
 | tenant
 |
 | P1
@@ -2859,7 +2859,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/490[#490]
 | [[HSS03-07]]HSS03-07
 | HSS03, K8S23
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/491[#491]
-| offtake, storage
+| caas, nv_cloud_ready, offtake, storage
 | tenant
 |
 | P1
@@ -2889,7 +2889,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/492[#492]
 | [[HSS04-01]]HSS04-01
 | HSS04
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/330[#330]
-|
+| iaas, nv_cloud_ready
 | tenant
 |
 | P1
@@ -2904,7 +2904,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/330[#330]
 | [[HSS04-02]]HSS04-02
 | HSS04
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/507[#507]
-| storage
+| iaas, nv_cloud_ready, storage
 | tenant
 |
 | P1
@@ -2919,7 +2919,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/507[#507]
 | [[HSS04-03]]HSS04-03
 | HSS04
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/508[#508]
-| storage
+| iaas, nv_cloud_ready, storage
 | tenant
 |
 | P1
@@ -2934,7 +2934,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/508[#508]
 | [[HSS04-04]]HSS04-04
 | HSS04
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/509[#509]
-| storage
+| iaas, nv_cloud_ready, storage
 | tenant
 |
 | P1
@@ -2949,7 +2949,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/509[#509]
 | [[HSS04-05]]HSS04-05
 | HSS04
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/510[#510]
-| storage
+| iaas, nv_cloud_ready, storage
 | tenant
 |
 | P1
@@ -2964,7 +2964,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/510[#510]
 | [[HSS05-01]]HSS05-01
 | HSS05
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/331[#331]
-| storage
+| iaas, nv_cloud_ready, storage
 | both
 |
 | P1
@@ -2979,7 +2979,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/331[#331]
 | [[STOR01-01]]STOR01-01
 | STOR01
 |
-|
+| iaas, nv_cloud_ready
 | tenant
 | REVIEW
 |
@@ -3182,7 +3182,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/361[#361]
 | [[SEC04-01]]SEC04-01
 | SEC04
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/296[#296]
-| iam, offtake, security
+| iaas, iam, nv_cloud_ready, offtake, security
 | tenant
 |
 | P1
@@ -3197,7 +3197,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/296[#296]
 | [[SEC04-03]]SEC04-03
 | SEC04
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/511[#511]
-| offtake, security, storage
+| iaas, nv_cloud_ready, offtake, security, storage
 | tenant
 |
 | P1
@@ -3263,7 +3263,7 @@ https://github.com/dsx-ai-factory/ai-cloud-validation/issues/499[#499]
 | [[HSS09-01]]HSS09-01
 | HSS09
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/334[#334]
-| offtake, storage
+| iaas, nv_cloud_ready, offtake, storage
 | tenant
 |
 | P1
@@ -3278,7 +3278,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/334[#334]
 | [[HSS10-01]]HSS10-01
 | HSS10
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/335[#335]
-| offtake, storage
+| iaas, nv_cloud_ready, offtake, storage
 | tenant
 |
 | P1
@@ -3293,7 +3293,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/335[#335]
 | [[HSS10-02]]HSS10-02
 | HSS10
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/493[#493]
-| offtake, storage
+| caas, nv_cloud_ready, offtake, storage
 | tenant
 | Platform/context-sensitive (platform: kubernetes). Overlaps HSS10-01 (platform-agnostic whole-filesystem expansion). Candidate for consolidation/deprecation before v1.0; two implementations of one behavior must not both ship to customers.
 | P1
@@ -3323,7 +3323,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/336[#336]
 | [[HSS13-01]]HSS13-01
 | HSS13
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/337[#337]
-| offtake, storage
+| iaas, nv_cloud_ready, offtake, storage
 | tenant
 |
 | P1
@@ -3482,7 +3482,7 @@ a|
 | [[DATASVC01-01]]DATASVC01-01
 | DATASVC01
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/262[#262]
-| control_plane, storage
+| control_plane, iaas, nv_cloud_ready, storage
 | tenant
 |
 | P2
@@ -3563,7 +3563,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/323[#323]
 | [[DATASVC05-01]]DATASVC05-01
 | DATASVC05
 |
-|
+| nv_cloud_ready, paas
 | tenant
 |
 | P2
@@ -3581,7 +3581,7 @@ a|
 | [[DATASVC06-01]]DATASVC06-01
 | DATASVC06
 |
-|
+| nv_cloud_ready, paas
 | tenant
 |
 | P2
@@ -3599,7 +3599,7 @@ a|
 | [[DATASVC07-01]]DATASVC07-01
 | DATASVC07
 |
-|
+| nv_cloud_ready, paas
 | tenant
 |
 | P2
@@ -3618,7 +3618,7 @@ a|
 | [[DATASVC08-01]]DATASVC08-01
 | DATASVC08
 |
-|
+| iaas, nv_cloud_ready
 | tenant
 |
 | P2
@@ -3636,7 +3636,7 @@ a|
 | [[DATASVC09-01]]DATASVC09-01
 | DATASVC09
 |
-|
+| nv_cloud_ready, paas
 | tenant
 |
 | P2
@@ -4507,8 +4507,8 @@ a|
 | [[SEC09-01]]SEC09-01
 | SEC09
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/301[#301]
-| offtake, security
-| operator
+| caas, nv_cloud_ready, offtake, security
+| both
 |
 | P1
 a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/301[#301]
@@ -4522,7 +4522,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/301[#301]
 | [[SEC09-02]]SEC09-02
 | SEC09
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/302[#302]
-| offtake, security
+| iaas, nv_cloud_ready, offtake, security
 | both
 |
 | P1
@@ -4739,8 +4739,8 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/277[#277]
 | [[K8S29-01]]K8S29-01
 | K8S29
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/665[#665]
-| kubernetes, offtake, network, slow
-| operator
+| caas, kubernetes, network, nv_cloud_ready, offtake, slow
+| tenant
 | Creates three disposable Services and checks their backend responses through assigned ingress IPs; requires provider annotations and reserved static addresses.
 | P0
 a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/665[#665]
@@ -4756,8 +4756,8 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/665[#665]
 | [[K8S30-01]]K8S30-01
 | K8S30
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/665[#665]
-| kubernetes, offtake, network, slow
-| operator
+| caas, kubernetes, network, nv_cloud_ready, offtake, slow
+| tenant
 | Adds and restores one unique CoreDNS zone; checks the answer and upstream query log.
 | P0
 a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/665[#665]
@@ -4773,8 +4773,8 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/665[#665]
 | [[K8S31-01]]K8S31-01
 | K8S31
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/665[#665]
-| kubernetes, offtake, network, slow
-| operator
+| caas, kubernetes, network, nv_cloud_ready, offtake, slow
+| tenant
 | Validates a preconfigured cluster; does not reprovision alternate ranges. Requires ServiceCIDR API and node podCIDRs; CNIs without those need a provider-specific probe.
 | P0
 a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/665[#665]
@@ -4865,7 +4865,7 @@ a|
 | [[OBS01-01]]OBS01-01
 | OBS01
 |
-|
+| iaas, nv_cloud_ready
 | both
 |
 | P0
@@ -4880,7 +4880,7 @@ a|
 | [[OBS02-01]]OBS02-01
 | OBS02
 |
-|
+| iaas, nv_cloud_ready
 | both
 |
 | P0
@@ -4895,7 +4895,7 @@ a|
 | [[OBS03-01]]OBS03-01
 | OBS03
 |
-|
+| iaas, nv_cloud_ready
 | both
 |
 | P0
@@ -4910,7 +4910,7 @@ a|
 | [[OBS04-01]]OBS04-01
 | OBS04
 |
-|
+| iaas, nv_cloud_ready
 | both
 |
 | P0
@@ -4959,7 +4959,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/343[#343]
 | [[OBS07-01]]OBS07-01
 | OBS07
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/344[#344]
-| network, observability
+| minicloud, network, nv_cloud_ready, observability
 | both
 |
 | P1
@@ -4974,7 +4974,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/344[#344]
 | [[OBS08-01]]OBS08-01
 | OBS08
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/345[#345]
-| network, observability
+| minicloud, network, nv_cloud_ready, observability
 | both
 |
 | P1
@@ -4989,7 +4989,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/345[#345]
 | [[OBS09-01]]OBS09-01
 | OBS09
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/346[#346]
-| network, observability
+| minicloud, network, nv_cloud_ready, observability
 | both
 |
 | P1
@@ -5021,7 +5021,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/347[#347]
 | [[OBS11-01]]OBS11-01
 | OBS11
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/348[#348]
-| network, observability
+| minicloud, network, nv_cloud_ready, observability
 | both
 |
 | P1
@@ -5036,7 +5036,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/348[#348]
 | [[OBS12-01]]OBS12-01
 | OBS12
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/349[#349]
-| network, observability
+| network, nv_cloud_ready, observability
 | both
 |
 | P1
@@ -5051,7 +5051,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/349[#349]
 | [[OBS13-01]]OBS13-01
 | OBS13
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/350[#350]
-| network, observability
+| minicloud, network, nv_cloud_ready, observability
 | both
 |
 | P1
@@ -5066,7 +5066,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/350[#350]
 | [[OBS14-01]]OBS14-01
 | OBS14
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/351[#351]
-| network, observability
+| minicloud, network, nv_cloud_ready, observability
 | both
 |
 | P1
@@ -5081,7 +5081,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/351[#351]
 | [[OBS15-01]]OBS15-01
 | OBS15
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/352[#352]
-| network, observability
+| minicloud, network, nv_cloud_ready, observability
 | both
 |
 | P1
@@ -5096,7 +5096,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/352[#352]
 | [[OBS16-01]]OBS16-01
 | OBS16
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/353[#353]
-| network, observability
+| minicloud, network, nv_cloud_ready, observability
 | both
 |
 | P1
@@ -5111,7 +5111,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/353[#353]
 | [[OBS17-01]]OBS17-01
 | OBS17
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/354[#354]
-| observability
+| minicloud, nv_cloud_ready, observability
 | both
 |
 | P1
@@ -5141,7 +5141,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/355[#355]
 | [[OBS19-01]]OBS19-01
 | OBS19
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/356[#356]
-| network, observability
+| network, nv_cloud_ready, observability
 | both
 |
 | P1
@@ -5174,7 +5174,7 @@ a|
 | [[TELEM02-01]]TELEM02-01
 | TELEM02
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/120[#120]
-|
+| iaas, minicloud, nv_cloud_ready
 | tenant
 | MinAPI
 | P0
@@ -5189,7 +5189,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/120[#120]
 | [[TELEM03-01]]TELEM03-01
 | TELEM03
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/121[#121]
-|
+| iaas, nv_cloud_ready
 | tenant
 | MinAPI
 | P0
@@ -5206,7 +5206,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/121[#121]
 | [[TELEM04-01]]TELEM04-01
 | TELEM04
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/362[#362]
-| gpu, observability
+| gpu, minicloud, nv_cloud_ready, observability
 | both
 |
 | P1
@@ -5255,7 +5255,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/364[#364]
 | [[TELEM07-01]]TELEM07-01
 | TELEM07
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/365[#365]
-| gpu, network, observability
+| gpu, network, nv_cloud_ready, observability
 | both
 |
 | P1
@@ -5270,7 +5270,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/365[#365]
 | [[TELEM08-01]]TELEM08-01
 | TELEM08
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/366[#366]
-| network, observability
+| minicloud, network, nv_cloud_ready, observability
 | both
 |
 | P1
@@ -5289,7 +5289,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/366[#366]
 | [[SEC12-01]]SEC12-01
 | SEC12
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/306[#306]
-| offtake, network, security
+| minicloud, network, nv_cloud_ready, offtake, security
 | operator
 |
 | P0
@@ -5304,7 +5304,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/306[#306]
 | [[SEC12-02]]SEC12-02
 | SEC12
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/307[#307]
-| offtake, network, security
+| iaas, minicloud, network, nv_cloud_ready, offtake, security
 | tenant
 |
 | P0
@@ -5319,7 +5319,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/307[#307]
 | [[CNP10-01]]CNP10-01
 | CNP10
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/260[#260]
-| offtake, network, security
+| minicloud, network, nv_cloud_ready, offtake, security
 | operator
 |
 | P0
@@ -5334,7 +5334,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/260[#260]
 | [[SEC12-03]]SEC12-03
 | SEC12
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/308[#308]
-| offtake, network, security
+| minicloud, network, nv_cloud_ready, offtake, security
 | operator
 |
 | P0
@@ -5351,7 +5351,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/308[#308]
 | [[SEC13-01]]SEC13-01
 | SEC13
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/309[#309]
-| offtake, network, security
+| iaas, network, nv_cloud_ready, offtake, security
 | tenant
 |
 | P1
@@ -5368,7 +5368,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/309[#309]
 | [[SEC14-01]]SEC14-01
 | SEC14
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/311[#311]
-| offtake, network, security
+| caas, iaas, network, nv_cloud_ready, offtake, security
 | both
 |
 | P0
@@ -5383,7 +5383,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/311[#311]
 | [[SEC13-02]]SEC13-02
 | SEC13
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/310[#310]
-| offtake, network, security
+| iaas, network, nv_cloud_ready, offtake, security
 | tenant
 |
 | P1
@@ -5537,7 +5537,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/719[#719]
 | [[SEC30-03]]SEC30-03
 | SEC30
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/720[#720]
-| network, security
+| network, nv_cloud_ready, security
 | operator
 | Sample-based approval check; does not establish coverage of every rule.
 | P0
@@ -5555,7 +5555,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/720[#720]
 | [[SEC01-01]]SEC01-01
 | SEC01
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/293[#293]
-| iam, offtake, security
+| iaas, iam, nv_cloud_ready, offtake, security
 | tenant
 |
 | P0
@@ -5572,7 +5572,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/293[#293]
 | [[SEC06-01]]SEC06-01
 | SEC06
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/294[#294]
-| iam, offtake, security
+| iaas, iam, nv_cloud_ready, offtake, security
 | tenant
 |
 | P0
@@ -5589,7 +5589,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/294[#294]
 | [[SEC03-01]]SEC03-01
 | SEC03
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/295[#295]
-| iam, offtake, security
+| iaas, iam, nv_cloud_ready, offtake, security
 | tenant
 |
 | P0
@@ -5606,8 +5606,8 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/295[#295]
 | [[SEC07-01]]SEC07-01
 | SEC07
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/298[#298]
-| iam, offtake, security
-| operator
+| iaas, iam, nv_cloud_ready, offtake, security
+| tenant
 | INFO
 | P0
 a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/298[#298]
@@ -5624,7 +5624,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/298[#298]
 | [[SEC04-02]]SEC04-02
 | SEC04
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/297[#297]
-| iam, offtake, security
+| iaas, iam, nv_cloud_ready, offtake, security
 | tenant
 |
 | P1
@@ -5642,8 +5642,8 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/297[#297]
 | [[SEC08-01]]SEC08-01
 | SEC08
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/299[#299]
-| offtake, security
-| operator
+| iaas, nv_cloud_ready, offtake, security
+| tenant
 |
 | P1
 a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/299[#299]
@@ -5657,8 +5657,8 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/299[#299]
 | [[SEC08-02]]SEC08-02
 | SEC08
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/300[#300]
-| offtake, security
-| operator
+| iaas, nv_cloud_ready, offtake, security
+| tenant
 |
 | P1
 a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/300[#300]
@@ -5771,8 +5771,8 @@ a|
 | [[SEC09-03]]SEC09-03
 | SEC09, SEC10
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/303[#303]
-| offtake, security
-| operator
+| iaas, nv_cloud_ready, offtake, security
+| tenant
 |
 | P1
 a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/303[#303]
@@ -5786,7 +5786,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/303[#303]
 | [[SEC09-04]]SEC09-04
 | SEC09
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/304[#304]
-| offtake, security, slow, workload
+| iaas, nv_cloud_ready, offtake, security, slow, workload
 | tenant
 |
 | P0

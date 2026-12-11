@@ -55,7 +55,7 @@ tests:
       checks:
         CustomOsImageUploadedCheck:
           test_id: "BOOT01-01"
-          labels: ["image_registry", "offtake"]
+          labels: ["iaas", "image_registry", "nv_cloud_ready", "offtake"]
           requires: []
           description: "Check a custom OS image is uploaded and registered with its disks"
           compose:
@@ -69,7 +69,7 @@ tests:
       checks:
         CustomOsImageCrudCheck:
           test_id: "BOOT03-02"
-          labels: ["image_registry", "offtake"]
+          labels: ["iaas", "image_registry", "nv_cloud_ready", "offtake"]
           requires: []
           description: "Check custom OS images support get, list, create, and delete"
           compose:
@@ -114,7 +114,7 @@ tests:
       checks:
         OsInstallConfigCrudCheck:
           test_id: "BOOT01-02"
-          labels: ["image_registry", "offtake"]
+          labels: ["iaas", "image_registry", "nv_cloud_ready", "offtake"]
           requires: []
           description: "Check an OS install configuration can be created and managed"
           compose:
@@ -164,7 +164,7 @@ tests:
       checks:
         CustomOsImageDeletedCheck:
           test_id: "BOOT01-01"
-          labels: ["image_registry", "offtake"]
+          labels: ["iaas", "image_registry", "nv_cloud_ready", "offtake"]
           requires: []
           description: "Check the uploaded image and its artifacts are deleted"
           compose:

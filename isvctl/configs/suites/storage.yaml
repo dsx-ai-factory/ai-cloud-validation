@@ -189,7 +189,7 @@ tests:
       checks:
         HssStorageProvisioningCheck:
           test_id: "HSS01-01"
-          labels: ["offtake", "storage"]
+          labels: ["iaas", "nv_cloud_ready", "offtake", "storage"]
           requires: []
           step: provision_storage
         HssQosThroughputCheck:
@@ -199,7 +199,7 @@ tests:
           step: qos_throughput
         HssNonDisruptiveUpgradeCheck:
           test_id: "HSS05-01"
-          labels: ["storage"]
+          labels: ["iaas", "nv_cloud_ready", "storage"]
           requires: []
           step: non_disruptive_upgrade
         HssRdmaMemoryProtectionCheck:
@@ -218,12 +218,12 @@ tests:
           step: provision_parallel_fs
         HssMultipleFilesystemsCheck:
           test_id: "HSS09-01"
-          labels: ["offtake", "storage"]
+          labels: ["iaas", "nv_cloud_ready", "offtake", "storage"]
           requires: []
           step: multiple_filesystems
         HssLiveExpansionCheck:
           test_id: "HSS10-01"
-          labels: ["offtake", "storage"]
+          labels: ["iaas", "nv_cloud_ready", "offtake", "storage"]
           requires: []
           step: live_expansion
         HssQuotaEnforcementCheck:
@@ -233,7 +233,7 @@ tests:
           step: quota_enforcement
         HssRootSquashCheck:
           test_id: "HSS13-01"
-          labels: ["offtake", "storage"]
+          labels: ["iaas", "nv_cloud_ready", "offtake", "storage"]
           requires: []
           step: root_squash
         HssFlockMountCheck:
@@ -262,7 +262,7 @@ tests:
       checks:
         StorageProviderApiCheck:
           test_id: "N/A"
-          labels: ["storage"]
+          labels: ["iaas", "nv_cloud_ready", "storage"]
           requires: []
           # Drives StorageProvider API contract conformity. The manifest enumerates
           # one or more backend providers; this check imports each provider's shim
@@ -273,7 +273,7 @@ tests:
           volume_size_bytes: 1073741824 # 1 GiB
         StorageDirectoryQuotaEnforcementCheck:
           test_id: "N/A"
-          labels: ["storage", "slow"]
+          labels: ["iaas", "nv_cloud_ready", "slow", "storage"]
           requires: []
           # Real directory-quota lifecycle + enforcement (vs. the sentinel-id probes
           # in StorageProviderApiCheck). Uses the Kubernetes PVC/pod path for
@@ -291,7 +291,7 @@ tests:
           enforcement_hard_bytes: 67108864 # 64 MiB
         StorageUserQuotaEnforcementCheck:
           test_id: "N/A"
-          labels: ["storage", "slow"]
+          labels: ["iaas", "nv_cloud_ready", "slow", "storage"]
           requires: []
           # Real per-UID quota lifecycle + enforcement (vs. the sentinel-id probes
           # in StorageProviderApiCheck). Same volume-acquisition paths as

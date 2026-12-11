@@ -56,7 +56,7 @@ tests:
         # Setup provisioning gate; VPC create lifecycle maps to SDN01-01 (VpcCrudCheck-create).
         NetworkProvisionedCheck:
           test_id: "N/A"
-          labels: ["network"]
+          labels: ["iaas", "network", "nv_cloud_ready"]
           requires: []
           require_subnets: true
           min_subnets: 2
@@ -70,7 +70,7 @@ tests:
         # create/retrieve/update/delete lifecycle.
         VpcListedCheck:
           test_id: "N/A"
-          labels: ["network"]
+          labels: ["iaas", "network", "nv_cloud_ready"]
           requires: []
           step: list_vpcs
           description: "Check the platform lists its VPCs, including the one under test"
@@ -86,7 +86,7 @@ tests:
         # asserts. Same requirement, different evidence path.
         VpcReadFromInventoryCheck:
           test_id: "SDN01-02"
-          labels: ["offtake", "network"]
+          labels: ["iaas", "network", "nv_cloud_ready", "offtake"]
           requires: []
           step: get_vpc
           description: "Check the platform reports the identity of a single VPC"
@@ -98,7 +98,7 @@ tests:
         # isolation, which reading the VPC's subnet list does not establish.
         VpcContainsExpectedSubnetCheck:
           test_id: "N/A"
-          labels: ["network"]
+          labels: ["iaas", "network", "nv_cloud_ready"]
           requires: []
           step: subnet_assignment
           description: "Check the VPC under test has the subnet it is expected to carry"
@@ -114,7 +114,7 @@ tests:
         # bind to the same vpc_crud step and assert their slice of its output.
         VpcCreatedCheck:
           test_id: "SDN01-01"
-          labels: ["offtake", "network"]
+          labels: ["iaas", "network", "nv_cloud_ready", "offtake"]
           requires: []
           step: vpc_crud
           description: "Check a VPC can be created"
@@ -123,7 +123,7 @@ tests:
                 operations: ["create_vpc"]
         VpcReadCheck:
           test_id: "SDN01-02"
-          labels: ["offtake", "network"]
+          labels: ["iaas", "network", "nv_cloud_ready", "offtake"]
           requires: []
           step: vpc_crud
           description: "Check a VPC can be retrieved after it is created"
@@ -132,7 +132,7 @@ tests:
                 operations: ["read_vpc"]
         VpcUpdatedCheck:
           test_id: "SDN01-03"
-          labels: ["offtake", "network"]
+          labels: ["iaas", "network", "nv_cloud_ready", "offtake"]
           requires: []
           step: vpc_crud
           description: "Check a VPC's tags and DNS settings can be updated"
@@ -141,7 +141,7 @@ tests:
                 operations: ["update_tags", "update_dns"]
         VpcDeletedCheck:
           test_id: "SDN01-04"
-          labels: ["offtake", "network"]
+          labels: ["iaas", "network", "nv_cloud_ready", "offtake"]
           requires: []
           step: vpc_crud
           description: "Check a VPC can be deleted"
@@ -151,25 +151,25 @@ tests:
         # no test id for subnet count / multi-AZ layout (SDN04-01 covers exclusive-subnet isolation, not subnet topology).
         SubnetConfigCheck:
           test_id: "N/A"
-          labels: ["network"]
+          labels: ["iaas", "network", "nv_cloud_ready"]
           requires: []
           step: subnet_config
           min_subnets: 2
         SubnetMultiAzCheck:
           test_id: "N/A"
-          labels: ["network", "multi_az"]
+          labels: ["iaas", "multi_az", "network", "nv_cloud_ready"]
           requires: []
           step: subnet_config
           min_subnets: 4
         VpcIsolationCheck:
           # SDN04-03 (E/W isolation) is exercised by the same check but is not separately attributable under a single test_id.
           test_id: "SDN04-02"
-          labels: ["offtake", "network", "security"]
+          labels: ["iaas", "network", "nv_cloud_ready", "offtake", "security"]
           requires: []
           step: vpc_isolation
         SecurityGroupCreatedCheck:
           test_id: "SDN02-01"
-          labels: ["offtake", "network", "security"]
+          labels: ["iaas", "network", "nv_cloud_ready", "offtake", "security"]
           requires: []
           step: sg_crud
           description: "Check a security group can be created"
@@ -178,7 +178,7 @@ tests:
                 operations: ["create_vpc", "create_sg"]
         SecurityGroupReadCheck:
           test_id: "SDN02-02"
-          labels: ["offtake", "network", "security"]
+          labels: ["iaas", "network", "nv_cloud_ready", "offtake", "security"]
           requires: []
           step: sg_crud
           description: "Check a security group can be retrieved after it is created"
@@ -187,7 +187,7 @@ tests:
                 operations: ["read_sg"]
         SecurityGroupUpdatedCheck:
           test_id: "SDN02-03"
-          labels: ["offtake", "network", "security"]
+          labels: ["iaas", "network", "nv_cloud_ready", "offtake", "security"]
           requires: []
           step: sg_crud
           description: "Check a security group's rules can be added, modified, and removed"
@@ -196,7 +196,7 @@ tests:
                 operations: ["update_sg_add_rule", "update_sg_modify_rule", "update_sg_remove_rule"]
         SecurityGroupDeletedCheck:
           test_id: "SDN02-04"
-          labels: ["offtake", "network", "security"]
+          labels: ["iaas", "network", "nv_cloud_ready", "offtake", "security"]
           requires: []
           step: sg_crud
           description: "Check a security group can be deleted and stays deleted"
@@ -207,7 +207,7 @@ tests:
         # plan item (SG CRUD is SDN02-01..04; VPC isolation is SDN04-02).
         SecurityBlockingCheck:
           test_id: "N/A"
-          labels: ["network", "security"]
+          labels: ["iaas", "network", "nv_cloud_ready", "security"]
           requires: []
           step: security_blocking
         NetworkConnectivityCheck:
@@ -227,7 +227,7 @@ tests:
           step: five_tuple_filtering
         VpcIpConfigCheck:
           test_id: "IPAM02-01"
-          labels: ["network"]
+          labels: ["iaas", "network", "nv_cloud_ready"]
           requires: []
           step: vpc_ip_config
         DhcpIpManagementCheck:
@@ -237,7 +237,7 @@ tests:
           step: dhcp_ip_test
         AllowRuleApprovalCheck:
           test_id: "SEC30-03"
-          labels: ["network", "security"]
+          labels: ["network", "nv_cloud_ready", "security"]
           requires: []
           step: allow_rule_approval
         SegmentBoundaryDefaultDenyCheck:
@@ -258,27 +258,27 @@ tests:
       checks:
         SgWorkloadScopingCheck:
           test_id: "SDN02-05"
-          labels: ["offtake", "network", "security"]
+          labels: ["iaas", "network", "nv_cloud_ready", "offtake", "security"]
           requires: []
           step: sg_workload_scoping
         SgNodeScopingCheck:
           test_id: "SDN02-06"
-          labels: ["offtake", "network", "security"]
+          labels: ["iaas", "network", "nv_cloud_ready", "offtake", "security"]
           requires: []
           step: sg_node_scoping
         SgSubnetScopingCheck:
           test_id: "SDN02-07"
-          labels: ["offtake", "network", "security"]
+          labels: ["iaas", "network", "nv_cloud_ready", "offtake", "security"]
           requires: []
           step: sg_subnet_scoping
         SgServiceScopingCheck:
           test_id: "SDN02-09"
-          labels: ["offtake", "network", "security"]
+          labels: ["iaas", "network", "nv_cloud_ready", "offtake", "security"]
           requires: []
           step: sg_service_scoping
         SgPortSecurityPolicyCheck:
           test_id: "SDN02-10"
-          labels: ["offtake", "network", "security"]
+          labels: ["iaas", "network", "nv_cloud_ready", "offtake", "security"]
           requires: []
           step: sg_port_security_policy
 
@@ -286,7 +286,7 @@ tests:
       checks:
         SgPolicyPropagationTimingCheck:
           test_id: "SDN02-08"
-          labels: ["offtake", "network", "security"]
+          labels: ["iaas", "network", "nv_cloud_ready", "offtake", "security"]
           requires: []
           step: sg_policy_propagation
           max_propagation_seconds: 10
@@ -295,17 +295,17 @@ tests:
       checks:
         SdnHardwareFaultLoggingCheck:
           test_id: "SDN09-01"
-          labels: ["offtake", "network"]
+          labels: ["iaas", "network", "nv_cloud_ready", "offtake"]
           requires: []
           step: sdn_hardware_fault_logging
         SdnLatencyPerfLoggingCheck:
           test_id: "SDN09-02"
-          labels: ["offtake", "network"]
+          labels: ["iaas", "network", "nv_cloud_ready", "offtake"]
           requires: []
           step: sdn_latency_perf_logging
         SdnFilterAuditTrailCheck:
           test_id: "SDN09-03"
-          labels: ["offtake", "network", "security"]
+          labels: ["iaas", "network", "nv_cloud_ready", "offtake", "security"]
           requires: []
           step: sdn_filter_audit_trail
 
@@ -313,7 +313,7 @@ tests:
       checks:
         ByoipCheck:
           test_id: "NET03-01"
-          labels: ["offtake", "network"]
+          labels: ["iaas", "minicloud", "network", "nv_cloud_ready", "offtake"]
           requires: []
           step: byoip_test
         StablePrivateIpCheck:
@@ -334,12 +334,12 @@ tests:
           max_switch_seconds: 10
         LocalizedDnsCheck:
           test_id: "SDN06-01"
-          labels: ["offtake", "network"]
+          labels: ["iaas", "minicloud", "network", "nv_cloud_ready", "offtake"]
           requires: []
           step: dns_test
         VpcPeeringCheck:
           test_id: "SDN07-01"
-          labels: ["offtake", "network"]
+          labels: ["iaas", "network", "nv_cloud_ready", "offtake"]
           requires: []
           step: peering_test
         StorageL3RoutingCheck:
@@ -523,7 +523,7 @@ tests:
       checks:
         NetworkResourcesDeletedCheck:
           test_id: "N/A"
-          labels: ["network"]
+          labels: ["iaas", "network", "nv_cloud_ready"]
           requires: []
           description: "Check the network resources created for the run are deleted"
           compose:
