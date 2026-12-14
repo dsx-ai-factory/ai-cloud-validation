@@ -247,11 +247,15 @@ class BmPageSizeCheck(_BareMetalHostAdvisory):
             expected = 4096
         elif arch == "aarch64":
             names = _probe(ssh, "nvidia-smi --query-gpu=name --format=csv,noheader", self.timeout)
-            models = {
-                match.group()
-                for name in parse_gpu_names_csv(names)
-                for match in re.finditer(r"\bGB(?:200|300)\b", name.upper())
-            }
+            gpu_names = parse_gpu_names_csv(names)
+            if not gpu_names:
+                self.set_passed(
+                    f"WARNING: Linux base page size on {platform}: {size} bytes. "
+                    "Platform identification unavailable; cannot determine whether the "
+                    "GB200/GB300 65536-byte recommendation applies."
+                )
+                return
+            models = {match.group() for name in gpu_names for match in re.finditer(r"\bGB(?:200|300)\b", name.upper())}
             if models:
                 platform = "/".join(sorted(models))
                 expected = 65536

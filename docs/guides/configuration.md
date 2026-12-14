@@ -387,17 +387,31 @@ CPU idle states, and Linux base page size. Findings appear in the normal CLI sum
 and local JUnit output without failing the run. The page-size check expects 4 KiB
 on x86-64 and recommends 64 KiB on Grace Blackwell GB200 and GB300.
 
-To confirm which CPU readiness checks a config wires without contacting a host, list its
-validation instances. Run this from the repository root for the standard bare-metal suite,
-or pass a provider config to check the wiring it inherits.
+To list the CPU readiness checks declared directly in the standard bare-metal suite,
+run this from the repository root:
 
 ```bash
 uv run isvctl docs tests -f isvctl/configs/suites/bare_metal.yaml
 ```
 
-Look for `BmCpuGovernorCheck`, `BmCpuIdleStateCheck`, and `BmPageSizeCheck`. These
-checks only read host settings. A check skips if it cannot connect to the host or
-collect enough data to report a finding.
+`isvctl docs tests -f` only lists checks declared directly in the selected file;
+it does not resolve suite imports and cannot confirm inherited provider checks.
+To confirm a provider's inherited checks without executing lifecycle steps or host
+probes, use a dry-run, replacing `<provider-config>` with its YAML path:
+
+```bash
+uv run isvctl test run -f <provider-config> --dry-run --no-upload
+```
+
+Look for `BmCpuGovernorCheck`, `BmCpuIdleStateCheck`, and `BmPageSizeCheck` in the
+resolved plan. Their `[RUN]` or `[SKIP]` status shows whether they are selected and,
+for skipped checks, why. These checks only read host settings. A check skips if it
+cannot connect to the host or collect enough data to report a finding.
+
+On Arm hosts, if `nvidia-smi` fails or returns no GPU names, the page-size check
+reports the observed page size with a "Platform identification unavailable"
+advisory. It cannot determine whether the GB200/GB300 64 KiB recommendation applies;
+the advisory does not fail the run.
 
 The idle-state check discovers states on each online logical CPU and reads their Linux
 `disable` flags. A flag of `0` means the state is enabled and a flag of `1` means it is

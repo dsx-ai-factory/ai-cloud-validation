@@ -22,7 +22,6 @@ from isvtest.validations import bm_cpu_readiness as readiness
         ("aarch64", "65536", "NVIDIA GB300", "on GB300: 65536 bytes"),
         ("aarch64", "4096", "NVIDIA GB300", "Expected 65536 bytes"),
         ("aarch64", "4096", "NVIDIA B300", "No page-size expectation"),
-        ("aarch64", "16384", "", "No page-size expectation"),
     ],
 )
 def test_page_size(monkeypatch: pytest.MonkeyPatch, arch: str, size: str, names: str, expected: str) -> None:
@@ -39,6 +38,36 @@ def test_page_size(monkeypatch: pytest.MonkeyPatch, arch: str, size: str, names:
     assert expected in result["output"]
     assert ("WARNING" in result["output"]) is expected.startswith("Expected ")
     assert probe.call_count == len(outputs)
+
+
+@pytest.mark.parametrize(
+    "gpu_probe",
+    [
+        (127, "", "nvidia-smi unavailable"),
+        (1, "", "NVIDIA driver is not loaded"),
+        (0, "", ""),
+        (0, " \n", ""),
+        TimeoutError(),
+        SSHException(),
+    ],
+    ids=["missing-command", "driver-failure", "empty-output", "blank-output", "timeout", "ssh-error"],
+)
+def test_arm_page_size_platform_unavailable(
+    monkeypatch: pytest.MonkeyPatch, gpu_probe: tuple[int, str, str] | Exception
+) -> None:
+    """Unavailable GPU identification must not hide a potential GB200/GB300 mismatch."""
+    probe = Mock(side_effect=[(0, "4096", ""), (0, "aarch64", ""), gpu_probe])
+    monkeypatch.setattr(readiness, "run_ssh_command", probe)
+
+    result = readiness.BmPageSizeCheck(config={"local": True}).execute()
+
+    assert result["passed"]
+    assert result["output"].startswith("WARNING:")
+    assert "on aarch64: 4096 bytes" in result["output"]
+    assert "Platform identification unavailable" in result["output"]
+    assert "GB200/GB300 65536-byte recommendation" in result["output"]
+    assert "No page-size expectation" not in result["output"]
+    assert probe.call_count == 3
 
 
 @pytest.mark.parametrize("probe_error", [TimeoutError(), SSHException()])
