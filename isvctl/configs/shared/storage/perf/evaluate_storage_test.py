@@ -33,8 +33,9 @@ overrides it for one direction (IOPS likewise). Each direction's best result is 
 its own floor and reported as a percent of it.
 
 From a complete sweep it also selects the best executions per direction, to pass on to a later
-run step: the executions within SELECTION_TOLERANCE of the direction's best bandwidth, lowest p50
-latency first, then fewest threads x IO depth, up to SELECTION_KEEP of them. "next_groups"
+run step: across every node count, the executions within SELECTION_TOLERANCE of the direction's
+best bandwidth, and at or above its MB/s floor when any reaches it; fewest threads x IO depth
+first, then lowest p50 latency, up to SELECTION_KEEP of them. "next_groups"
 holds the top write and top read execution's threads, iodepth and io_sizes as --groups entries
 (one when they agree). The headline's p50 latency is that of the top execution.
 
@@ -90,9 +91,9 @@ BATCH_REPORTS = "reports"
 RESULTS_SCHEMA = "storage-scale-test/filesystem-batch-results"
 # Each floor's unit as shown, and the setting that sets it (isvctl/configs/shared/storage/perf/README.md).
 FLOORS = {"mbps": ("MB/s", "storage_perf_min_mbps"), "iops": ("IOPS", "storage_perf_min_iops")}
-# Selection keeps the executions within this fraction of the best bandwidth (0.5 %),
+# Selection keeps the executions within this fraction of the best bandwidth (2 %),
 # and up to this many.
-SELECTION_TOLERANCE = 0.005
+SELECTION_TOLERANCE = 0.02
 SELECTION_KEEP = 2
 # No floor for either operation, {unit: {op: floor}}: the floors _evaluate judges by default.
 NO_FLOORS = {unit: dict.fromkeys(OPERATIONS, 0.0) for unit in FLOORS}
@@ -235,9 +236,13 @@ def _p50_ms(phase: dict[str, Any]) -> float | None:
     return p50 if p50 > 0 else None
 
 
-def _ranked(executions: list[dict[str, Any]], op: str) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+def _ranked(
+    executions: list[dict[str, Any]], op: str, floor: float = 0.0
+) -> list[tuple[dict[str, Any], dict[str, Any]]]:
     """The selection rule: (execution, *op* phase) pairs within SELECTION_TOLERANCE of the best
-    bandwidth, lowest p50 latency first (a missing one last), then fewest threads x IO depth.
+    bandwidth, and at or above *floor* (MB/s) when any reaches it, so a pick never misses the
+    target when another meets it. Fewest threads x IO depth first, then lowest p50 latency (a
+    missing one last).
 
     Only executions that succeeded with complete results and name their threads, IO depth and
     one IO size (no WRITE,READ pair) count: the next run would otherwise take its defaults.
@@ -256,14 +261,15 @@ def _ranked(executions: list[dict[str, Any]], op: str) -> list[tuple[dict[str, A
         rows += [(execution, p) for p in phases if p.get("phase") == op and _mbps(p) > 0]
     if not rows:
         return []
-    cutoff = max(_mbps(p) for _, p in rows) * (1 - SELECTION_TOLERANCE)
+    best = max(_mbps(p) for _, p in rows)
+    cutoff = max(best * (1 - SELECTION_TOLERANCE), floor if best >= floor else 0.0)
 
     def order(row: tuple[dict[str, Any], dict[str, Any]]) -> tuple[float, float]:
-        """Rank by p50 latency, then threads x IO depth."""
+        """Rank by threads x IO depth, then p50 latency."""
         coordinates = row[0]["coordinates"]
         return (
-            _p50_ms(row[1]) or math.inf,
             _number(coordinates["threads_per_node"]) * _number(coordinates["io_depth"]),
+            _p50_ms(row[1]) or math.inf,
         )
 
     return sorted([r for r in rows if _mbps(r[1]) >= cutoff], key=order)
@@ -283,9 +289,10 @@ def _pick(execution: dict[str, Any], phase: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _best(document: dict[str, Any] | None) -> dict[str, Any]:
+def _best(document: dict[str, Any] | None, mbps_floors: dict[str, float] | None = None) -> dict[str, Any]:
     """Best observed bandwidth and IOPS per operation, unrounded, and the executions the
-    selection rule (_ranked) picks: up to SELECTION_KEEP, the first giving the p50 latency.
+    selection rule (_ranked) picks against *mbps_floors* ({op: floor}): up to SELECTION_KEEP,
+    the first giving the p50 latency.
 
     The floors and the positivity check compare these; only the headline is rounded.
     """
@@ -297,7 +304,8 @@ def _best(document: dict[str, Any] | None) -> dict[str, Any]:
         if not subset:
             continue
         rates = [p.get("elbencho_first") or {} for p in subset]
-        picks = [_pick(execution, phase) for execution, phase in _ranked(executions, op)[:SELECTION_KEEP]]
+        ranked = _ranked(executions, op, (mbps_floors or {}).get(op, 0.0))
+        picks = [_pick(execution, phase) for execution, phase in ranked[:SELECTION_KEEP]]
         out[op] = {
             "samples": len(subset),
             "best_mbps": max(_number(r.get("bytes_per_s")) for r in rates) / 1e6,
@@ -543,7 +551,7 @@ def _evaluate(
 
     *floors* is {unit: {op: floor}} (_floors).
     """
-    best = _best(document)
+    best = _best(document, floors["mbps"])
     error = _results_error(document, best, report_error)
     return _result(run, best, len(_io_executions(document)), error, floors, _group_best(document))
 

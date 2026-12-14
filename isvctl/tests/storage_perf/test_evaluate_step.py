@@ -257,18 +257,21 @@ def _row(mbps: float, p50_ms: float | None, threads: int | None = 1, iodepth: in
     ("rows", "picked"),
     [
         pytest.param(
-            [_row(1000, 9, 4, 8), _row(995.5, 12, 2, 8), _row(994.9, 1), _row(996, 10, 8, 1)],
-            [(4, 8), (8, 1)],
-            id="within-half-a-percent-lowest-p50",
+            [_row(1000, 9, 4, 8), _row(985, 12, 2, 8), _row(979.9, 1), _row(990, 10, 8, 1)],
+            [(8, 1), (2, 8)],
+            id="within-two-percent-fewest-threads-x-iodepth",
         ),
-        pytest.param([_row(1000, 9, 4, 8), _row(995, 1, 2)], [(2, 1), (4, 8)], id="exactly-at-the-cutoff-kept"),
+        pytest.param([_row(1000, 9, 4, 8), _row(980, 9, 2)], [(2, 1), (4, 8)], id="exactly-at-the-cutoff-kept"),
         pytest.param(
-            [_row(1000, 9, 8, 8), _row(999, 9, 2, 4), _row(998, 9, 4, 4)],
-            [(2, 4), (4, 4)],
-            id="tie-fewest-threads-x-iodepth",
+            [_row(1000, 9, 8, 8), _row(999, 5, 2, 4), _row(998, 3, 4, 2)],
+            [(4, 2), (2, 4)],
+            id="tie-lowest-p50",
         ),
         pytest.param([_row(1000, 9, 4, 8), _row(900, 1)], [(4, 8)], id="one-survivor"),
-        pytest.param([_row(1000, None, 2), _row(999, 9, 4)], [(4, 1), (2, 1)], id="no-p50-ranks-last"),
+        pytest.param(
+            [_row(800, 2, 2, nodes=8), _row(1000, 9, 4, 8, nodes=4)], [(4, 8)], id="roll-off-best-at-fewer-nodes"
+        ),
+        pytest.param([_row(1000, None, 2, 2), _row(999, 9, 4)], [(4, 1), (2, 2)], id="no-p50-ranks-last"),
         pytest.param(
             [_row(2000, 1, 8, ledger_state="failed"), _row(2000, 1, 4, result_state="partial"), _row(1000, 9, 2)],
             [(2, 1)],
@@ -289,16 +292,44 @@ def _row(mbps: float, p50_ms: float | None, threads: int | None = 1, iodepth: in
 def test_the_selection_picks_the_best_write_executions(
     rows: list[dict[str, Any]], picked: list[tuple[int, int]]
 ) -> None:
-    """Complete executions within 0.5 % of the best bandwidth (at or above max x 0.995), lowest
-    p50 first, then fewest threads x IO depth, up to 2.
+    """Complete executions within 2 % of the best bandwidth (at or above max x 0.98), fewest
+    threads x IO depth first, then lowest p50, up to 2.
 
-    A row just below the cutoff is left out even with the lowest p50 (994.9 against 995.0), as is
-    one that failed, is incomplete, does not name its threads, IO depth or IO size (the next run
+    A row just below the cutoff is left out even with the fewest threads (979.9 against 980.0), as
+    is one that failed, is incomplete, does not name its threads, IO depth or IO size (the next run
     would otherwise take its defaults), or ran a WRITE,READ size pair.
     """
     picks = EVALUATE._best(document(*rows))["write"]["picks"]
 
     assert [(s["threads"], s["iodepth"]) for s in picks] == picked
+
+
+@pytest.mark.parametrize(
+    ("floor", "picked"),
+    [
+        pytest.param(985.0, [(4, 2), (4, 8)], id="some-meet-the-target-the-rest-are-left-out"),
+        pytest.param(2000.0, [(1, 1), (4, 2)], id="none-meet-the-target-2-percent-rule-only"),
+        pytest.param(0.0, [(1, 1), (4, 2)], id="no-target"),
+    ],
+)
+def test_the_selection_never_picks_a_miss_over_a_pass(floor: float, picked: list[tuple[int, int]]) -> None:
+    """When any execution meets the direction's MB/s floor, only those are picked, even when one
+    below it within 2 % has fewer threads x IO depth; when none does, the 2 % rule alone applies.
+    """
+    rows = [_row(1000, 9, 4, 8), _row(990, 5, 4, 2), _row(982, 3, 1, 1)]
+
+    picks = EVALUATE._best(document(*rows), {"write": floor})["write"]["picks"]
+
+    assert [(s["threads"], s["iodepth"]) for s in picks] == picked
+
+
+def test_the_evaluate_step_selects_against_its_mbps_floors() -> None:
+    """_evaluate passes each direction's MB/s floor to the selection."""
+    rows = [_row(1000, 9, 4, 8), _row(982, 3, 1, 1)]
+
+    out = EVALUATE._evaluate(RUN_OK, document(*rows), _floors(min_write_mbps=990))
+
+    assert [(s["threads"], s["iodepth"]) for s in out["selection"]["write"]] == [(4, 8)]
 
 
 def test_the_headline_latency_is_the_selected_executions() -> None:

@@ -208,14 +208,15 @@ under `groups`, and `results_present` summarises each group separately.
 
 ### Selection
 
-From a complete sweep, the evaluate step picks up to two executions per direction:
-those within 0.5 % of the best MB/s, lowest p50 latency first, then fewest threads x
-IO depth. Only executions that succeeded with complete results and a single IO size
-count. It reports them under `selection`, and the top write and top read as
-`next_groups` (`threads`, `iodepth`, `io_sizes`; one entry when they agree), for a
-later run step's `--groups`. A batch's selection pools all its groups by MB/s;
-per-group and IOPS selection come with the random IOPS sections. An incomplete sweep
-reports neither, so isvctl skips a step that uses them.
+From a complete sweep, the evaluate step picks up to two executions per direction,
+across every node count: those within 2 % of the best MB/s and, when any reaches it, at
+or above that direction's MB/s floor, so a pick never misses the target when another
+meets it. Fewest threads x IO depth first, then lowest p50 latency. Only executions
+that succeeded with complete results and a single IO size count. It reports them under
+`selection`, and the top write and top read as `next_groups` (`threads`, `iodepth`,
+`io_sizes`; one entry when they agree), for a later run step's `--groups`. A batch's
+selection pools all its groups by MB/s. An incomplete sweep reports neither, so isvctl
+skips a step that uses them.
 
 ### Time limits
 
