@@ -26,8 +26,17 @@ on the teardown step's own output.
 Headline rates are elbencho's [first] figures, the ones storage-scale-test's own reports use.
 
 The floors (--min-mbps, --min-iops) default to 0, meaning no floor, as does an empty value:
-that floor test then only reports the measured numbers. A provider sets them to its own expectations. Bandwidth is judged on the slower of the best
-write and best read results, IOPS likewise.
+that floor test then only reports the measured numbers. A provider sets them to its own
+expectations.
+--min-mbps sets the bandwidth floor of both write and read; --min-write-mbps or --min-read-mbps
+overrides it for one direction (IOPS likewise). Each direction's best result is judged against
+its own floor and reported as a percent of it.
+
+From a complete sweep it also selects the best executions per direction, to pass on to a later
+run step: the executions within SELECTION_TOLERANCE of the direction's best bandwidth, lowest p50
+latency first, then fewest threads x IO depth, up to SELECTION_KEEP of them. "next_groups"
+holds the top write and top read execution's threads, iodepth and io_sizes as --groups entries
+(one when they agree). The headline's p50 latency is that of the top execution.
 
 Usage:
     python evaluate_storage_test.py [--scale-test-base /path/to/storage-scale-test] \\
@@ -39,17 +48,23 @@ Output JSON:
     "platform": "storage",
     "test_name": "evaluate_storage_test",
     "headline": {
-        "write": {"samples": 2, "best_mbps": 180.2, "best_iops": 171.0, "min_avg_latency_ms": 5.1},
-        "read": {"samples": 2, "best_mbps": 240.5, "best_iops": 229.0, "min_avg_latency_ms": 4.2}
+        "write": {"samples": 2, "best_mbps": 180.2, "best_iops": 171.0, "p50_latency_ms": 5.1},
+        "read": {"samples": 2, "best_mbps": 240.5, "best_iops": 229.0, "p50_latency_ms": 4.2}
     },
+    "selection": {
+        "write": [{"threads": 2, "iodepth": 1, "io_size": "1M", "nodes": 1, "mbps": 180.2, "p50_latency_ms": 5.1}],
+        "read": [{"threads": 2, "iodepth": 1, "io_size": "1M", "nodes": 1, "mbps": 240.5, "p50_latency_ms": 4.2}]
+    },
+    "next_groups": [{"threads": 2, "iodepth": 1, "io_sizes": "1M"}],
     "tests": {
         "sweep_completed": {"passed": true, "message": "SUCCESS, 2/2 executions"},
         "results_present": {"passed": true, "message": "2 executions complete: write 180.2 MB/s, ..."},
-        "bandwidth_meets_min": {"passed": true, "message": "180.2 MB/s >= floor 100.0 MB/s (write ..., read ...)"},
-        "iops_meets_min": {"passed": true, "message": "no floor set (storage_perf_min_iops); 171.0 IOPS measured (write ..., read ...)"}
+        "bandwidth_meets_min": {"passed": true, "message": "write 180.2 MB/s = 180 % of floor 100.0 MB/s, read ..."},
+        "iops_meets_min": {"passed": true, "message": "no floor set (storage_perf_min_iops); write 171.0 IOPS, read 229.0 IOPS"}
     }
 }
 A failed test has "passed": false and an "error" saying why; a failed run adds a top-level "error".
+"selection" and "next_groups" are left out unless results_present passes.
 """
 
 from __future__ import annotations
@@ -75,6 +90,12 @@ BATCH_REPORTS = "reports"
 RESULTS_SCHEMA = "storage-scale-test/filesystem-batch-results"
 # Each floor's unit as shown, and the setting that sets it (isvctl/configs/shared/storage/perf/README.md).
 FLOORS = {"mbps": ("MB/s", "storage_perf_min_mbps"), "iops": ("IOPS", "storage_perf_min_iops")}
+# Selection keeps the executions within this fraction of the best bandwidth (0.5 %),
+# and up to this many.
+SELECTION_TOLERANCE = 0.005
+SELECTION_KEEP = 2
+# No floor for either operation, {unit: {op: floor}}: the floors _evaluate judges by default.
+NO_FLOORS = {unit: dict.fromkeys(OPERATIONS, 0.0) for unit in FLOORS}
 # The extractor's default limit: EXTRACT_S_PER_CELL per cell of the sweep, at least
 # EXTRACT_FLOOR_S. It takes about 1 s per cell, plus setting up its Python environment the
 # first time it runs.
@@ -95,6 +116,14 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--min-mbps", type=_floor, default=0.0, help="Bandwidth floor in MB/s (0 or empty = none, report only)"
     )
     parser.add_argument("--min-iops", type=_floor, default=0.0, help="IOPS floor (0 or empty = none, report only)")
+    for op in OPERATIONS:
+        for unit, (label, _) in FLOORS.items():
+            parser.add_argument(
+                f"--min-{op}-{unit}",
+                type=_direction_floor,
+                default=None,
+                help=f"{op.capitalize()} {label} floor, overriding --min-{unit} (empty = take --min-{unit})",
+            )
     parser.add_argument(
         "--extract-timeout",
         type=int,
@@ -105,7 +134,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def _floor(value: str) -> float:
-    """A floor argument: a finite number, or empty for none (0)."""
+    """A floor argument: a finite number, 0 or more, or empty for none (0)."""
     if not value.strip():
         return 0.0
     try:
@@ -114,7 +143,14 @@ def _floor(value: str) -> float:
         raise argparse.ArgumentTypeError(f"{value!r} is not a number") from None
     if not math.isfinite(floor):
         raise argparse.ArgumentTypeError(f"{value!r} is not a finite number")
+    if floor < 0:
+        raise argparse.ArgumentTypeError(f"{value!r} is negative; give 0 or more")
     return floor
+
+
+def _direction_floor(value: str) -> float | None:
+    """A per-direction floor argument: as _floor, but empty is unset (None), not 0."""
+    return _floor(value) if value.strip() else None
 
 
 def _extract_timeout(extract_timeout: int, run: dict[str, Any]) -> int:
@@ -126,14 +162,14 @@ def _extract_timeout(extract_timeout: int, run: dict[str, Any]) -> int:
     return max(EXTRACT_FLOOR_S, EXTRACT_S_PER_CELL * cells)
 
 
-def _demo_result(min_mbps: float, min_iops: float) -> dict[str, Any]:
+def _demo_result(floors: dict[str, dict[str, float]]) -> dict[str, Any]:
     """Return the demo-mode (ISVCTL_DEMO_MODE=1) dummy-success result, judged like a real one."""
     run = {"success": True, "state": TERMINAL_OK, "executions": {"total": 2, "succeeded": 2, "failed": 0}}
     best = {
-        "write": {"samples": 2, "best_mbps": 180.0, "best_iops": 170.0, "min_avg_latency_ms": 5.0},
-        "read": {"samples": 2, "best_mbps": 240.0, "best_iops": 230.0, "min_avg_latency_ms": 4.0},
+        "write": {"samples": 2, "best_mbps": 180.0, "best_iops": 170.0, "p50_latency_ms": 5.0},
+        "read": {"samples": 2, "best_mbps": 240.0, "best_iops": 230.0, "p50_latency_ms": 4.0},
     }
-    return _result(run, best, 2, None, min_mbps, min_iops)
+    return _result(run, best, 2, None, floors)
 
 
 def _number(value: Any) -> float:
@@ -188,25 +224,86 @@ def _executions(document: dict[str, Any] | None) -> list[dict[str, Any]]:
     return [e for e in (document or {}).get("executions") or [] if isinstance(e, dict)]
 
 
+def _mbps(phase: dict[str, Any]) -> float:
+    """A phase's elbencho [first] bandwidth in MB/s."""
+    return _number((phase.get("elbencho_first") or {}).get("bytes_per_s")) / 1e6
+
+
+def _p50_ms(phase: dict[str, Any]) -> float | None:
+    """A phase's median latency in ms; None when it is missing."""
+    p50 = _number((phase.get("latency_us") or {}).get("p50")) / 1000
+    return p50 if p50 > 0 else None
+
+
+def _ranked(executions: list[dict[str, Any]], op: str) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    """The selection rule: (execution, *op* phase) pairs within SELECTION_TOLERANCE of the best
+    bandwidth, lowest p50 latency first (a missing one last), then fewest threads x IO depth.
+
+    Only executions that succeeded with complete results and name their threads, IO depth and
+    one IO size (no WRITE,READ pair) count: the next run would otherwise take its defaults.
+    """
+    rows = []
+    for execution in executions:
+        coordinates = execution.get("coordinates") or {}
+        if (
+            execution.get("ledger_state") != "success"
+            or execution.get("result_state") != "complete"
+            or any(coordinates.get(key) is None for key in ("threads_per_node", "io_depth", "io_size_spec"))
+            or "," in str(coordinates["io_size_spec"])
+        ):
+            continue
+        phases = (execution.get("results") or {}).get("phases") or []
+        rows += [(execution, p) for p in phases if p.get("phase") == op and _mbps(p) > 0]
+    if not rows:
+        return []
+    cutoff = max(_mbps(p) for _, p in rows) * (1 - SELECTION_TOLERANCE)
+
+    def order(row: tuple[dict[str, Any], dict[str, Any]]) -> tuple[float, float]:
+        """Rank by p50 latency, then threads x IO depth."""
+        coordinates = row[0]["coordinates"]
+        return (
+            _p50_ms(row[1]) or math.inf,
+            _number(coordinates["threads_per_node"]) * _number(coordinates["io_depth"]),
+        )
+
+    return sorted([r for r in rows if _mbps(r[1]) >= cutoff], key=order)
+
+
+def _pick(execution: dict[str, Any], phase: dict[str, Any]) -> dict[str, Any]:
+    """A selected execution as reported: its configuration, bandwidth and p50 latency."""
+    coordinates = execution["coordinates"]
+    p50 = _p50_ms(phase)
+    return {
+        "threads": coordinates["threads_per_node"],
+        "iodepth": coordinates["io_depth"],
+        "io_size": coordinates["io_size_spec"],
+        "nodes": coordinates.get("nodes"),
+        "mbps": round(_mbps(phase), 1),
+        "p50_latency_ms": None if p50 is None else round(p50, 3),
+    }
+
+
 def _best(document: dict[str, Any] | None) -> dict[str, Any]:
-    """Best observed bandwidth and IOPS, and lowest average latency, per operation, unrounded.
+    """Best observed bandwidth and IOPS per operation, unrounded, and the executions the
+    selection rule (_ranked) picks: up to SELECTION_KEEP, the first giving the p50 latency.
 
     The floors and the positivity check compare these; only the headline is rounded.
     """
-    phases = [p for e in _io_executions(document) for p in (e.get("results") or {}).get("phases") or []]
+    executions = _io_executions(document)
+    phases = [p for e in executions for p in (e.get("results") or {}).get("phases") or []]
     out: dict[str, Any] = {}
     for op in OPERATIONS:
         subset = [p for p in phases if p.get("phase") == op]
         if not subset:
             continue
         rates = [p.get("elbencho_first") or {} for p in subset]
-        latencies = [_number((p.get("latency_us") or {}).get("avg")) / 1000 for p in subset]
-        latencies = [lat for lat in latencies if lat > 0]
+        picks = [_pick(execution, phase) for execution, phase in _ranked(executions, op)[:SELECTION_KEEP]]
         out[op] = {
             "samples": len(subset),
             "best_mbps": max(_number(r.get("bytes_per_s")) for r in rates) / 1e6,
             "best_iops": max(_number(r.get("ops_per_s")) for r in rates),
-            "min_avg_latency_ms": min(latencies) if latencies else None,
+            "p50_latency_ms": picks[0]["p50_latency_ms"] if picks else None,
+            "picks": picks,
         }
     return out
 
@@ -218,7 +315,7 @@ def _headline(best: dict[str, Any]) -> dict[str, Any]:
             "samples": n["samples"],
             "best_mbps": round(n["best_mbps"], 1),
             "best_iops": round(n["best_iops"], 1),
-            "min_avg_latency_ms": None if n["min_avg_latency_ms"] is None else round(n["min_avg_latency_ms"], 3),
+            "p50_latency_ms": None if n["p50_latency_ms"] is None else round(n["p50_latency_ms"], 3),
         }
         for op, n in best.items()
     }
@@ -251,24 +348,33 @@ def _per_operation(headline: dict[str, Any], unit: str) -> str:
     return ", ".join(f"{op} {numbers[f'best_{unit}']} {label}" for op, numbers in headline.items())
 
 
-def _floor_test(measured: float | None, floor: float, unit: str, headline: dict[str, Any]) -> dict[str, Any]:
-    """Compare the slower operation's best rate with its floor.
+def _floor_test(best: dict[str, Any], floors: dict[str, float], unit: str) -> dict[str, Any]:
+    """Compare each operation's best rate in *unit* with its floor (*floors*: {op: floor}).
 
-    With no measurement it fails rather than passing vacuously; with no floor (0) it only
-    reports what was measured.
+    With either operation unmeasured it fails rather than passing vacuously; with no floor (0) for
+    either operation it only reports what was measured.
     """
-    if measured is None:
+    if any(op not in best for op in OPERATIONS):
         return {"passed": False, "error": "no measurement to compare"}
     label, setting = FLOORS[unit]
-    if floor == 0:
-        message = f"no floor set ({setting}); {round(measured, 1)} {label} measured ({_per_operation(headline, unit)})"
+    if not any(floors.values()):
+        message = f"no floor set ({setting}); {_per_operation(_headline(best), unit)}"
         return {"passed": True, "message": message}
-    passed = measured >= floor
-    # Shown to 0.1, or to as many digits as it takes to agree with the verdict (99.96 < 100).
-    shown = next((round(measured, d) for d in range(1, 7) if (round(measured, d) >= floor) == passed), measured)
-    if not passed:
-        return {"passed": False, "error": f"{shown} {label} < floor {floor} {label}"}
-    return {"passed": True, "message": f"{shown} {label} >= floor {floor} {label} ({_per_operation(headline, unit)})"}
+    met, missed = [], []
+    for op in OPERATIONS:
+        measured, floor = best[op][f"best_{unit}"], floors[op]
+        if not floor:
+            met.append(f"{op} {round(measured, 1)} {label}, no floor")
+            continue
+        passed = measured >= floor
+        # Shown to 0.1, or to as many digits as it takes to agree with the verdict (99.96 < 100);
+        # the percent is truncated, so it is below 100 exactly when the floor is missed.
+        shown = next((round(measured, d) for d in range(1, 7) if (round(measured, d) >= floor) == passed), measured)
+        text = f"{op} {shown} {label} = {int(100 * measured / floor)} % of floor {floor} {label}"
+        (met if passed else missed).append(text)
+    if missed:
+        return {"passed": False, "error": "below floor: " + ", ".join(missed)}
+    return {"passed": True, "message": ", ".join(met)}
 
 
 def _results_error(document: dict[str, Any] | None, best: dict[str, Any], report_error: str | None) -> str | None:
@@ -303,36 +409,33 @@ def _sweep_completed(run: dict[str, Any]) -> dict[str, Any]:
 
 
 def _summary(headline: dict[str, Any]) -> str:
-    """Each operation's headline numbers, e.g. ``write 180.2 MB/s, 170.0 IOPS, 5.0 ms avg latency``."""
+    """Each operation's headline numbers.
+
+    For example ``write 180.2 MB/s, 170.0 IOPS, 5.0 ms p50 latency``.
+    """
     return "; ".join(
-        f"{op} {n['best_mbps']} MB/s, {n['best_iops']} IOPS, {n['min_avg_latency_ms']} ms avg latency"
+        f"{op} {n['best_mbps']} MB/s, {n['best_iops']} IOPS, {n['p50_latency_ms']} ms p50 latency"
         for op, n in headline.items()
     )
 
 
-def _slowest(best: dict[str, Any] | None, unit: str) -> float | None:
-    """The slower operation's best rate in *unit* (mbps or iops); None unless both operations have one."""
-    if not best or any(op not in best for op in OPERATIONS):
-        return None
-    return min(best[op][f"best_{unit}"] for op in OPERATIONS)
-
-
 def _floors_test(
-    unit: str, floor: float, best: dict[str, Any] | None, groups: dict[str, Any], group_floors: dict[str, Any]
+    unit: str, floors: dict[str, float], best: dict[str, Any], groups: dict[str, Any], group_floors: dict[str, Any]
 ) -> dict[str, Any]:
-    """The floor test for *unit*: the sweep-wide floor, then each batch group's own floor.
+    """The floor test for *unit*: the sweep-wide floors ({op: floor}), then each batch group's own.
 
-    The sweep-wide floor judges the best numbers of the whole sweep (across every group of a
-    batch); a group's floor (min_mbps or min_iops in --groups) judges that group's numbers only,
-    so a batch passes a floor only when every group that sets one meets it. When groups set
-    floors for *unit* and the sweep-wide floor is 0 (none), only the group verdicts are reported.
+    The sweep-wide floors judge the best numbers of the whole sweep (across every group of a
+    batch); a group's floor (min_mbps or min_iops in --groups, for both operations) judges that
+    group's numbers only, so a batch passes a floor only when every group that sets one meets it.
+    When groups set floors for *unit* and the sweep-wide ones are 0 (none), only the group
+    verdicts are reported.
     """
     tests = []
-    if floor or not any(unit in floors for floors in group_floors.values()):
-        tests.append(_floor_test(_slowest(best, unit), floor, unit, _headline(best or {})))
-    for gid, floors in sorted(group_floors.items()):
-        if unit in floors:
-            test = _floor_test(_slowest(groups.get(gid), unit), floors[unit], unit, _headline(groups.get(gid) or {}))
+    if any(floors.values()) or not any(unit in own for own in group_floors.values()):
+        tests.append(_floor_test(best, floors, unit))
+    for gid, own in sorted(group_floors.items()):
+        if unit in own:
+            test = _floor_test(groups.get(gid) or {}, own[unit], unit)
             tests.append({k: f"group {gid}: {v}" if k in ("message", "error") else v for k, v in test.items()})
     if len(tests) == 1:
         return tests[0]
@@ -341,14 +444,27 @@ def _floors_test(
     return {"passed": True, "message": text} if passed else {"passed": False, "error": text}
 
 
-def _group_floors(run: dict[str, Any]) -> dict[str, dict[str, float]]:
-    """Each batch group's own floors, by group ID, from the run step's ``groups``: {gid: {unit: floor}}."""
-    found: dict[str, dict[str, float]] = {}
+def _floors(settings: dict[str, Any]) -> dict[str, dict[str, float]]:
+    """Each unit's floor per operation, {unit: {op: floor}}: min_write_mbps and the like when set
+    (not None), else min_mbps or min_iops for both operations."""
+    return {
+        unit: {
+            op: settings[f"min_{unit}"] if settings.get(f"min_{op}_{unit}") is None else settings[f"min_{op}_{unit}"]
+            for op in OPERATIONS
+        }
+        for unit in FLOORS
+    }
+
+
+def _group_floors(run: dict[str, Any]) -> dict[str, dict[str, dict[str, float]]]:
+    """Each batch group's own floors, by group ID, from the run step's ``groups``: its min_mbps
+    and min_iops, for both operations: {gid: {unit: {op: floor}}}."""
+    found: dict[str, dict[str, dict[str, float]]] = {}
     for group in run.get("groups") or []:
         if not isinstance(group, dict) or not group.get("group_id"):
             continue
         floors = {
-            unit: float(group[setting])
+            unit: dict.fromkeys(OPERATIONS, float(group[setting]))
             for unit, setting in (("mbps", "min_mbps"), ("iops", "min_iops"))
             if isinstance(group.get(setting), (int, float)) and not isinstance(group.get(setting), bool)
         }
@@ -362,8 +478,7 @@ def _result(
     best: dict[str, Any],
     executions: int,
     results_error: str | None,
-    min_mbps: float,
-    min_iops: float,
+    floors: dict[str, dict[str, float]],
     groups: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build the step result from the run step's output and the best numbers of *executions* executions.
@@ -372,6 +487,8 @@ def _result(
     ``groups``) is reported and summarised per group, since a headline across groups mixes
     workloads. The floors judge whatever results there are, even when some are missing
     (results_present fails then): a group that ran still meets or misses its own floor.
+    *floors* is {unit: {op: floor}}. The selection (_best's picks) is reported, with the
+    next_groups it gives, only when the results are complete.
     """
     headline = _headline(best)
     groups = groups or {}
@@ -389,8 +506,8 @@ def _result(
     tests = {
         "sweep_completed": _sweep_completed(run),
         "results_present": results_present,
-        "bandwidth_meets_min": _floors_test("mbps", min_mbps, best, groups, group_floors),
-        "iops_meets_min": _floors_test("iops", min_iops, best, groups, group_floors),
+        "bandwidth_meets_min": _floors_test("mbps", floors["mbps"], best, groups, group_floors),
+        "iops_meets_min": _floors_test("iops", floors["iops"], best, groups, group_floors),
     }
     result: dict[str, Any] = {
         "success": all(t["passed"] for t in tests.values()),
@@ -401,6 +518,15 @@ def _result(
     }
     if batch:
         result["groups"] = {gid: _headline(b) for gid, b in sorted(groups.items())}
+    if not results_error and all(best[op].get("picks") for op in OPERATIONS):
+        result["selection"] = {op: best[op]["picks"] for op in OPERATIONS}
+        # The top write and top read configuration, as --groups entries for the next run step.
+        result["next_groups"] = []
+        for op in OPERATIONS:
+            top = best[op]["picks"][0]
+            group = {"threads": top["threads"], "iodepth": top["iodepth"], "io_sizes": top["io_size"]}
+            if group not in result["next_groups"]:
+                result["next_groups"].append(group)
     if not result["success"]:
         failed = ", ".join(name for name, test in tests.items() if not test["passed"])
         result["error"] = f"failed: {failed}; investigate {run.get('results_dir') or 'the run step log'}"
@@ -410,14 +536,16 @@ def _result(
 def _evaluate(
     run: dict[str, Any],
     document: dict[str, Any] | None,
-    min_mbps: float,
-    min_iops: float,
+    floors: dict[str, dict[str, float]] = NO_FLOORS,
     report_error: str | None = None,
 ) -> dict[str, Any]:
-    """Build the evaluation result from the run step's output and the results document."""
+    """Build the evaluation result from the run step's output and the results document.
+
+    *floors* is {unit: {op: floor}} (_floors).
+    """
     best = _best(document)
     error = _results_error(document, best, report_error)
-    return _result(run, best, len(_io_executions(document)), error, min_mbps, min_iops, _group_best(document))
+    return _result(run, best, len(_io_executions(document)), error, floors, _group_best(document))
 
 
 def _group_best(document: dict[str, Any] | None) -> dict[str, Any]:
@@ -432,7 +560,7 @@ def main(argv: list[str] | None = None) -> int:
     """Evaluate the sweep and print the step result."""
     args = _parse_args(argv)
     if sst.DEMO_MODE:
-        return sst.emit(_demo_result(args.min_mbps, args.min_iops))
+        return sst.emit(_demo_result(_floors(vars(args))))
     failure = {"success": False, "platform": "storage", "test_name": "evaluate_storage_test"}
     try:
         run = json.loads(args.run or "{}")
@@ -466,7 +594,7 @@ def main(argv: list[str] | None = None) -> int:
             document, report_error = None, str(exc)
         finally:
             restore()
-    return sst.emit(_evaluate(run, document, args.min_mbps, args.min_iops, report_error))
+    return sst.emit(_evaluate(run, document, _floors(vars(args)), report_error))
 
 
 if __name__ == "__main__":

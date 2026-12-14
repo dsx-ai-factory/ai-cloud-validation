@@ -1878,8 +1878,29 @@ OUTPUT_SCHEMAS: dict[str, dict[str, Any]] = {
                         "samples": {"type": "integer", "minimum": 0},
                         "best_mbps": {"type": "number"},
                         "best_iops": {"type": "number"},
-                        "min_avg_latency_ms": {"type": ["number", "null"]},
+                        "p50_latency_ms": {"type": ["number", "null"]},
                     },
+                },
+            },
+            "selection": {
+                "type": "object",
+                "description": "Per operation, the best executions of a complete sweep (up to 2): threads, iodepth, io_size, nodes, mbps, p50_latency_ms",
+                "additionalProperties": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+            },
+            "next_groups": {
+                "type": "array",
+                "description": "The top write and top read configuration as --groups entries for a later run step",
+                "minItems": 1,
+                "maxItems": 2,
+                "items": {
+                    "type": "object",
+                    "required": ["threads", "iodepth", "io_sizes"],
+                    "properties": {
+                        "threads": {"type": "integer"},
+                        "iodepth": {"type": "integer"},
+                        "io_sizes": {"type": "string"},
+                    },
+                    "additionalProperties": False,
                 },
             },
             "tests": {

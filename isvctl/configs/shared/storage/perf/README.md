@@ -81,12 +81,13 @@ check that the sweep was released, which happens in teardown, a later phase.
 | `StoragePerfSweepReleasedCheck` | `N/A` (teardown) | `release_storage_test` | No sweep still holds cluster resources |
 
 Each subtest carries `evaluate_storage_test`'s message for it, with the measured
-numbers: for example `bandwidth_meets_min: 7123.0 MB/s >= floor 5000.0 MB/s (write
-7123.0 MB/s, read 7628.4 MB/s)`, or, below a floor, `7123.0 MB/s < floor 100000.0 MB/s`.
+numbers, each as a percent of its floor: for example `bandwidth_meets_min: write 7000.0 MB/s
+= 140 % of floor 5000.0 MB/s, read 7500.0 MB/s = 150 % of floor 5000.0 MB/s`, or, below a
+floor, `below floor: write 7000.0 MB/s = 70 % of floor 10000.0 MB/s`.
 With no floor the subtest passes and only reports the numbers: `no floor set
-(storage_perf_min_mbps); 7123.0 MB/s measured (write 7123.0 MB/s, read 7628.4 MB/s)`. The
+(storage_perf_min_mbps); write 7000.0 MB/s, read 7500.0 MB/s`. The
 check's own message repeats the headline (`Sweep completed; 2 executions complete:
-write ... MB/s, ... IOPS, ... ms avg latency; read ...`). The full numbers are in the
+write ... MB/s, ... IOPS, ... ms p50 latency; read ...`). The full numbers are in the
 sweep directory's `report.txt` and `results.json`. On a failure the summary names the
 failed subtests and why.
 
@@ -188,18 +189,33 @@ cluster.
 ### Floors
 
 `evaluate_storage_test` reports a headline per operation: the best bandwidth
-(MB/s, 10^6 bytes) and IOPS across the sweep's cells, and the lowest average
-latency. The floor checks compare the slower operation's best result with
-`storage_perf_min_mbps` and `storage_perf_min_iops`. A floor of `0` is no floor: that check
-passes and only reports the numbers. Set floors from your own expectations for the sweep you configure: a
-small random IO size gives far higher IOPS and far lower bandwidth than 1M.
+(MB/s, 10^6 bytes) and IOPS across the sweep's cells, and the p50 latency of the top
+[selected](#selection) execution (null when none qualifies). The floor checks compare
+each operation's best result with its floor, as a percent of it. `storage_perf_min_mbps`
+and `storage_perf_min_iops` set the floor of both write and read; the evaluate step's
+`--min-write-mbps`, `--min-read-mbps`, `--min-write-iops` and `--min-read-iops` override
+it for one direction (the `storage-perf` overlay sets only the shared two). A floor of
+`0` is no floor: that check passes and only reports the numbers. Set floors from your
+own expectations for the sweep you configure: a small random IO size gives far higher
+IOPS and far lower bandwidth than 1M.
 
 In a batch, `storage_perf_min_mbps` and `storage_perf_min_iops` judge the best numbers across all
 groups, which can come from different groups (one group's MB/s, another's IOPS).
 To judge each workload on its own, give the group its own `min_mbps` or `min_iops`
-(see [Batches](#batches)): the floor check then also needs that group's slower
-operation to meet it. The evaluate step's output reports each group's headline
+(see [Batches](#batches)): the floor check then also needs that group's write and
+read to meet it. The evaluate step's output reports each group's headline
 under `groups`, and `results_present` summarises each group separately.
+
+### Selection
+
+From a complete sweep, the evaluate step picks up to two executions per direction:
+those within 0.5 % of the best MB/s, lowest p50 latency first, then fewest threads x
+IO depth. Only executions that succeeded with complete results and a single IO size
+count. It reports them under `selection`, and the top write and top read as
+`next_groups` (`threads`, `iodepth`, `io_sizes`; one entry when they agree), for a
+later run step's `--groups`. A batch's selection pools all its groups by MB/s;
+per-group and IOPS selection come with the random IOPS sections. An incomplete sweep
+reports neither, so isvctl skips a step that uses them.
 
 ### Time limits
 

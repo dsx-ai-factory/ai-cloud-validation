@@ -25,6 +25,7 @@ import pytest
 
 from .conftest import (
     EVALUATE,
+    RUN,
     RUN_OK,
     SST,
     FakeLauncher,
@@ -39,24 +40,29 @@ from .conftest import (
 # --- Judging a document ---
 
 
+def _floors(min_mbps: float = 0.0, min_iops: float = 0.0, **direction: float | None) -> dict[str, dict[str, float]]:
+    """The floors --min-mbps, --min-iops and the per-direction flags (min_read_mbps=...) give."""
+    return EVALUATE._floors({"min_mbps": min_mbps, "min_iops": min_iops, **direction})
+
+
 def test_evaluate_reports_a_floor_of_zero_with_the_numbers() -> None:
     """A floor of 0 is no floor: its test passes and says what was measured."""
-    out = EVALUATE._evaluate(RUN_OK, document(), 0.0, 0.0)
+    out = EVALUATE._evaluate(RUN_OK, document())
 
     assert out["success"] is True
     assert out["headline"]["write"]["best_mbps"] == 104.9
-    assert out["headline"]["read"]["min_avg_latency_ms"] == 4.0
+    assert out["headline"]["read"]["p50_latency_ms"] == 4.0
     assert out["tests"]["results_present"] == {
         "passed": True,
-        "message": "1 execution complete: write 104.9 MB/s, 200.0 IOPS, 5.0 ms avg latency; "
-        "read 157.3 MB/s, 300.0 IOPS, 4.0 ms avg latency",
+        "message": "1 execution complete: write 104.9 MB/s, 200.0 IOPS, 5.0 ms p50 latency; "
+        "read 157.3 MB/s, 300.0 IOPS, 4.0 ms p50 latency",
     }
     assert out["tests"]["bandwidth_meets_min"] == {
         "passed": True,
-        "message": "no floor set (storage_perf_min_mbps); 104.9 MB/s measured (write 104.9 MB/s, read 157.3 MB/s)",
+        "message": "no floor set (storage_perf_min_mbps); write 104.9 MB/s, read 157.3 MB/s",
     }
     assert out["tests"]["iops_meets_min"]["message"] == (
-        "no floor set (storage_perf_min_iops); 200.0 IOPS measured (write 200.0 IOPS, read 300.0 IOPS)"
+        "no floor set (storage_perf_min_iops); write 200.0 IOPS, read 300.0 IOPS"
     )
     assert_schema("evaluate_storage_test", out)
 
@@ -75,21 +81,24 @@ def test_evaluate_reports_a_floor_of_zero_with_the_numbers() -> None:
 )
 def test_evaluate_reports_whether_the_run_completed_the_sweep(run: dict[str, Any], expected: dict[str, Any]) -> None:
     """sweep_completed passes only for a run step that succeeded with state SUCCESS, and fails the step otherwise."""
-    out = EVALUATE._evaluate(run, document(), 0.0, 0.0)
+    out = EVALUATE._evaluate(run, document())
 
     assert out["tests"]["sweep_completed"] == expected
     assert out["success"] is expected["passed"]
 
 
 def test_evaluate_enforces_a_configured_floor() -> None:
-    """A floor above the slower operation fails the bandwidth test only."""
-    out = EVALUATE._evaluate(RUN_OK, document(), 120.0, 150.0)
+    """A floor above the write result fails the bandwidth test only."""
+    out = EVALUATE._evaluate(RUN_OK, document(), _floors(120.0, 150.0))
 
     assert out["success"] is False
-    assert out["tests"]["bandwidth_meets_min"] == {"passed": False, "error": "104.9 MB/s < floor 120.0 MB/s"}
+    assert out["tests"]["bandwidth_meets_min"] == {
+        "passed": False,
+        "error": "below floor: write 104.9 MB/s = 87 % of floor 120.0 MB/s",
+    }
     assert out["tests"]["iops_meets_min"] == {
         "passed": True,
-        "message": "200.0 IOPS >= floor 150.0 IOPS (write 200.0 IOPS, read 300.0 IOPS)",
+        "message": "write 200.0 IOPS = 133 % of floor 150.0 IOPS, read 300.0 IOPS = 200 % of floor 150.0 IOPS",
     }
 
 
@@ -101,16 +110,16 @@ def test_evaluate_compares_floors_before_rounding() -> None:
     """
     doc = document(execution(write=(99.96e6, 100.04), read=(900e6, 900)))
 
-    out = EVALUATE._evaluate(RUN_OK, doc, 100.0, 100.01)
+    out = EVALUATE._evaluate(RUN_OK, doc, _floors(100.0, 100.01))
 
     assert out["headline"]["write"]["best_mbps"] == 100.0 and out["headline"]["write"]["best_iops"] == 100.0
-    assert out["tests"]["bandwidth_meets_min"]["error"] == "99.96 MB/s < floor 100.0 MB/s"
-    assert out["tests"]["iops_meets_min"]["message"].startswith("100.04 IOPS >= floor 100.01 IOPS (")
+    assert out["tests"]["bandwidth_meets_min"]["error"] == "below floor: write 99.96 MB/s = 99 % of floor 100.0 MB/s"
+    assert out["tests"]["iops_meets_min"]["message"].startswith("write 100.04 IOPS = 100 % of floor 100.01 IOPS, ")
 
 
 def test_evaluate_counts_a_rate_that_rounds_to_zero_as_a_result() -> None:
     """0.04 MB/s is a measured result: the headline shows 0.0, and results_present still passes."""
-    out = EVALUATE._evaluate(RUN_OK, document(execution(write=(0.04e6, 10))), 0.0, 0.0)
+    out = EVALUATE._evaluate(RUN_OK, document(execution(write=(0.04e6, 10))))
 
     assert out["headline"]["write"]["best_mbps"] == 0.0
     assert out["tests"]["results_present"]["passed"] is True and out["success"] is True
@@ -146,10 +155,11 @@ def test_evaluate_counts_a_rate_that_rounds_to_zero_as_a_result() -> None:
 def test_evaluate_fails_results_that_are_not_complete(doc: dict[str, Any], error: str) -> None:
     """results_present fails, with the reason, for incomplete or failed executions; storage-scale-test's
     own batch_outcome wins over the executions."""
-    out = EVALUATE._evaluate(RUN_OK, doc, 0.0, 0.0)
+    out = EVALUATE._evaluate(RUN_OK, doc)
 
     assert out["tests"]["results_present"]["passed"] is False
     assert error in out["tests"]["results_present"]["error"]
+    assert "selection" not in out and "next_groups" not in out
 
 
 def test_evaluate_fails_when_an_operation_has_no_results() -> None:
@@ -157,10 +167,11 @@ def test_evaluate_fails_when_an_operation_has_no_results() -> None:
     doc = document()
     doc["executions"][0]["results"]["phases"].pop()
 
-    out = EVALUATE._evaluate(RUN_OK, doc, 0.0, 0.0)
+    out = EVALUATE._evaluate(RUN_OK, doc)
 
     assert out["tests"]["results_present"] == {"passed": False, "error": "no read results in results.json"}
     assert out["tests"]["bandwidth_meets_min"]["passed"] is False
+    assert "selection" not in out and "next_groups" not in out
 
 
 def test_evaluate_treats_non_finite_rates_as_invalid() -> None:
@@ -168,7 +179,7 @@ def test_evaluate_treats_non_finite_rates_as_invalid() -> None:
     doc = document()
     doc["executions"][0]["results"]["phases"][0]["elbencho_first"] = {"bytes_per_s": "inf", "ops_per_s": "NaN"}
 
-    out = EVALUATE._evaluate(RUN_OK, doc, 0.0, 0.0)
+    out = EVALUATE._evaluate(RUN_OK, doc)
 
     assert out["tests"]["results_present"]["passed"] is False
     json.loads(json.dumps(out), parse_constant=lambda name: pytest.fail(f"non-standard JSON constant {name}"))
@@ -180,12 +191,172 @@ def test_evaluate_fails_a_bandwidth_without_a_real_iops(ops: Any) -> None:
     doc = document()
     doc["executions"][0]["results"]["phases"][0]["elbencho_first"] = {"bytes_per_s": 1e8, "ops_per_s": ops}
 
-    out = EVALUATE._evaluate(RUN_OK, doc, 0.0, 0.0)
+    out = EVALUATE._evaluate(RUN_OK, doc)
 
     assert out["tests"]["results_present"] == {"passed": False, "error": "no write IOPS in results.json"}
 
 
+@pytest.mark.parametrize(
+    ("min_mbps", "direction_floors", "expected"),
+    [
+        pytest.param(
+            100.0,
+            {},
+            {
+                "passed": True,
+                "message": "write 104.9 MB/s = 104 % of floor 100.0 MB/s, read 157.3 MB/s = 157 % of floor 100.0 MB/s",
+            },
+            id="min-mbps-sets-both",
+        ),
+        pytest.param(
+            100.0,
+            {"min_read_mbps": 200.0},
+            {"passed": False, "error": "below floor: read 157.3 MB/s = 78 % of floor 200.0 MB/s"},
+            id="direction-overrides-min-mbps",
+        ),
+        pytest.param(
+            200.0,
+            {"min_write_mbps": 100.0, "min_read_mbps": 0.0},
+            {"passed": True, "message": "write 104.9 MB/s = 104 % of floor 100.0 MB/s, read 157.3 MB/s, no floor"},
+            id="direction-zero-is-no-floor",
+        ),
+        pytest.param(
+            0.0,
+            {"min_write_mbps": 110.0, "min_read_mbps": None},
+            {"passed": False, "error": "below floor: write 104.9 MB/s = 95 % of floor 110.0 MB/s"},
+            id="one-direction-only",
+        ),
+        pytest.param(
+            0.0,
+            {"min_write_mbps": 20000.0},
+            {"passed": False, "error": "below floor: write 104.9 MB/s = 0 % of floor 20000.0 MB/s"},
+            id="far-below",
+        ),
+    ],
+)
+def test_evaluate_judges_each_direction_against_its_own_floor(
+    min_mbps: float, direction_floors: dict[str, float | None], expected: dict[str, Any]
+) -> None:
+    """--min-mbps sets both directions' floor; a per-direction floor overrides it, and each
+    measured value is reported as a percent of its floor."""
+    out = EVALUATE._evaluate(RUN_OK, document(), _floors(min_mbps, **direction_floors))
+
+    assert out["tests"]["bandwidth_meets_min"] == expected
+
+
+# --- Selection ---
+
+
+def _row(mbps: float, p50_ms: float | None, threads: int | None = 1, iodepth: int = 1, **fields: Any) -> dict[str, Any]:
+    """An execution whose write runs at *mbps* MB/s with median latency *p50_ms* (None: missing)."""
+    p50_us = None if p50_ms is None else p50_ms * 1000
+    return execution(write=(mbps * 1e6, 100), p50_us=(p50_us, 4000), threads=threads, iodepth=iodepth, **fields)
+
+
+@pytest.mark.parametrize(
+    ("rows", "picked"),
+    [
+        pytest.param(
+            [_row(1000, 9, 4, 8), _row(995.5, 12, 2, 8), _row(994.9, 1), _row(996, 10, 8, 1)],
+            [(4, 8), (8, 1)],
+            id="within-half-a-percent-lowest-p50",
+        ),
+        pytest.param([_row(1000, 9, 4, 8), _row(995, 1, 2)], [(2, 1), (4, 8)], id="exactly-at-the-cutoff-kept"),
+        pytest.param(
+            [_row(1000, 9, 8, 8), _row(999, 9, 2, 4), _row(998, 9, 4, 4)],
+            [(2, 4), (4, 4)],
+            id="tie-fewest-threads-x-iodepth",
+        ),
+        pytest.param([_row(1000, 9, 4, 8), _row(900, 1)], [(4, 8)], id="one-survivor"),
+        pytest.param([_row(1000, None, 2), _row(999, 9, 4)], [(4, 1), (2, 1)], id="no-p50-ranks-last"),
+        pytest.param(
+            [_row(2000, 1, 8, ledger_state="failed"), _row(2000, 1, 4, result_state="partial"), _row(1000, 9, 2)],
+            [(2, 1)],
+            id="failed-and-incomplete-left-out",
+        ),
+        pytest.param(
+            [
+                _row(2000, 1, None),
+                _row(2000, 1, io_size=None),
+                _row(2000, 1, io_size="1M,r4K"),
+                _row(1000, 9, 2),
+            ],
+            [(2, 1)],
+            id="missing-coordinate-or-size-pair-left-out",
+        ),
+    ],
+)
+def test_the_selection_picks_the_best_write_executions(
+    rows: list[dict[str, Any]], picked: list[tuple[int, int]]
+) -> None:
+    """Complete executions within 0.5 % of the best bandwidth (at or above max x 0.995), lowest
+    p50 first, then fewest threads x IO depth, up to 2.
+
+    A row just below the cutoff is left out even with the lowest p50 (994.9 against 995.0), as is
+    one that failed, is incomplete, does not name its threads, IO depth or IO size (the next run
+    would otherwise take its defaults), or ran a WRITE,READ size pair.
+    """
+    picks = EVALUATE._best(document(*rows))["write"]["picks"]
+
+    assert [(s["threads"], s["iodepth"]) for s in picks] == picked
+
+
+def test_the_headline_latency_is_the_selected_executions() -> None:
+    """The headline reports the best rate, and the p50 of the top selected execution."""
+    out = EVALUATE._evaluate(RUN_OK, document(_row(1000, 9), _row(999, 2), _row(500, 1)))
+
+    assert out["headline"]["write"]["best_mbps"] == 1000.0
+    assert out["headline"]["write"]["p50_latency_ms"] == out["selection"]["write"][0]["p50_latency_ms"] == 2.0
+
+
+def test_next_groups_hold_the_top_write_and_read_configuration() -> None:
+    """next_groups has the top write's and top read's threads, iodepth and io_sizes."""
+    rows = [
+        execution(write=(900e6, 900), read=(100e6, 100), threads=4, iodepth=8),
+        execution(write=(100e6, 100), read=(900e6, 900), threads=2),
+    ]
+
+    out = EVALUATE._evaluate(RUN_OK, document(*rows))
+
+    assert out["next_groups"] == [
+        {"threads": 4, "iodepth": 8, "io_sizes": "1M"},
+        {"threads": 2, "iodepth": 1, "io_sizes": "1M"},
+    ]
+
+
+def test_the_selection_reports_each_picked_execution() -> None:
+    """Each pick names its threads, iodepth, io_size, nodes, rate and p50 latency; write and read
+    picking the same configuration give one next group."""
+    out = EVALUATE._evaluate(RUN_OK, document())
+
+    assert out["selection"] == {
+        "write": [{"threads": 1, "iodepth": 1, "io_size": "1M", "nodes": 1, "mbps": 104.9, "p50_latency_ms": 5.0}],
+        "read": [{"threads": 1, "iodepth": 1, "io_size": "1M", "nodes": 1, "mbps": 157.3, "p50_latency_ms": 4.0}],
+    }
+    assert out["next_groups"] == [{"threads": 1, "iodepth": 1, "io_sizes": "1M"}]
+    assert_schema("evaluate_storage_test", out)
+
+
+def test_next_groups_round_trip_through_the_run_step(tmp_path: Path) -> None:
+    """next_groups given back as --groups reach the run step's groups unchanged."""
+    rows = [_row(1000, 9, 4, 8), execution(write=(100e6, 100), read=(900e6, 900), threads=2)]
+    next_groups = EVALUATE._evaluate(RUN_OK, document(*rows))["next_groups"]
+    args = RUN._parse_args(
+        ["--claim=a/b", "--node-selector=a=b", f"--results-dir={tmp_path}", f"--groups={json.dumps(next_groups)}"]
+    )
+
+    assert RUN._validate(args) is None
+    assert [(g.threads, g.iodepth, g.io_sizes) for g in RUN._groups(args)] == [("4", "8", "1M"), ("2", "1", "1M")]
+
+
 # --- Arguments ---
+
+
+def test_an_empty_direction_floor_takes_the_shared_one() -> None:
+    """An empty direction floor is unset, so --min-mbps applies; a number overrides --min-iops."""
+    args = EVALUATE._parse_args(["--min-mbps=5", "--min-read-mbps=", "--min-write-iops=7"])
+
+    assert EVALUATE._floors(vars(args)) == {"mbps": {"write": 5.0, "read": 5.0}, "iops": {"write": 7.0, "read": 0.0}}
 
 
 def test_an_empty_floor_means_no_floor() -> None:
@@ -195,10 +366,14 @@ def test_an_empty_floor_means_no_floor() -> None:
     assert (args.min_mbps, args.min_iops) == (0.0, 0.0)
 
 
-def test_a_non_finite_floor_is_refused() -> None:
-    """A floor no rate can be compared with is a usage error, not a pass or NaN in the output."""
+@pytest.mark.parametrize("value", ["nan", "-1"], ids=["not-finite", "negative"])
+def test_an_unusable_floor_is_refused(value: str) -> None:
+    """A floor no rate can be compared with, or a negative one, is a usage error.
+
+    It is not a pass, and no NaN reaches the output.
+    """
     with pytest.raises(SystemExit):
-        EVALUATE._parse_args(["--scale-test-base=/x", "--min-mbps=nan"])
+        EVALUATE._parse_args(["--scale-test-base=/x", f"--min-mbps={value}"])
 
 
 @pytest.mark.parametrize(
@@ -353,14 +528,14 @@ def test_evaluate_reports_each_batch_group_and_floors_the_best() -> None:
         execution(write=(500_000_000, 400), read=(600_000_000, 500), group_id="0002"),
     )
 
-    out = EVALUATE._evaluate(RUN_OK, doc, 0.0, 0.0)
+    out = EVALUATE._evaluate(RUN_OK, doc)
 
     assert out["success"] is True
     assert out["groups"]["0001"]["write"] == {
         "samples": 1,
         "best_mbps": 10.0,
         "best_iops": 2000.0,
-        "min_avg_latency_ms": 5.0,
+        "p50_latency_ms": 5.0,
     }
     assert out["groups"]["0002"]["read"]["best_mbps"] == 600.0
     assert out["headline"]["write"]["best_mbps"] == 500.0 and out["headline"]["write"]["best_iops"] == 2000.0
@@ -369,7 +544,7 @@ def test_evaluate_reports_each_batch_group_and_floors_the_best() -> None:
 
 def test_evaluate_leaves_out_groups_for_a_single_sweep() -> None:
     """A plain sweep (one group) reports only its headline."""
-    assert "groups" not in EVALUATE._evaluate(RUN_OK, document(execution(write=(1, 1), group_id="0001")), 0.0, 0.0)
+    assert "groups" not in EVALUATE._evaluate(RUN_OK, document(execution(write=(1, 1), group_id="0001")))
 
 
 def _two_groups() -> dict[str, Any]:
@@ -383,12 +558,12 @@ def _two_groups() -> dict[str, Any]:
 def test_a_batch_summarises_each_group_not_a_mix_of_them() -> None:
     """results_present names each group's own numbers; a line across groups would pair one
     group's MB/s with another's IOPS."""
-    out = EVALUATE._evaluate(RUN_OK, _two_groups(), 0.0, 0.0)
+    out = EVALUATE._evaluate(RUN_OK, _two_groups())
 
     assert out["tests"]["results_present"]["message"] == (
         "2 executions complete in 2 groups: "
-        "group 0001: write 10.0 MB/s, 2000.0 IOPS, 5.0 ms avg latency; read 20.0 MB/s, 3000.0 IOPS, 4.0 ms avg latency"
-        " | group 0002: write 500.0 MB/s, 400.0 IOPS, 5.0 ms avg latency; read 600.0 MB/s, 500.0 IOPS, 4.0 ms avg latency"
+        "group 0001: write 10.0 MB/s, 2000.0 IOPS, 5.0 ms p50 latency; read 20.0 MB/s, 3000.0 IOPS, 4.0 ms p50 latency"
+        " | group 0002: write 500.0 MB/s, 400.0 IOPS, 5.0 ms p50 latency; read 600.0 MB/s, 500.0 IOPS, 4.0 ms p50 latency"
     )
 
 
@@ -403,16 +578,16 @@ def test_a_group_floor_judges_that_group_only() -> None:
         ],
     }
 
-    out = EVALUATE._evaluate(run, _two_groups(), 0.0, 0.0)
+    out = EVALUATE._evaluate(run, _two_groups())
 
     assert out["success"] is False
     assert out["tests"]["bandwidth_meets_min"] == {
         "passed": False,
-        "error": "group 0002: 500.0 MB/s < floor 550.0 MB/s",
+        "error": "group 0002: below floor: write 500.0 MB/s = 90 % of floor 550.0 MB/s",
     }
     assert out["tests"]["iops_meets_min"] == {
         "passed": True,
-        "message": "group 0001: 2000.0 IOPS >= floor 1000.0 IOPS (write 2000.0 IOPS, read 3000.0 IOPS)",
+        "message": "group 0001: write 2000.0 IOPS = 200 % of floor 1000.0 IOPS, read 3000.0 IOPS = 300 % of floor 1000.0 IOPS",
     }
     assert_schema("evaluate_storage_test", out)
 
@@ -422,7 +597,7 @@ def test_a_group_floor_without_results_fails() -> None:
     run = {**RUN_OK, "groups": [{"group_id": "0001"}, {"group_id": "0002", "min_mbps": 1.0}]}
     doc = document(execution(write=(10_000_000, 2_000), group_id="0001"))
 
-    out = EVALUATE._evaluate(run, doc, 0.0, 0.0)
+    out = EVALUATE._evaluate(run, doc)
 
     assert out["tests"]["bandwidth_meets_min"] == {"passed": False, "error": "group 0002: no measurement to compare"}
 
@@ -469,11 +644,11 @@ def test_a_sweep_wide_floor_is_reported_with_the_group_floors() -> None:
     """With storage_perf_min_iops set too, the IOPS check reports the sweep-wide verdict, then each group's."""
     run = {**RUN_OK, "groups": [{"group_id": "0001", "min_iops": 1000.0}, {"group_id": "0002"}]}
 
-    out = EVALUATE._evaluate(run, _two_groups(), 0.0, 400.0)
+    out = EVALUATE._evaluate(run, _two_groups(), _floors(min_iops=400.0))
 
     assert out["tests"]["iops_meets_min"]["message"] == (
-        "2000.0 IOPS >= floor 400.0 IOPS (write 2000.0 IOPS, read 3000.0 IOPS); "
-        "group 0001: 2000.0 IOPS >= floor 1000.0 IOPS (write 2000.0 IOPS, read 3000.0 IOPS)"
+        "write 2000.0 IOPS = 500 % of floor 400.0 IOPS, read 3000.0 IOPS = 750 % of floor 400.0 IOPS; "
+        "group 0001: write 2000.0 IOPS = 200 % of floor 1000.0 IOPS, read 3000.0 IOPS = 300 % of floor 1000.0 IOPS"
     )
 
 
@@ -485,22 +660,23 @@ def test_group_floors_judge_the_groups_that_ran_when_another_failed() -> None:
     doc = document(execution(write=(10_000_000, 2_000), read=(20_000_000, 3_000), group_id="0001"), failed)
     run = {**RUN_OK, "groups": [{"group_id": "0001", "min_iops": 1000.0}, {"group_id": "0002", "min_mbps": 1.0}]}
 
-    out = EVALUATE._evaluate(run, doc, 0.0, 0.0)
+    out = EVALUATE._evaluate(run, doc)
 
     assert out["tests"]["results_present"]["passed"] is False
     assert out["tests"]["iops_meets_min"] == {
         "passed": True,
-        "message": "group 0001: 2000.0 IOPS >= floor 1000.0 IOPS (write 2000.0 IOPS, read 3000.0 IOPS)",
+        "message": "group 0001: write 2000.0 IOPS = 200 % of floor 1000.0 IOPS, read 3000.0 IOPS = 300 % of floor 1000.0 IOPS",
     }
     assert out["tests"]["bandwidth_meets_min"] == {"passed": False, "error": "group 0002: no measurement to compare"}
     assert out["groups"]["0001"]["write"]["best_iops"] == 2000.0
+    assert "selection" not in out and "next_groups" not in out
 
 
 def test_a_one_group_batch_is_reported_per_group() -> None:
     """A batch of one group still reports its group, like a batch of several."""
     run = {**RUN_OK, "groups": [{"group_id": "0001", "io_sizes": "r4K"}]}
 
-    out = EVALUATE._evaluate(run, document(execution(write=(10_000_000, 2_000), group_id="0001")), 0.0, 0.0)
+    out = EVALUATE._evaluate(run, document(execution(write=(10_000_000, 2_000), group_id="0001")))
 
     assert sorted(out["groups"]) == ["0001"]
     assert out["tests"]["results_present"]["message"].startswith("1 execution complete in 1 group: group 0001: ")

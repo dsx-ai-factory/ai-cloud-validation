@@ -478,14 +478,23 @@ def document(*executions: dict[str, Any]) -> dict[str, Any]:
 
 
 def execution(
-    write: tuple[float, float], read: tuple[float, float] = (157_286_400, 300), **fields: Any
+    write: tuple[float, float],
+    read: tuple[float, float] = (157_286_400, 300),
+    p50_us: tuple[float, float] = (5000, 4000),
+    threads: int | None = 1,
+    iodepth: int = 1,
+    nodes: int = 1,
+    io_size: str | None = "1M",
+    **fields: Any,
 ) -> dict[str, Any]:
-    """One complete IO execution whose write and read run at (bytes/s, ops/s)."""
+    """One complete 1M IO execution whose write and read run at (bytes/s, ops/s), with median
+    latencies *p50_us* (write, read)."""
 
-    def phase(op: str, rates: tuple[float, float], avg_us: float) -> dict[str, Any]:
+    def phase(op: str, rates: tuple[float, float], p50: float) -> dict[str, Any]:
         """One results.json IO phase."""
         sample = {"bytes_per_s": rates[0], "ops_per_s": rates[1], "elapsed_ms": 10000}
-        return {"phase": op, "elbencho_first": sample, "elbencho_last": sample, "latency_us": {"avg": avg_us}}
+        latency = {"avg": p50, "p50": p50}
+        return {"phase": op, "elbencho_first": sample, "elbencho_last": sample, "latency_us": latency}
 
     return {
         "execution_id": "0001",
@@ -493,7 +502,8 @@ def execution(
         "ledger_state": "success",
         "result_state": "complete",
         "problems": [],
-        "results": {"phases": [phase("write", write, 5000), phase("read", read, 4000)]},
+        "coordinates": {"nodes": nodes, "threads_per_node": threads, "io_depth": iodepth, "io_size_spec": io_size},
+        "results": {"phases": [phase("write", write, p50_us[0]), phase("read", read, p50_us[1])]},
         **fields,
     }
 
