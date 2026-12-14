@@ -241,6 +241,33 @@ def test_node_spec_counts_cells(spec: str, counts: int) -> None:
     assert SST.count_cells(spec, ["r4K", "1M"], ["1", "2"], ["1"]) == (None if counts is None else 4 * counts)
 
 
+NODE_COUNTS = {
+    1: "1",
+    2: "1,2",
+    3: "1,2,3",
+    4: "1,3,4",
+    5: "2,3,5",
+    6: "2,4,6",
+    7: "2,5,7",
+    10: "3,7,10",
+    16: "5,11,16",
+    30: "10,20,30",
+    31: "8,16,23,31",
+    37: "9,19,28,37",  # 18.5 rounds up to 19
+    50: "10,20,30,40,50",
+    100: "17,33,50,67,83,100",
+    200: "33,67,100,133,167,200",
+    550: "92,183,275,367,458,550",
+}
+
+
+@pytest.mark.parametrize(("n", "expected"), NODE_COUNTS.items(), ids=[str(n) for n in NODE_COUNTS])
+def test_node_counts(n: int, expected: str) -> None:
+    """node_counts gives storage-scale-test a --nodes list it reads back as that many counts, ending at n."""
+    assert SST.node_counts(n) == expected
+    assert SST.count_node_counts(expected) == len(expected.split(","))
+
+
 # --- env.sh ---
 
 

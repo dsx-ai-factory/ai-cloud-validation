@@ -65,7 +65,7 @@ sweep from submit to release.
 | Phase | Step | Does |
 |---|---|---|
 | setup | `setup_cluster` | Provider: inventories the cluster; may also report its kubeconfig and the claim and nodes to use (`storage_perf`) |
-| setup | `preflight_storage_test` | Runs storage-scale-test's `validate_env.sh` for the claim and nodes; when it fails, setup fails and the test phase (the sweep) is skipped; teardown still runs |
+| setup | `preflight_storage_test` | Checks the inputs (as the run step does, plus any `--require-target`), counts the nodes the selector matches (`node_count`, `node_counts`), then runs `validate_env.sh`. A failure skips the test phase; teardown still runs |
 | test | `run_storage_test` | Submits the sweep, waits for it, collects it |
 | test | `evaluate_storage_test` | Reads the results and compares them with the floors |
 | teardown | `release_storage_test` | Releases every sweep under the results root that still holds cluster resources |
@@ -76,7 +76,7 @@ check that the sweep was released, which happens in teardown, a later phase.
 
 | Check | Test ID | Step | Passes when |
 |---|---|---|---|
-| `StoragePerfPreflightCheck` | `N/A` (before the sweep) | `preflight_storage_test` | `validate_env.sh` passed: each claim is Bound, the selector matches Ready nodes, and a short validation Job could pull the image and write, read and remove on the claim's test directory as the workload's UID/GID. On failure it reports `validate_env.sh`'s errors |
+| `StoragePerfPreflightCheck` | `N/A` (before the sweep) | `preflight_storage_test` | `validate_env.sh` passed: each claim is Bound, the selector matches Ready nodes, and a short validation Job could pull the image and write, read and remove on the claim's test directory as the workload's UID/GID. On failure it reports the bad inputs, that no node matches the selector, or `validate_env.sh`'s errors |
 | `StoragePerfSweepCheck` | `HSS02-02` | `evaluate_storage_test` | All four subtests pass: `sweep_completed` (the run step finished the sweep with state `SUCCESS`), `results_present` (`batch_outcome.complete` is true, with write and read numbers), `bandwidth_meets_min` (`storage_perf_min_mbps`) and `iops_meets_min` (`storage_perf_min_iops`). A floor of `0` is no floor: that subtest passes and only reports the measured numbers |
 | `StoragePerfSweepReleasedCheck` | `N/A` (teardown) | `release_storage_test` | No sweep still holds cluster resources |
 
@@ -96,8 +96,8 @@ requirement HSS02 (performance: bandwidth and IOPS) in
 The release check is cleanup, not a requirement.
 
 A step that exits 0 has its JSON output validated against a schema in
-`isvctl/src/isvctl/config/output_schemas.py` (`storage_perf_run`, `_evaluate`,
-`_release`). A failing step (non-zero exit) is not validated: isvctl reports the
+`isvctl/src/isvctl/config/output_schemas.py` (`storage_perf_preflight`, `_run`,
+`_evaluate`, `_release`). A failing step (non-zero exit) is not validated: isvctl reports the
 `error` from its JSON as it is.
 
 ## The cluster
@@ -146,7 +146,9 @@ one is rejected (`NOT_SUBMITTED`) with its errors, which name its own variables
 A provider whose `setup_cluster` discovers the claim and nodes from its own APIs
 reports them in a `storage_perf` block (`claim` as `namespace/claim`,
 `node_selector`); a value reported there wins over the setting. Without a claim or
-a node selector from either, `run_storage_test` fails before it submits anything.
+node selector from either, `preflight_storage_test` fails setup in seconds. It also
+rejects the sweep and groups as the run step would. An overlay that needs targets passes
+each as `--require-target name=value`; this one passes none.
 
 The defaults are a smoke run: one node, two IO sizes, 10 s per phase. It proves
 the sweep runs and reports real numbers, not sustained performance. For longer
@@ -232,7 +234,7 @@ checkout (21 calls, enough for a 20-group batch). So each step has its own bound
 
 | Step | At most |
 |---|---|
-| `preflight_storage_test` | about 3.7 h: the wait for the checkout, then 600 s for `validate_env.sh` |
+| `preflight_storage_test` | about 3.7 h: 120 s to count the nodes, the wait for the checkout, then 600 s for `validate_env.sh` |
 | `run_storage_test` | the deadline, plus about 10.5 h: the wait for the checkout, then submit (3.5 h for a 20-group batch), cancel and collect |
 | `evaluate_storage_test` | the report extractor's limit: 1800 s, or 2 s per cell if larger |
 | `release_storage_test` | about 3.5 h for each sweep it releases (they are released one at a time) |

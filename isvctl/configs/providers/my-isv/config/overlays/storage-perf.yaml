@@ -56,9 +56,11 @@ commands:
         output_schema: generic
         timeout: 120
 
-      # storage-scale-test's validate_env.sh: fails setup when the claim, its test directory,
-      # the image or the nodes cannot run the sweep, so the test phase (and the sweep) is
-      # skipped. Teardown still runs.
+      # Fails setup when the inputs are bad (checked as the run step checks them, so it gets
+      # the same sweep arguments), the selector matches no node, or
+      # storage-scale-test's validate_env.sh finds the claim, its test directory, the image or
+      # the nodes cannot run the sweep. The test phase (and the sweep) is then skipped;
+      # teardown still runs. Reports node_count and node_counts (a --nodes list).
       - name: preflight_storage_test
         phase: setup
         command: "python ../../../shared/storage/perf/preflight_storage_test.py"
@@ -69,6 +71,19 @@ commands:
           - "--node-selector={{steps.setup_cluster.storage_perf.node_selector | default((perf_node_selector if perf_node_selector is defined else storage_perf_node_selector), true) | default('', true)}}"
           - "--results-dir"
           - "{{(perf_results_dir if perf_results_dir is defined else storage_perf_results_dir)}}"
+          - "--nodes"
+          - "{{(perf_nodes if perf_nodes is defined else storage_perf_nodes)}}"
+          - "--io-sizes"
+          - "{{(perf_io_sizes if perf_io_sizes is defined else storage_perf_io_sizes)}}"
+          - "--threads"
+          - "{{(perf_threads if perf_threads is defined else storage_perf_threads)}}"
+          - "--iodepth"
+          - "{{(perf_iodepth if perf_iodepth is defined else storage_perf_iodepth)}}"
+          - "--duration"
+          - "{{(perf_duration_s if perf_duration_s is defined else storage_perf_duration_s)}}"
+          - "--wait-timeout"
+          - "{{(perf_wait_timeout_s if perf_wait_timeout_s is defined else storage_perf_wait_timeout_s)}}"
+          - "{% set groups = (perf_groups if perf_groups is defined else storage_perf_groups) %}--groups={{'' if groups is none or groups is undefined else (groups if groups is string else groups | tojson)}}"
         output_schema: storage_perf_preflight
         timeout: null
 

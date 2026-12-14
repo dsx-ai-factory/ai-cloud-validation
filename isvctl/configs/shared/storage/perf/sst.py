@@ -526,6 +526,20 @@ def count_node_counts(spec: str) -> int:
     return total
 
 
+def node_counts(n: int) -> str:
+    """The node counts to sweep on *n* nodes, as a ``--nodes`` list ending at *n*.
+
+    Up to 3 nodes it is every count from 1 to *n*. Above that it is k evenly spaced counts,
+    n x i / k for i = 1..k, rounded half up, where k is one point per 10 nodes, at least 3 and
+    at most 6: 4 nodes give ``1,3,4``, 37 give ``9,19,28,37`` and 100 give ``17,33,50,67,83,100``.
+    """
+    if n <= 3:
+        return ",".join(str(count) for count in range(1, n + 1))
+    k = min(6, max(3, -(-n // 10)))
+    # n x i / k rounded half up, in whole numbers: floor((2 n i + k) / 2k).
+    return ",".join(str((2 * n * i + k) // (2 * k)) for i in range(1, k + 1))
+
+
 def count_cells(nodes: str, io_sizes: list[str], threads: list[str], iodepths: list[str]) -> int:
     """Count the sweep's cells (node counts x IO sizes x threads x IO depths)."""
     return count_node_counts(nodes) * len(io_sizes) * len(threads) * len(iodepths)

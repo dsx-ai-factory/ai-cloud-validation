@@ -53,9 +53,9 @@ STEPS = ("preflight_storage_test", "run_storage_test", "release_storage_test", "
 def _load_steps() -> dict[str, ModuleType]:
     """Load the steps as modules, plus the ``sst`` module they share, leaving sys.path as it was.
 
-    Each step puts its own directory on sys.path and imports ``sst``; both are undone once the
-    steps are loaded (they keep their reference to the one ``sst``). ISVCTL_DEMO_MODE is unset
-    while sst reads it at import.
+    Each step puts its own directory on sys.path and imports ``sst`` (preflight also imports
+    ``run_storage_test``); all are undone once the steps are loaded (they keep their reference to
+    the one ``sst``). ISVCTL_DEMO_MODE is unset while sst reads it at import.
     """
     earlier_sst = sys.modules.pop("sst", None)
     loaded: dict[str, ModuleType] = {}
@@ -72,6 +72,7 @@ def _load_steps() -> dict[str, ModuleType]:
             loaded["sst"] = sys.modules["sst"]
     finally:
         sys.modules.pop("sst", None)
+        sys.modules.pop("run_storage_test", None)
         if earlier_sst is not None:
             sys.modules["sst"] = earlier_sst
     assert all(loaded[name].sst is loaded["sst"] for name in STEPS)

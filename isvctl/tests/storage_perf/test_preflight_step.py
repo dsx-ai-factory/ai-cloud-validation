@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""preflight_storage_test: storage-scale-test's validate_env.sh for the claim and nodes."""
+"""preflight_storage_test: input checks, the node count, then storage-scale-test's validate_env.sh."""
 
 from __future__ import annotations
 
@@ -32,6 +32,9 @@ PASSED_OUTPUT = (
     "Filesystem roots (claim:scale-test): OK\n"
     "All validation checks passed successfully\n"
 )
+# kubectl get nodes -o name: one node per line.
+TWO_NODES = "node/node-a\nnode/node-b\n"
+TARGET_HINT = "copy the acceptance overlay's targets template, fill in every target and pass it with -f"
 
 
 @pytest.fixture
@@ -47,13 +50,20 @@ def preflight(perf: InProcess, base: Path, *extra: str) -> tuple[int, dict[str, 
     return perf("preflight_storage_test", f"--scale-test-base={base}", *args, *extra)
 
 
-def fake_validate(monkeypatch: pytest.MonkeyPatch, reply: Any) -> list[tuple[list[str], dict[str, str], str]]:
-    """Answer sst.run with *reply*; return the calls (command, environment, env.sh then) it saw."""
+def fake_validate(
+    monkeypatch: pytest.MonkeyPatch, reply: Any, nodes: Any = None
+) -> list[tuple[list[str], dict[str, str], str]]:
+    """Answer validate_env.sh with *reply* and kubectl get nodes with *nodes*; return every call.
+
+    *nodes* defaults to two nodes. Each call is recorded as (command, environment, env.sh then).
+    """
     calls: list[tuple[list[str], dict[str, str], str]] = []
 
     def run(cmd: list[str], timeout: float, env: dict[str, str] | None = None) -> Any:
         env_sh = Path(cmd[0]).parent / SST.ENV_SH
         calls.append((cmd, env or {}, env_sh.read_text() if env_sh.is_file() else ""))
+        if cmd[0] == "kubectl":
+            return nodes or ran(stdout=TWO_NODES)
         return reply
 
     monkeypatch.setattr(SST, "run", run)
@@ -73,9 +83,11 @@ def test_preflight_runs_validate_env_with_the_claim_in_env_sh(
         "validate_env.sh passed: Kubernetes: perf-ns/perf-claim:scale-test, 2 nodes: OK; "
         "Filesystem roots (claim:scale-test): OK"
     )
-    assert [cmd for cmd, _, _ in calls] == [[str(base / SST.VALIDATE_ENV)]]
-    assert calls[0][1]["KUBECONFIG"] == "/tmp/kc"
-    during = calls[0][2]
+    assert (out["node_count"], out["node_counts"]) == (2, "1,2")
+    kubectl = ["kubectl", "get", "nodes", "-l", "storage-test=true", "-o", "name"]
+    assert [cmd for cmd, _, _ in calls] == [kubectl, [str(base / SST.VALIDATE_ENV)]]
+    assert calls[0][1]["KUBECONFIG"] == calls[1][1]["KUBECONFIG"] == "/tmp/kc"
+    during = calls[1][2]
     assert SST.test_dirs("perf-ns/perf-claim") in during
     assert "export KUBECTL_NODE_SELECTOR='storage-test=true'" in during
     # Afterwards env.sh is as the run step writes it: without the claim.
@@ -102,8 +114,8 @@ def test_preflight_resolves_a_relative_results_root(
 
     assert rc == 0, out
     results = base.resolve() / "results"
-    assert f"export RESULTS_DIR={SST.bash_quote(str(results))}" in calls[0][2]
-    assert f"export LOGS_DIR={SST.bash_quote(str(results / 'logs'))}" in calls[0][2]
+    assert f"export RESULTS_DIR={SST.bash_quote(str(results))}" in calls[1][2]
+    assert f"export LOGS_DIR={SST.bash_quote(str(results / 'logs'))}" in calls[1][2]
 
 
 def test_preflight_reports_validate_envs_errors(perf: InProcess, base: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -196,7 +208,9 @@ def test_preflight_puts_env_sh_back_when_interrupted(
         raise SystemExit(code)
 
     def interrupted(cmd: list[str], timeout: float, env: dict[str, str] | None = None) -> Any:
-        """Ctrl-C arrives while validate_env.sh runs."""
+        """Ctrl-C arrives while validate_env.sh runs (after kubectl counts the nodes)."""
+        if cmd[0] == "kubectl":
+            return ran(stdout=TWO_NODES)
         assert "perf-claim" in (base / SST.ENV_SH).read_text()
         signal.getsignal(signal.SIGINT)(signal.SIGINT, None)
 
@@ -230,12 +244,92 @@ def test_preflight_fails_without_a_clear_pass(
     assert rc == 1 and out["error"] == error
 
 
-@pytest.mark.parametrize("missing", ["--claim=", "--node-selector="])
-def test_preflight_needs_a_claim_and_nodes(missing: str, perf: InProcess, base: Path) -> None:
-    """Without a claim or a node selector there is nothing to check; nothing runs."""
-    rc, out = preflight(perf, base, missing)
+@pytest.mark.parametrize(
+    ("extra", "error"),
+    [
+        pytest.param(["--claim="], "--claim is empty; it must name", id="no-claim"),
+        pytest.param(["--node-selector="], "--node-selector is empty;", id="no-selector"),
+        pytest.param(["--claim=perf-claim"], '--claim is "perf-claim"; name the claim as namespace/claim', id="no-ns"),
+        pytest.param(["--node-selector=storage-test"], '--node-selector is "storage-test"; give key=value', id="label"),
+        pytest.param(["--node-selector=k!=v"], '--node-selector is "k!=v"; give key=value', id="not-equal"),
+        pytest.param(["--wait-timeout=0"], "--wait-timeout is 0;", id="wait-timeout"),
+        pytest.param(["--groups=[]"], "--groups has 0 groups;", id="no-groups"),
+        pytest.param(['--groups=[{"duration": 0}]'], "--groups entry 1: duration is 0;", id="group-value"),
+        pytest.param(
+            ["--nodes=1-6000"], "the sweep has 12000 cells; storage-scale-test can collect at most", id="cells"
+        ),
+        pytest.param(["--duration=86400"], "the sweep needs about", id="over-wait-cap"),
+        pytest.param(
+            [
+                "--require-target=a_mbps=",
+                "--require-target=b_iops=abc",
+                "--require-target=c_mbps=0",
+                "--require-target=d=1",
+                "--require-target=e_mbps=inf",
+                "--require-target=f_iops=nan",
+            ],
+            'targets missing or not a number above 0: a_mbps (not set), b_iops ("abc"), c_mbps ("0"), '
+            f'e_mbps ("inf"), f_iops ("nan"); {TARGET_HINT}',
+            id="targets",
+        ),
+    ],
+)
+def test_preflight_rejects_bad_inputs_before_touching_the_cluster(
+    extra: list[str], error: str, perf: InProcess, base: Path
+) -> None:
+    """A bad claim, selector, sweep or target fails before kubectl or validate_env.sh runs.
 
-    assert rc == 1 and out["error"].endswith("set STORAGE_PERF_CLAIM and STORAGE_PERF_NODE_SELECTOR")
+    Any command would fail the test. Every bad target is named in one error.
+    """
+    rc, out = preflight(perf, base, *extra)
+
+    assert rc == 1 and out["error"].startswith(error), out["error"]
+
+
+def test_preflight_passes_with_every_target_set(perf: InProcess, base: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Targets that are all numbers above 0 pass; without --require-target nothing is required."""
+    fake_validate(monkeypatch, ran(stdout=PASSED_OUTPUT))
+
+    rc, out = preflight(perf, base, "--require-target=a_mbps=5000", "--require-target=b_iops=0.5")
+
+    assert rc == 0, out
+
+
+def test_preflight_counts_the_nodes_the_selector_matches(
+    perf: InProcess, base: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Every matching node counts; node_counts is the --nodes list for that many."""
+    fake_validate(monkeypatch, ran(stdout=PASSED_OUTPUT), ran(stdout="node/a\nnode/b\nnode/c\nnode/d\n"))
+
+    rc, out = preflight(perf, base)
+
+    assert rc == 0 and (out["node_count"], out["node_counts"]) == (4, "1,3,4")
+
+
+@pytest.mark.parametrize(
+    ("nodes", "error"),
+    [
+        pytest.param(
+            ran(stdout=""),
+            "no node matches --node-selector storage-test=true; label the nodes that run the benchmark, "
+            "or fix the node selector",
+            id="none-match",
+        ),
+        pytest.param(
+            ran(1, stderr="error: Unauthorized\n"), "kubectl get nodes failed: error: Unauthorized", id="error"
+        ),
+    ],
+)
+def test_preflight_fails_without_a_matching_node(
+    nodes: Any, error: str, perf: InProcess, base: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """No matching node, or a failed kubectl, fails the step before validate_env.sh runs."""
+    calls = fake_validate(monkeypatch, ran(stdout=PASSED_OUTPUT), nodes)
+
+    rc, out = preflight(perf, base)
+
+    assert rc == 1 and out["error"].startswith(error), out["error"]
+    assert [cmd[0] for cmd, _, _ in calls] == ["kubectl"]
 
 
 def test_preflight_names_a_missing_tree(perf: InProcess, tmp_path: Path) -> None:
@@ -270,7 +364,7 @@ def test_preflight_waits_for_another_runs_submit(perf: InProcess, base: Path, mo
         os.close(fd)
 
     assert rc == 1 and out["error"] == f"another run is still submitting from {base}; try again once it has"
-    assert calls == []
+    assert [cmd[0] for cmd, _, _ in calls] == ["kubectl"]
 
 
 def test_preflight_drops_kubectls_version_skew_warning(

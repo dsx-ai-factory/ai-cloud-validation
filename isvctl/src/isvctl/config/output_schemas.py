@@ -1853,11 +1853,15 @@ OUTPUT_SCHEMAS: dict[str, dict[str, Any]] = {
         "properties": {
             **COMMON_PROPERTIES,
             "test_name": {"const": "preflight_storage_test"},
+            "node_count": {"type": "integer", "minimum": 1, "description": "Nodes the node selector matches"},
+            "node_counts": {"type": "string", "description": "sst.node_counts(node_count), ready for --nodes"},
             "message": {"type": "string", "description": "What validate_env.sh checked and passed"},
-            "error": {"type": "string", "description": "validate_env.sh's errors"},
+            "error": {"type": "string", "description": "Bad inputs, no usable node, or validate_env.sh's errors"},
         },
+        "if": {"properties": {"success": {"const": True}}, "required": ["success"]},
+        "then": {"required": ["node_count", "node_counts"]},
         "additionalProperties": True,
-        "description": "preflight_storage_test: storage-scale-test's validate_env.sh for the claim and nodes",
+        "description": "preflight_storage_test: input checks, node count, then storage-scale-test's validate_env.sh",
     },
     "storage_perf_evaluate": {
         "type": "object",

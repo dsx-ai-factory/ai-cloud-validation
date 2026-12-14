@@ -118,6 +118,19 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--kubeconfig", default="", help="Kubeconfig for the cluster (default: kubectl's own)")
     parser.add_argument("--claim", default="", help="Existing claim to test, as namespace/claim")
     parser.add_argument("--node-selector", default="", help="Worker node labels, e.g. storage-test=true")
+    add_sweep_arguments(parser)
+    parser.add_argument(
+        "--results-dir",
+        required=True,
+        type=sst.absolute_dir,
+        help="Results root: storage-scale-test writes one sweep directory per run here",
+    )
+    parser.add_argument("--live-interval-ms", type=int, default=1000, help="elbencho live statistics interval (ms)")
+    return parser.parse_args(argv)
+
+
+def add_sweep_arguments(parser: argparse.ArgumentParser) -> None:
+    """Add the options that shape the sweep; preflight reuses it with _validate, _groups and _plan."""
     parser.add_argument("--nodes", default="1", help="Node counts to sweep, storage-scale-test --nodes syntax")
     # No WRITE,READ io-size pairs: this list is comma-separated, and storage-scale-test v2.1.0 cannot
     # collect a pair on Kubernetes (the comma in its result file names fails its archive check).
@@ -126,15 +139,8 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--iodepth", default="1", help="Comma-separated IO depths")
     parser.add_argument("--duration", type=int, default=10, help="Seconds per write and read phase")
     parser.add_argument(
-        "--results-dir",
-        required=True,
-        type=sst.absolute_dir,
-        help="Results root: storage-scale-test writes one sweep directory per run here",
-    )
-    parser.add_argument(
         "--wait-timeout", default=AUTO, help="Seconds to wait for the sweep: auto (sized from the sweep) or N"
     )
-    parser.add_argument("--live-interval-ms", type=int, default=1000, help="elbencho live statistics interval (ms)")
     parser.add_argument(
         "--groups",
         default="",
@@ -144,7 +150,6 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             "above. Empty (the default) runs one plain sweep from the options above."
         ),
     )
-    return parser.parse_args(argv)
 
 
 class Group(NamedTuple):
@@ -255,13 +260,19 @@ def _is_whole_number(value: str) -> bool:
     return re.fullmatch(r"[0-9]+", value) is not None
 
 
-def _plan(args: argparse.Namespace, groups: list[Group], progress: sst.ProgressLog) -> tuple[float, str | None]:
-    """Count the sweep's cells and set the deadline; return (deadline_s, problem)."""
+def _plan(
+    args: argparse.Namespace, groups: list[Group], progress: sst.ProgressLog | None = None
+) -> tuple[float, str | None]:
+    """Count the sweep's cells and set the deadline; return (deadline_s, problem).
+
+    The estimate goes to *progress* when given; preflight checks the same sweep without a log.
+    """
     per_group = [(group.cells(), group.duration) for group in groups]
     cells = sum(n for n, _ in per_group)
     estimate = sst.estimate_s(per_group)
     deadline_s = sst.auto_wait_s(estimate) if args.wait_timeout == AUTO else int(args.wait_timeout)
-    progress.event("estimate", cells=cells, estimate_s=estimate, deadline_s=deadline_s)
+    if progress is not None:
+        progress.event("estimate", cells=cells, estimate_s=estimate, deadline_s=deadline_s)
     if cells > sst.MAX_CELLS:
         return deadline_s, f"the sweep has {cells} cells; storage-scale-test can collect at most {sst.MAX_CELLS}"
     if args.wait_timeout == AUTO and estimate > sst.WAIT_CAP_S:

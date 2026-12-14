@@ -282,19 +282,50 @@ def test_demo_outputs_match_their_schemas(step: str, tmp_path: Path) -> None:
             },
         ),
         ("release_storage_test", {"success": True, "platform": "storage", "test_name": "release_storage_test"}),
+        (
+            "preflight_storage_test",
+            {"success": True, "platform": "storage", "test_name": "preflight_storage_test", "node_count": 2},
+        ),
     ],
-    ids=["run-success-not-success", "evaluate-test-no-passed", "release-no-released"],
+    ids=["run-success-not-success", "evaluate-test-no-passed", "release-no-released", "preflight-no-node-counts"],
 )
 def test_schemas_reject_outputs_missing_what_later_steps_read(step: str, output: dict[str, Any]) -> None:
     """A step that reports success without the fields later steps depend on fails at the step."""
     assert_schema(step, output, valid=False)
 
 
-def test_preflight_checks_what_the_run_sweeps() -> None:
-    """The preflight step gets the same claim, node selector and results root as the run step."""
-    preflight, run = _render("preflight_storage_test"), _render("run_storage_test")
+@pytest.mark.parametrize(
+    "groups",
+    [
+        [],
+        ['tests.settings.storage_perf_groups=""'],
+        ["tests.settings.storage_perf_groups="],
+        ["tests.settings.storage_perf_groups=[{io_sizes: 1M}]"],
+    ],
+    ids=["unset", "empty-string", "null", "list"],
+)
+def test_preflight_checks_what_the_run_sweeps(groups: list[str]) -> None:
+    """Preflight gets the run step's claim, node selector, results root and sweep, and no targets.
 
-    for flag in ("--claim", "--node-selector", "--results-dir", "--kubeconfig"):
+    The one-off overlay passes no --require-target.
+    """
+    sets = [*groups, "tests.settings.storage_perf_nodes=1,2"]
+    preflight, run = _render("preflight_storage_test", sets), _render("run_storage_test", sets)
+
+    assert not any(arg.startswith("--require-target") for arg in preflight)
+    for flag in (
+        "--claim",
+        "--node-selector",
+        "--results-dir",
+        "--kubeconfig",
+        "--nodes",
+        "--io-sizes",
+        "--threads",
+        "--iodepth",
+        "--duration",
+        "--wait-timeout",
+        "--groups",
+    ):
         assert _flag(preflight, flag) == _flag(run, flag)
 
 
