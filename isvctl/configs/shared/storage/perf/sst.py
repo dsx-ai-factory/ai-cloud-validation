@@ -145,6 +145,8 @@ WAIT_CAP_S = 43200
 # keeps a sweep 10% under that (5624 cells).
 MAX_FILES = 50_000
 MAX_CELLS = (int(0.9 * MAX_FILES) - 6) // 8
+# How many node counts node_counts() spreads from 1 to the node count.
+NODE_COUNT_POINTS = 8
 
 # Run isolation. The run step and the teardown step each hold RUN_LOCK in the results root for
 # their whole life, so teardown never cancels a sweep a run in the same directory is still
@@ -527,17 +529,19 @@ def count_node_counts(spec: str) -> int:
 
 
 def node_counts(n: int) -> str:
-    """The node counts to sweep on *n* nodes, as a ``--nodes`` list ending at *n*.
+    """The node counts to sweep on *n* nodes, as a ``--nodes`` list from 1 to *n*.
 
-    Up to 3 nodes it is every count from 1 to *n*. Above that it is k evenly spaced counts,
-    n x i / k for i = 1..k, rounded half up, where k is one point per 10 nodes, at least 3 and
-    at most 6: 4 nodes give ``1,3,4``, 37 give ``9,19,28,37`` and 100 give ``17,33,50,67,83,100``.
+    Up to P = NODE_COUNT_POINTS nodes it is every count from 1 to *n*. Above that it is P counts
+    spaced as evenly as possible from 1 to *n*: 1 + (n - 1) x i / (P - 1) for i = 0..P-1, rounded
+    half up. 10 nodes give ``1,2,4,5,6,7,9,10`` and 100 give
+    ``1,15,29,43,58,72,86,100``. More counts draw a smoother scaling curve but take longer.
     """
-    if n <= 3:
+    points = NODE_COUNT_POINTS
+    if n <= points:
         return ",".join(str(count) for count in range(1, n + 1))
-    k = min(6, max(3, -(-n // 10)))
-    # n x i / k rounded half up, in whole numbers: floor((2 n i + k) / 2k).
-    return ",".join(str((2 * n * i + k) // (2 * k)) for i in range(1, k + 1))
+    # (n - 1) x i / steps rounded half up, in whole numbers: (2 (n - 1) i + steps) // (2 steps).
+    steps = points - 1
+    return ",".join(str(1 + (2 * (n - 1) * i + steps) // (2 * steps)) for i in range(points))
 
 
 def count_cells(nodes: str, io_sizes: list[str], threads: list[str], iodepths: list[str]) -> int:

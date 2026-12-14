@@ -299,11 +299,12 @@ def test_preflight_counts_the_nodes_the_selector_matches(
     perf: InProcess, base: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Every matching node counts; node_counts is the --nodes list for that many."""
-    fake_validate(monkeypatch, ran(stdout=PASSED_OUTPUT), ran(stdout="node/a\nnode/b\nnode/c\nnode/d\n"))
+    nodes = "".join(f"node/{i}\n" for i in range(10))
+    fake_validate(monkeypatch, ran(stdout=PASSED_OUTPUT), ran(stdout=nodes))
 
     rc, out = preflight(perf, base)
 
-    assert rc == 0 and (out["node_count"], out["node_counts"]) == (4, "1,3,4")
+    assert rc == 0 and (out["node_count"], out["node_counts"]) == (10, "1,2,4,5,6,7,9,10")
 
 
 @pytest.mark.parametrize(

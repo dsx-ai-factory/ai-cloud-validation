@@ -241,23 +241,16 @@ def test_node_spec_counts_cells(spec: str, counts: int) -> None:
     assert SST.count_cells(spec, ["r4K", "1M"], ["1", "2"], ["1"]) == (None if counts is None else 4 * counts)
 
 
+# Every count up to 8 nodes, then 8 counts from 1 to n, evenly spaced.
 NODE_COUNTS = {
     1: "1",
     2: "1,2",
-    3: "1,2,3",
-    4: "1,3,4",
-    5: "2,3,5",
-    6: "2,4,6",
-    7: "2,5,7",
-    10: "3,7,10",
-    16: "5,11,16",
-    30: "10,20,30",
-    31: "8,16,23,31",
-    37: "9,19,28,37",  # 18.5 rounds up to 19
-    50: "10,20,30,40,50",
-    100: "17,33,50,67,83,100",
-    200: "33,67,100,133,167,200",
-    550: "92,183,275,367,458,550",
+    8: "1,2,3,4,5,6,7,8",
+    9: "1,2,3,4,6,7,8,9",
+    10: "1,2,4,5,6,7,9,10",
+    40: "1,7,12,18,23,29,34,40",
+    100: "1,15,29,43,58,72,86,100",
+    500: "1,72,144,215,286,357,429,500",
 }
 
 
@@ -265,7 +258,7 @@ NODE_COUNTS = {
 def test_node_counts(n: int, expected: str) -> None:
     """node_counts gives a --nodes list that storage-scale-test reads back as that many counts.
 
-    The list ends at n.
+    The list runs from 1 to n.
     """
     assert SST.node_counts(n) == expected
     assert SST.count_node_counts(expected) == len(expected.split(","))
