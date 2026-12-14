@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""preflight_storage_test: input checks, the node count, then storage-scale-test's validate_env.sh."""
+"""preflight_storage_test: input checks, the node count, then validate_env.sh."""
 
 from __future__ import annotations
 

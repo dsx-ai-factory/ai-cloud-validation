@@ -263,7 +263,10 @@ NODE_COUNTS = {
 
 @pytest.mark.parametrize(("n", "expected"), NODE_COUNTS.items(), ids=[str(n) for n in NODE_COUNTS])
 def test_node_counts(n: int, expected: str) -> None:
-    """node_counts gives storage-scale-test a --nodes list it reads back as that many counts, ending at n."""
+    """node_counts gives a --nodes list that storage-scale-test reads back as that many counts.
+
+    The list ends at n.
+    """
     assert SST.node_counts(n) == expected
     assert SST.count_node_counts(expected) == len(expected.split(","))
 

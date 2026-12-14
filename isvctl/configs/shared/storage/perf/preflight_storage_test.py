@@ -14,7 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Check the inputs and the cluster can run the sweep, ending with storage-scale-test's validate_env.sh.
+"""Check the inputs and the cluster can run the sweep, ending with validate_env.sh.
 
 Runs in the setup phase, so a failure skips the test phase and the sweep. In order:
 
@@ -195,7 +195,7 @@ def _count_nodes(selector: str, env: dict[str, str]) -> tuple[int, str | None]:
 
 
 def _check(args: argparse.Namespace, result: dict[str, Any]) -> None:
-    """Check the inputs, count the nodes, then run validate_env.sh for the claim under the checkout's lock."""
+    """Check the inputs, count the nodes, then run validate_env.sh under the checkout's lock."""
     problem = _input_problem(args)
     if problem:
         result["error"] = problem

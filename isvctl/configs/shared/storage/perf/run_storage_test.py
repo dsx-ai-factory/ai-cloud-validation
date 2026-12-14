@@ -130,7 +130,10 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def add_sweep_arguments(parser: argparse.ArgumentParser) -> None:
-    """Add the options that shape the sweep; preflight reuses it with _validate, _groups and _plan."""
+    """Add the options that shape the sweep.
+
+    Preflight reuses it with _validate, _groups and _plan.
+    """
     parser.add_argument("--nodes", default="1", help="Node counts to sweep, storage-scale-test --nodes syntax")
     # No WRITE,READ io-size pairs: this list is comma-separated, and storage-scale-test v2.1.0 cannot
     # collect a pair on Kubernetes (the comma in its result file names fails its archive check).
