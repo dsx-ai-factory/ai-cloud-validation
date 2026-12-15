@@ -70,6 +70,28 @@ def test_arm_page_size_platform_unavailable(
     assert probe.call_count == 3
 
 
+@pytest.mark.parametrize(
+    "arch_probe",
+    [(1, "", "uname failed"), (0, "", ""), (0, " \n", ""), TimeoutError(), SSHException()],
+    ids=["command-failure", "empty-output", "blank-output", "timeout", "ssh-error"],
+)
+def test_page_size_architecture_unavailable(
+    monkeypatch: pytest.MonkeyPatch, arch_probe: tuple[int, str, str] | Exception
+) -> None:
+    """Retain the measurement when architecture identification is unavailable."""
+    probe = Mock(side_effect=[(0, "4096", ""), arch_probe])
+    monkeypatch.setattr(readiness, "run_ssh_command", probe)
+
+    result = readiness.BmPageSizeCheck(config={"local": True}).execute()
+
+    assert result["passed"]
+    assert result["output"].startswith("WARNING:")
+    assert "Linux base page size: 4096 bytes" in result["output"]
+    assert "Architecture identification unavailable" in result["output"]
+    assert "No page-size expectation" not in result["output"]
+    assert probe.call_count == 2
+
+
 @pytest.mark.parametrize("probe_error", [TimeoutError(), SSHException()])
 def test_page_size_probe_exception(monkeypatch: pytest.MonkeyPatch, probe_error: Exception) -> None:
     """An interrupted read skips the advisory."""
@@ -123,7 +145,7 @@ def test_cpu_governors(cpu_sysfs: Path) -> None:
     assert result["passed"]
     assert result["output"].startswith(
         "WARNING: Review the CPU power policy for dedicated benchmarking (performance recommended). "
-        "Current CPU governors are performance on 1 CPU(s), schedutil on 1 CPU(s)."
+        "Current CPU governors set to: performance on 1 CPU, schedutil on 1 CPU."
     )
     assert "unavailable on CPUs 3" in result["output"]
     assert "powersave" not in result["output"]

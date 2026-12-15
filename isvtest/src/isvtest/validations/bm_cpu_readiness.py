@@ -143,14 +143,16 @@ class BmCpuGovernorCheck(_BareMetalHostAdvisory):
             pytest.skip("CPU governor data unavailable")
 
         counts = Counter(governors.values())
-        observed = ", ".join(f"{name} on {count} CPU(s)" for name, count in sorted(counts.items()))
+        observed = ", ".join(
+            f"{name} on {count} {'CPU' if count == 1 else 'CPUs'}" for name, count in sorted(counts.items())
+        )
         if counts.keys() != {"performance"}:
             details = [
                 f"WARNING: Review the CPU power policy for dedicated benchmarking (performance recommended). "
-                f"Current CPU governors are {observed}."
+                f"Current CPU governors set to: {observed}."
             ]
         else:
-            details = [f"Observed CPU governors: {observed}."]
+            details = [f"Current CPU governors set to: {observed}."]
         if missing := online - governors.keys():
             details.append(f"CPU governor data unavailable on CPUs {_format_cpu_ids(missing)}.")
         if malformed:
@@ -241,7 +243,13 @@ class BmPageSizeCheck(_BareMetalHostAdvisory):
 
         size = int(raw_size)
         arch = _probe(ssh, "uname -m", self.timeout).strip()
-        platform = arch or "unknown architecture"
+        if not arch:
+            self.set_passed(
+                f"WARNING: Linux base page size: {size} bytes. "
+                "Architecture identification unavailable; cannot determine which page-size expectation applies."
+            )
+            return
+        platform = arch
         expected = None
         if arch == "x86_64":
             expected = 4096
