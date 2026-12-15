@@ -175,8 +175,9 @@ def _input_problem(args: argparse.Namespace) -> str | None:
             bad.append(f"{name} ({run_storage_test._shown(value) if value else 'not set'})")
     if bad:
         return (
-            f"targets missing or not a number above 0: {', '.join(bad)}; copy the acceptance overlay's "
-            "targets template, fill in every target and pass it with -f"
+            f"targets missing or not a number above 0: {', '.join(bad)}; copy the targets template "
+            "storage-perf-acceptance-targets.example.yaml (beside the acceptance overlay), fill in every "
+            "target and pass it with -f"
         )
     return None
 

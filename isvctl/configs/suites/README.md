@@ -342,8 +342,10 @@ other step's output has a `storage_perf_*` schema. Three checks read them:
 storage-scale-test's `validate_env.sh` in setup and skips the sweep when it fails;
 `StoragePerfSweepCheck` (HSS02-02) on `evaluate_storage_test`, with a subtest per entry in
 its `tests` (a floor of 0 only reports), and the teardown check
-`StoragePerfSweepReleasedCheck` (test_id `N/A`) on `release_storage_test`. See
-[Storage Performance](../shared/storage/perf/README.md).
+`StoragePerfSweepReleasedCheck` (test_id `N/A`) on `release_storage_test`. The acceptance
+overlay (`overlays/storage-perf-acceptance.yaml`) binds the same sweep check to each of its
+sections' evaluate steps (`StoragePerfSweepCheck-sequential-single-node`,
+`-sequential-multi-node`, `-sequential-sustained`). See [Storage Performance](../shared/storage/perf/README.md).
 
 | Step | Phase | Script | Key JSON Fields |
 |------|-------|--------|-----------------|

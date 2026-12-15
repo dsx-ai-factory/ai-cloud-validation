@@ -1,0 +1,213 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# my-isv Storage Performance Acceptance Overlay - Living Example
+#
+# The sequential throughput acceptance run: three sections, each a sweep and its evaluation,
+# run one after another on an existing claim, against targets you set: copy
+# storage-perf-acceptance-targets.example.yaml, fill in every target and load it last:
+#
+#   make vendor   # once (or just this tool: make vendor-storage-scale-test)
+#   STORAGE_PERF_CLAIM=my-namespace/my-claim STORAGE_PERF_NODE_SELECTOR=storage-test=true \
+#   uv run isvctl test run \
+#       -f isvctl/configs/providers/my-isv/config/storage.yaml \
+#       -f isvctl/configs/providers/my-isv/config/overlays/storage-perf-acceptance.yaml \
+#       -f my-targets.yaml \
+#       --capability kubernetes --label performance
+#
+# The steps are the storage-perf overlay's, run once per section; see that overlay for how
+# the arguments render, and isvctl/configs/shared/storage/perf/README.md ("Acceptance run").
+
+version: "1.0"
+
+commands:
+  storage:
+    steps:
+      - name: setup_cluster
+        phase: setup
+        command: "../scripts/k8s/setup.sh"
+        requires: [kubernetes]
+        output_schema: generic
+        timeout: 120
+
+      # Reports node_count and node_counts for the later sections.
+      - name: preflight_storage_test
+        phase: setup
+        command: "python ../../../shared/storage/perf/preflight_storage_test.py"
+        requires: [kubernetes]
+        args:
+          - "--kubeconfig={{steps.setup_cluster.kubeconfig_path | default('', true)}}"
+          - "--claim={{steps.setup_cluster.storage_perf.claim | default(storage_perf_claim, true) | default('', true)}}"
+          - "--node-selector={{steps.setup_cluster.storage_perf.node_selector | default(storage_perf_node_selector, true) | default('', true)}}"
+          - "--results-dir"
+          - "{{storage_perf_results_dir}}"
+          - "--wait-timeout"
+          - "{{storage_perf_wait_timeout_s}}"
+          - "--require-target=storage_perf_multi_node_min_write_mbps={{storage_perf_multi_node_min_write_mbps | default('', true)}}"
+          - "--require-target=storage_perf_multi_node_min_read_mbps={{storage_perf_multi_node_min_read_mbps | default('', true)}}"
+          - "--require-target=storage_perf_sustained_min_write_mbps={{storage_perf_sustained_min_write_mbps | default('', true)}}"
+          - "--require-target=storage_perf_sustained_min_read_mbps={{storage_perf_sustained_min_read_mbps | default('', true)}}"
+        output_schema: storage_perf_preflight
+        timeout: null
+
+      # Sequential, one node: 15 cells of 1M at 60 s per phase. Reported, not judged.
+      - name: run_storage_perf_sequential_single_node
+        phase: test
+        command: "python ../../../shared/storage/perf/run_storage_test.py"
+        requires: [kubernetes]
+        args:
+          - "--kubeconfig={{steps.setup_cluster.kubeconfig_path | default('', true)}}"
+          - "--claim={{steps.setup_cluster.storage_perf.claim | default(storage_perf_claim, true) | default('', true)}}"
+          - "--node-selector={{steps.setup_cluster.storage_perf.node_selector | default(storage_perf_node_selector, true) | default('', true)}}"
+          - "--nodes"
+          - "1"
+          - "--io-sizes"
+          - "1M"
+          - "--threads"
+          - "1,32,64,128,256"
+          - "--iodepth"
+          - "1,8,32"
+          - "--duration"
+          - "60"
+          - "--results-dir"
+          - "{{storage_perf_results_dir}}"
+          - "--wait-timeout"
+          - "{{storage_perf_wait_timeout_s}}"
+          - "--live-interval-ms"
+          - "{{storage_perf_live_interval_ms}}"
+        output_schema: storage_perf_run
+        continue_on_failure: true
+        timeout: null
+
+      # Every evaluate step continues on failure, so a missed target still lets the later
+      # sections run; its check still fails the run.
+      - name: evaluate_storage_perf_sequential_single_node
+        phase: test
+        command: "python ../../../shared/storage/perf/evaluate_storage_test.py"
+        requires: [kubernetes]
+        args:
+          - "--run={{steps.run_storage_perf_sequential_single_node | default({}, true) | tojson}}"
+        output_schema: storage_perf_evaluate
+        continue_on_failure: true
+        timeout: null
+
+      # Sequential, every node count from preflight's node_counts: 6 cells per count,
+      # 120 s per phase.
+      - name: run_storage_perf_sequential_multi_node
+        phase: test
+        command: "python ../../../shared/storage/perf/run_storage_test.py"
+        requires: [kubernetes]
+        args:
+          - "--kubeconfig={{steps.setup_cluster.kubeconfig_path | default('', true)}}"
+          - "--claim={{steps.setup_cluster.storage_perf.claim | default(storage_perf_claim, true) | default('', true)}}"
+          - "--node-selector={{steps.setup_cluster.storage_perf.node_selector | default(storage_perf_node_selector, true) | default('', true)}}"
+          - "--nodes"
+          - "{{steps.preflight_storage_test.node_counts}}"
+          - "--io-sizes"
+          - "1M"
+          - "--threads"
+          - "32,64,128"
+          - "--iodepth"
+          - "8,32"
+          - "--duration"
+          - "120"
+          - "--results-dir"
+          - "{{storage_perf_results_dir}}"
+          - "--wait-timeout"
+          - "{{storage_perf_wait_timeout_s}}"
+          - "--live-interval-ms"
+          - "{{storage_perf_live_interval_ms}}"
+        output_schema: storage_perf_run
+        continue_on_failure: true
+        timeout: null
+
+      # Judges the best write and read across the node counts, and selects across them too
+      # (the best can be at fewer nodes); the sustained section runs the picks on every node.
+      - name: evaluate_storage_perf_sequential_multi_node
+        phase: test
+        command: "python ../../../shared/storage/perf/evaluate_storage_test.py"
+        requires: [kubernetes]
+        args:
+          - "--run={{steps.run_storage_perf_sequential_multi_node | default({}, true) | tojson}}"
+          - "--min-write-mbps={{storage_perf_multi_node_min_write_mbps | default('', true)}}"
+          - "--min-read-mbps={{storage_perf_multi_node_min_read_mbps | default('', true)}}"
+        output_schema: storage_perf_evaluate
+        continue_on_failure: true
+        timeout: null
+
+      # Sustained: the multi-node section's top write and read configurations (1 or 2 groups)
+      # for 1800 s per phase on every node. Without a selection (an incomplete multi-node
+      # sweep) --groups renders empty and isvctl skips this step; the sustained check then
+      # fails with no result. The `if` guards tojson, which fails on a missing value.
+      - name: run_storage_perf_sequential_sustained
+        phase: test
+        command: "python ../../../shared/storage/perf/run_storage_test.py"
+        requires: [kubernetes]
+        args:
+          - "--kubeconfig={{steps.setup_cluster.kubeconfig_path | default('', true)}}"
+          - "--claim={{steps.setup_cluster.storage_perf.claim | default(storage_perf_claim, true) | default('', true)}}"
+          - "--node-selector={{steps.setup_cluster.storage_perf.node_selector | default(storage_perf_node_selector, true) | default('', true)}}"
+          - "--nodes"
+          - "{{steps.preflight_storage_test.node_count}}"
+          - "--duration"
+          - "1800"
+          - "--groups"
+          - "{{steps.evaluate_storage_perf_sequential_multi_node.next_groups | tojson if steps.evaluate_storage_perf_sequential_multi_node.next_groups}}"
+          - "--results-dir"
+          - "{{storage_perf_results_dir}}"
+          - "--wait-timeout"
+          - "{{storage_perf_wait_timeout_s}}"
+          - "--live-interval-ms"
+          - "{{storage_perf_live_interval_ms}}"
+        output_schema: storage_perf_run
+        continue_on_failure: true
+        timeout: null
+
+      - name: evaluate_storage_perf_sequential_sustained
+        phase: test
+        command: "python ../../../shared/storage/perf/evaluate_storage_test.py"
+        requires: [kubernetes]
+        args:
+          - "--run={{steps.run_storage_perf_sequential_sustained | default({}, true) | tojson}}"
+          - "--min-write-mbps={{storage_perf_sustained_min_write_mbps | default('', true)}}"
+          - "--min-read-mbps={{storage_perf_sustained_min_read_mbps | default('', true)}}"
+        output_schema: storage_perf_evaluate
+        continue_on_failure: true
+        timeout: null
+
+      - name: release_storage_test
+        phase: teardown
+        command: "python ../../../shared/storage/perf/release_storage_test.py"
+        requires: [kubernetes]
+        args:
+          - "--results-dir"
+          - "{{storage_perf_results_dir}}"
+          - "--kubeconfig={{steps.setup_cluster.kubeconfig_path | default('', true)}}"
+        output_schema: storage_perf_release
+        timeout: null
+
+      - name: teardown_cluster
+        phase: teardown
+        command: "../scripts/k8s/teardown.sh"
+        requires: [kubernetes]
+        timeout: 60
+
+tests:
+  settings:
+    storage_perf_claim: "{{env.STORAGE_PERF_CLAIM | default('', true)}}"
+    storage_perf_node_selector: "{{env.STORAGE_PERF_NODE_SELECTOR | default('', true)}}"
+    storage_perf_results_dir: "{{env.PWD | default('.', true)}}/_output/storage-perf/results"
+    storage_perf_wait_timeout_s: "auto"
+    storage_perf_live_interval_ms: "1000"

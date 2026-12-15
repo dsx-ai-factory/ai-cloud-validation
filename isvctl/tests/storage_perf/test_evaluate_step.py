@@ -380,6 +380,15 @@ def test_next_groups_round_trip_through_the_run_step(tmp_path: Path) -> None:
     assert [(g.threads, g.iodepth, g.io_sizes) for g in RUN._groups(args)] == [("4", "8", "1M"), ("2", "1", "1M")]
 
 
+def test_demo_mode_reports_a_selection_for_the_next_step() -> None:
+    """Demo output has a selection and next_groups, so a demo run still runs the steps after it."""
+    out = EVALUATE._demo_result(EVALUATE.NO_FLOORS)
+
+    assert out["next_groups"] == [{"threads": 1, "iodepth": 1, "io_sizes": "1M"}]
+    assert set(out["selection"]) == {"write", "read"}
+    assert_schema("evaluate_storage_test", out)
+
+
 # --- Arguments ---
 
 

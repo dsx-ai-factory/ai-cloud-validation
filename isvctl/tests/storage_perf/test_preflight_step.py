@@ -34,7 +34,10 @@ PASSED_OUTPUT = (
 )
 # kubectl get nodes -o name: one node per line.
 TWO_NODES = "node/node-a\nnode/node-b\n"
-TARGET_HINT = "copy the acceptance overlay's targets template, fill in every target and pass it with -f"
+TARGET_HINT = (
+    "copy the targets template storage-perf-acceptance-targets.example.yaml (beside the acceptance overlay), "
+    "fill in every target and pass it with -f"
+)
 
 
 @pytest.fixture

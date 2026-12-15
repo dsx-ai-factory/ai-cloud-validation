@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""The my-isv storage-perf overlay and the step output schemas."""
+"""The my-isv storage-perf overlays and the step output schemas."""
 
 from __future__ import annotations
 
@@ -26,12 +26,21 @@ import pytest
 from isvctl.config.merger import merge_yaml_files
 from isvctl.config.schema import RunConfig
 from isvctl.orchestrator.context import Context
-from isvctl.orchestrator.step_executor import StepExecutor
+from isvctl.orchestrator.step_executor import MissingStepRefError, StepExecutor
 
 from .conftest import ISVCTL_ROOT, SST, STEPS, FakeLauncher, InProcess, assert_schema, run_program
 
 CONFIG_DIR = ISVCTL_ROOT / "configs" / "providers" / "my-isv" / "config"
 OVERLAY_FILES = [CONFIG_DIR / "storage.yaml", CONFIG_DIR / "overlays" / "storage-perf.yaml"]
+ACCEPTANCE_FILES = [CONFIG_DIR / "storage.yaml", CONFIG_DIR / "overlays" / "storage-perf-acceptance.yaml"]
+TARGETS = (
+    "storage_perf_multi_node_min_write_mbps",
+    "storage_perf_multi_node_min_read_mbps",
+    "storage_perf_sustained_min_write_mbps",
+    "storage_perf_sustained_min_read_mbps",
+)
+# --set values giving the targets 1, 2, 3 and 4 in TARGETS order.
+TARGET_SETS = [f"tests.settings.{t}={i}" for i, t in enumerate(TARGETS, 1)]
 SETUP_OUTPUTS = {
     "setup_cluster": {
         "kubeconfig_path": "/tmp/kubeconfig",
@@ -40,14 +49,19 @@ SETUP_OUTPUTS = {
 }
 
 
-def _config(sets: list[str] | None = None) -> RunConfig:
-    """The my-isv storage config with the perf overlay, as isvctl merges them, with optional --set values."""
-    return RunConfig.model_validate(merge_yaml_files(OVERLAY_FILES, sets))
+def _config(sets: list[str] | None = None, files: list[Path] = OVERLAY_FILES) -> RunConfig:
+    """The config files (default: the perf overlay), merged as isvctl does, with --set values."""
+    return RunConfig.model_validate(merge_yaml_files(files, sets))
 
 
-def _render(step_name: str, sets: list[str] | None = None, outputs: dict[str, Any] | None = None) -> list[str]:
-    """Render one overlay step's arguments the way isvctl does, with optional --set values."""
-    config = _config(sets)
+def _render(
+    step_name: str,
+    sets: list[str] | None = None,
+    outputs: dict[str, Any] | None = None,
+    files: list[Path] = OVERLAY_FILES,
+) -> list[str]:
+    """Render one step's arguments from the given config files as isvctl does, with --set values."""
+    config = _config(sets, files)
     context = Context(config)
     for name, output in (SETUP_OUTPUTS if outputs is None else outputs).items():
         context.set_step_output(name, output)
@@ -337,3 +351,74 @@ def test_preflight_runs_in_setup_so_a_failure_skips_the_sweep() -> None:
 
     assert setup.index("setup_cluster") < setup.index("preflight_storage_test")
     assert preflight.continue_on_failure is False
+
+
+# --- The acceptance overlay ---
+
+ACCEPTANCE_OUTPUTS = {
+    **SETUP_OUTPUTS,
+    "preflight_storage_test": {"node_count": 4, "node_counts": "1,2,3,4"},
+    "evaluate_storage_perf_sequential_multi_node": {
+        "next_groups": [
+            {"threads": 64, "iodepth": 8, "io_sizes": "1M"},
+            {"threads": 64, "iodepth": 32, "io_sizes": "1M"},
+        ]
+    },
+}
+
+
+def _acceptance(step: str, sets: list[str] | None = None, outputs: dict[str, Any] = ACCEPTANCE_OUTPUTS) -> list[str]:
+    """Render one acceptance overlay step's arguments."""
+    return _render(step, sets, outputs, ACCEPTANCE_FILES)
+
+
+def test_acceptance_preflight_requires_every_target_and_the_template_sets_none() -> None:
+    """Each target reaches preflight as --require-target; the template is all comments, so loaded
+    unedited it sets none and preflight reports every target."""
+    template = CONFIG_DIR / "overlays" / "storage-perf-acceptance-targets.example.yaml"
+
+    set_args = _acceptance("preflight_storage_test", TARGET_SETS, SETUP_OUTPUTS)
+    template_args = _render("preflight_storage_test", outputs=SETUP_OUTPUTS, files=[*ACCEPTANCE_FILES, template])
+
+    def required(args: list[str]) -> list[str]:
+        return [a for a in args if a.startswith("--require-target")]
+
+    assert required(set_args) == [f"--require-target={t}={i}" for i, t in enumerate(TARGETS, 1)]
+    assert required(template_args) == [f"--require-target={t}=" for t in TARGETS]
+    assert all(t in template.read_text() for t in TARGETS)
+
+
+def test_acceptance_sections_take_node_counts_and_groups_from_earlier_steps() -> None:
+    """Multi-node sweeps preflight's node_counts and selects across them; sustained runs the
+    multi-node evaluate step's next_groups on node_count nodes."""
+    single = _acceptance("run_storage_perf_sequential_single_node", TARGET_SETS)
+    multi = _acceptance("run_storage_perf_sequential_multi_node", TARGET_SETS)
+    multi_evaluate = _acceptance("evaluate_storage_perf_sequential_multi_node", TARGET_SETS)
+    sustained = _acceptance("run_storage_perf_sequential_sustained", TARGET_SETS)
+    sustained_evaluate = _acceptance("evaluate_storage_perf_sequential_sustained", TARGET_SETS)
+
+    flags = ("--nodes", "--threads", "--iodepth", "--io-sizes", "--duration")
+    assert [_flag(single, f) for f in flags] == ["1", "1,32,64,128,256", "1,8,32", "1M", "60"]
+    assert [_flag(multi, f) for f in flags] == ["1,2,3,4", "32,64,128", "8,32", "1M", "120"]
+    assert [_flag(multi_evaluate, f) for f in ("--min-write-mbps", "--min-read-mbps")] == ["1", "2"]
+    assert "--selection-nodes" not in " ".join(multi_evaluate)
+    assert (_flag(sustained, "--nodes"), _flag(sustained, "--duration")) == ("4", "1800")
+    groups = ACCEPTANCE_OUTPUTS["evaluate_storage_perf_sequential_multi_node"]["next_groups"]
+    assert json.loads(_flag(sustained, "--groups")) == groups
+    assert (_flag(sustained_evaluate, "--min-write-mbps"), _flag(sustained_evaluate, "--min-read-mbps")) == ("3", "4")
+    assert not any(a.startswith("--min-") for a in _acceptance("evaluate_storage_perf_sequential_single_node"))
+
+
+def test_acceptance_sustained_is_skipped_without_a_selection() -> None:
+    """With no next_groups (an incomplete multi-node sweep), isvctl skips the sustained run."""
+    outputs = {**ACCEPTANCE_OUTPUTS, "evaluate_storage_perf_sequential_multi_node": {"success": False}}
+
+    with pytest.raises(MissingStepRefError):
+        _acceptance("run_storage_perf_sequential_sustained", outputs=outputs)
+
+
+def test_acceptance_sections_keep_going_after_a_miss() -> None:
+    """Every test step continues on failure, so a missed target still runs the later sections."""
+    steps = _config(files=ACCEPTANCE_FILES).commands["storage"].steps
+
+    assert all(s.continue_on_failure for s in steps if s.phase == "test")

@@ -166,10 +166,14 @@ def _extract_timeout(extract_timeout: int, run: dict[str, Any]) -> int:
 def _demo_result(floors: dict[str, dict[str, float]]) -> dict[str, Any]:
     """Return the demo-mode (ISVCTL_DEMO_MODE=1) dummy-success result, judged like a real one."""
     run = {"success": True, "state": TERMINAL_OK, "executions": {"total": 2, "succeeded": 2, "failed": 0}}
+    # Picks too, so a demo run still runs a step that takes next_groups.
+    pick = {"threads": 1, "iodepth": 1, "io_size": "1M", "nodes": 1}
     best = {
         "write": {"samples": 2, "best_mbps": 180.0, "best_iops": 170.0, "p50_latency_ms": 5.0},
         "read": {"samples": 2, "best_mbps": 240.0, "best_iops": 230.0, "p50_latency_ms": 4.0},
     }
+    for numbers in best.values():
+        numbers["picks"] = [{**pick, "mbps": numbers["best_mbps"], "p50_latency_ms": numbers["p50_latency_ms"]}]
     return _result(run, best, 2, None, floors)
 
 

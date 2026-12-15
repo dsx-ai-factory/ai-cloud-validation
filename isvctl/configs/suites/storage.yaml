@@ -551,9 +551,9 @@ tests:
 
     # ─── Performance (storage-scale-test sweep) ──────────────────────
     # Bound to steps that only an opt-in command overlay supplies (my-isv:
-    # config/overlays/storage-perf.yaml), so a plain storage run skips them as
-    # step_not_configured and needs no performance inputs. Load the overlay after
-    # the provider's storage.yaml and select --label performance. The sweep runs
+    # config/overlays/storage-perf.yaml or storage-perf-acceptance.yaml), so a plain
+    # storage run skips them as step_not_configured and needs no performance inputs. Load
+    # the overlay after the provider's storage.yaml and select --label performance. The sweep runs
     # storage-scale-test (vendored by `make vendor-storage-scale-test`) through the
     # shared scripts in ../shared/storage/perf/ on an existing claim the provider
     # names. A pass means the sweep completed, reported real numbers and met the
@@ -581,6 +581,31 @@ tests:
       step: evaluate_storage_test
       checks:
         StoragePerfSweepCheck:
+          test_id: "HSS02-02"
+          labels: ["kubernetes", "offtake", "performance", "storage"]
+          requires: [kubernetes]
+
+    # The acceptance overlay's sections; see "Storage" in suites/README.md.
+    perf_sequential_single_node:
+      step: evaluate_storage_perf_sequential_single_node
+      checks:
+        StoragePerfSweepCheck-sequential-single-node:
+          test_id: "HSS02-02"
+          labels: ["kubernetes", "offtake", "performance", "storage"]
+          requires: [kubernetes]
+
+    perf_sequential_multi_node:
+      step: evaluate_storage_perf_sequential_multi_node
+      checks:
+        StoragePerfSweepCheck-sequential-multi-node:
+          test_id: "HSS02-02"
+          labels: ["kubernetes", "offtake", "performance", "storage"]
+          requires: [kubernetes]
+
+    perf_sequential_sustained:
+      step: evaluate_storage_perf_sequential_sustained
+      checks:
+        StoragePerfSweepCheck-sequential-sustained:
           test_id: "HSS02-02"
           labels: ["kubernetes", "offtake", "performance", "storage"]
           requires: [kubernetes]

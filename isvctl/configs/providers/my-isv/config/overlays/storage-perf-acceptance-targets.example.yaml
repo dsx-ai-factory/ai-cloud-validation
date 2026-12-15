@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Targets for the storage performance acceptance run (storage-perf-acceptance.yaml)
+#
+# Copy this file, uncomment it, fill in every target and pass it as the last -f. There are
+# no defaults: the run fails setup, before any section runs, while any target is missing.
+# Targets are in MB/s (10^6 bytes per second), each a number above 0. The claim and node
+# selector come from the environment (STORAGE_PERF_CLAIM, STORAGE_PERF_NODE_SELECTOR) or
+# setup_cluster.
+#
+# tests:
+#   settings:
+#     # Sequential 1M, the best write and read across the node counts.
+#     storage_perf_multi_node_min_write_mbps:
+#     storage_perf_multi_node_min_read_mbps:
+#     # Sequential 1M, 30 minutes per direction on every matching node.
+#     storage_perf_sustained_min_write_mbps:
+#     storage_perf_sustained_min_read_mbps:
