@@ -381,6 +381,7 @@ def test_acceptance_preflight_requires_every_target_and_the_template_sets_none()
     template_args = _render("preflight_storage_test", outputs=SETUP_OUTPUTS, files=[*ACCEPTANCE_FILES, template])
 
     def required(args: list[str]) -> list[str]:
+        """The --require-target arguments among *args*, in order."""
         return [a for a in args if a.startswith("--require-target")]
 
     assert required(set_args) == [f"--require-target={t}={i}" for i, t in enumerate(TARGETS, 1)]
