@@ -282,6 +282,11 @@ tests:
           compose:
             - CpuInfoCheck
 
+    # Read-only host checks; findings are advisories and do not fail the run.
+    # View behavior, skip conditions, and tuning guidance from the repository root:
+    # uv run isvctl docs tests --info BmCpuGovernorCheck
+    # uv run isvctl docs tests --info BmCpuIdleStateCheck
+    # uv run isvctl docs tests --info BmPageSizeCheck
     cpu_readiness:
       step: describe_instance
       checks:
@@ -291,6 +296,10 @@ tests:
         BmCpuIdleStateCheck:
           test_id: "N/A"
           labels: ["bare_metal", "ssh"]
+          # Optional provider override at this same YAML path:
+          # expected_idle_states: ["C1", "C6"]
+          # Use verified Linux names expected on every online logical CPU.
+          # Default: []; omit or leave empty for hosts with different inventories.
         BmPageSizeCheck:
           test_id: "N/A"
           labels: ["bare_metal", "ssh"]

@@ -380,74 +380,28 @@ tests:
 
 The import path is relative to the importing file. The imported config provides the base step list, phases, and validations. Nested dictionaries (like `tests.settings`) are deep-merged, but list fields (like `commands.<platform>.steps`) are **replaced as a whole** - if you set `steps:` in the provider config, include the full desired list. See the [AWS reference implementation](../references/aws.md) for working examples.
 
-### Bare-metal CPU readiness
+### Inspecting configured checks
 
-The bare-metal suite uses the host from `describe_instance` to check CPU governors,
-CPU idle states, and Linux base page size. Findings appear in the normal CLI summary
-and local JUnit output without failing the run. The page-size check expects 4 KiB
-on x86-64 and recommends 64 KiB on Grace Blackwell GB200 and GB300.
-
-To list the CPU readiness checks declared directly in the standard bare-metal suite,
-run this from the repository root:
+List checks declared directly in a suite, running from the repository root:
 
 ```bash
-uv run isvctl docs tests -f isvctl/configs/suites/bare_metal.yaml
+uv run isvctl docs tests -f isvctl/configs/suites/vm.yaml
 ```
 
-`isvctl docs tests -f` only lists checks declared directly in the selected file;
-it does not resolve suite imports and cannot confirm inherited provider checks.
-To confirm a provider's inherited checks without executing lifecycle steps or host
-probes, use a dry-run, replacing `<provider-config>` with its YAML path:
+`isvctl docs tests -f` does not resolve suite imports. To inspect a provider's
+inherited checks without executing lifecycle steps or host probes, use a dry-run,
+replacing `<provider-config>` with its YAML path:
 
 ```bash
 uv run isvctl test run -f <provider-config> --dry-run --no-upload
 ```
 
-Look for `BmCpuGovernorCheck`, `BmCpuIdleStateCheck`, and `BmPageSizeCheck` in the
-resolved plan. Their `[RUN]` or `[SKIP]` status shows whether they are selected and,
-for skipped checks, why. These checks only read host settings. A check skips if it
-cannot connect to the host or collect enough data to report a finding.
-
-On Arm hosts, if `nvidia-smi` fails or returns no GPU names, the page-size check
-reports the observed page size with a "Platform identification unavailable"
-advisory. It cannot determine whether the GB200/GB300 64 KiB recommendation applies;
-the advisory does not fail the run.
-
-The idle-state check discovers states on each online logical CPU and reads their Linux
-`disable` flags. A flag of `0` means the state is enabled and a flag of `1` means it is
-disabled. Disabled states produce an advisory naming the affected CPUs. Missing or
-unreadable flags leave coverage incomplete. This measures whether Linux allows a state,
-while entry counts and residency require separate measurements.
-
-The same check reads Linux `cpuidle` on Intel, AMD, and Arm hosts, including Grace
-Blackwell. The shared suite has no required state names. The inventory depends on
-the host CPU, firmware settings, Linux idle driver, and kernel boot options.
-
-To inspect the inventory on a representative host, run:
+The resolved plan shows `[RUN]` or `[SKIP]` for each check, with reasons for skipped
+checks. To read a check's detailed documentation, use its class name from the plan:
 
 ```bash
-cat /sys/devices/system/cpu/online
-cat /sys/devices/system/cpu/cpuidle/current_driver
-awk 'FNR == 1 { print FILENAME, $0 }' /sys/devices/system/cpu/cpu*/cpuidle/state*/name
+uv run isvctl docs tests --info <CheckName>
 ```
-
-If a provider has a verified baseline, set `expected_idle_states` under
-`tests.validations.cpu_readiness.checks.BmCpuIdleStateCheck` in the provider config.
-Use the exact Linux names that should appear on every online logical CPU covered by
-that config. The empty list below is the default. Leave it empty or omit the setting
-when the config spans hosts with different inventories.
-
-```yaml
-tests:
-  validations:
-    cpu_readiness:
-      checks:
-        BmCpuIdleStateCheck:
-          expected_idle_states: []
-```
-
-See the [Linux CPU idle documentation](https://docs.kernel.org/admin-guide/pm/cpuidle.html)
-and the [NVIDIA Grace tuning guide](https://docs.nvidia.com/dccpu/grace-perf-tuning-guide/power-thermals.html).
 
 ## Template Variables
 

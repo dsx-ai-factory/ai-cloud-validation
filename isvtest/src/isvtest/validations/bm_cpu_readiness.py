@@ -1,7 +1,13 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Read-only CPU and kernel readiness advisories for bare metal."""
+"""Read-only CPU and kernel readiness advisories for bare metal.
+
+The bare-metal suite selects the host through the describe_instance step. Findings
+appear in the normal CLI summary and local JUnit output without failing the run.
+Checks skip when the host is unavailable or a probe cannot collect enough data.
+See each check's class docstring through ``isvctl docs tests --info <CheckName>``.
+"""
 
 from __future__ import annotations
 
@@ -129,7 +135,15 @@ class _BareMetalHostAdvisory(BaseValidation):
 
 
 class BmCpuGovernorCheck(_BareMetalHostAdvisory):
-    """Check governors across the online CPUs for benchmarking readiness."""
+    """Check governors across the online CPUs for benchmarking readiness.
+
+    Read each online CPU's scaling_governor and recommend performance for dedicated
+    benchmarking. Report governor counts and identify CPUs with unavailable data.
+
+    This check only reads host settings. Findings appear as advisories in the CLI
+    summary and local JUnit output without failing the run. The check skips if it
+    cannot connect to the host or no usable governor data is available.
+    """
 
     description: ClassVar[str] = "Report CPU governor differences from the performance setting"
 
@@ -161,7 +175,33 @@ class BmCpuGovernorCheck(_BareMetalHostAdvisory):
 
 
 class BmCpuIdleStateCheck(_BareMetalHostAdvisory):
-    """Check every idle state exposed on every online logical CPU."""
+    """Check every idle state exposed on every online logical CPU.
+
+    Read Linux cpuidle state names and disable flags: 0 means enabled, 1 means
+    disabled. Disabled states produce an advisory naming the affected CPUs.
+    Missing or unreadable flags leave coverage incomplete. This measures whether
+    Linux allows a state; entry counts and residency require separate measurements.
+
+    The same probe runs on Intel, AMD, and Arm hosts, including Grace Blackwell.
+    Inventory depends on the CPU, firmware, Linux idle driver, and kernel boot
+    options. Inspect a representative host with:
+
+        cat /sys/devices/system/cpu/online
+        cat /sys/devices/system/cpu/cpuidle/current_driver
+        awk 'FNR == 1 { print FILENAME, $0 }' /sys/devices/system/cpu/cpu*/cpuidle/state*/name
+
+    The shared suite requires no state names. For a verified provider baseline,
+    set expected_idle_states on BmCpuIdleStateCheck under the provider config's
+    tests.validations.cpu_readiness.checks. Use a list of exact Linux names expected
+    on every online logical CPU. Omit it or use [] for different inventories.
+
+    This check only reads host settings. Findings appear as advisories in the CLI
+    summary and local JUnit output without failing the run. The check skips if it
+    cannot connect to the host or collect enough idle-state data.
+
+    Linux CPU idle documentation:
+    https://docs.kernel.org/admin-guide/pm/cpuidle.html
+    """
 
     description: ClassVar[str] = "Report disabled or missing CPU idle states"
 
@@ -231,7 +271,24 @@ class BmCpuIdleStateCheck(_BareMetalHostAdvisory):
 
 
 class BmPageSizeCheck(_BareMetalHostAdvisory):
-    """Check the Linux base page size against the host platform's expectation."""
+    """Check the Linux base page size against the host platform's expectation.
+
+    Read getconf PAGE_SIZE and uname -m. Expect 4 KiB on x86-64 and recommend
+    64 KiB on Grace Blackwell GB200 and GB300, identified by nvidia-smi GPU names.
+    Other platforms have no page-size expectation.
+
+    On Arm, if nvidia-smi fails or returns no GPU names, report the observed page
+    size with a "Platform identification unavailable" advisory: the check cannot
+    determine whether the GB200/GB300 recommendation applies. If architecture
+    identification is unavailable, report the size with an advisory as well.
+
+    This check only reads host settings. Findings appear as advisories in the CLI
+    summary and local JUnit output without failing the run. The check skips if it
+    cannot connect to the host or read a valid page size.
+
+    NVIDIA Grace tuning guide:
+    https://docs.nvidia.com/dccpu/grace-perf-tuning-guide/power-thermals.html
+    """
 
     description: ClassVar[str] = "Report Linux base page size and platform-specific mismatches"
 
