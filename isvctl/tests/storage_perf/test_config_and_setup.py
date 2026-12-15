@@ -38,8 +38,12 @@ TARGETS = (
     "storage_perf_multi_node_min_read_mbps",
     "storage_perf_sustained_min_write_mbps",
     "storage_perf_sustained_min_read_mbps",
+    "storage_perf_random_single_node_min_write_iops",
+    "storage_perf_random_single_node_min_read_iops",
+    "storage_perf_random_multi_node_min_write_iops",
+    "storage_perf_random_multi_node_min_read_iops",
 )
-# --set values giving the targets 1, 2, 3 and 4 in TARGETS order.
+# --set values giving the targets 1 to 8 in TARGETS order.
 TARGET_SETS = [f"tests.settings.{t}={i}" for i, t in enumerate(TARGETS, 1)]
 SETUP_OUTPUTS = {
     "setup_cluster": {
@@ -391,7 +395,9 @@ def test_acceptance_preflight_requires_every_target_and_the_template_sets_none()
 
 def test_acceptance_sections_take_node_counts_and_groups_from_earlier_steps() -> None:
     """Multi-node sweeps preflight's node_counts and selects across them; sustained runs the
-    multi-node evaluate step's next_groups on node_count nodes."""
+    multi-node evaluate step's next_groups on node_count nodes. The random sections sweep
+    storage_perf_random_io_size, the multi-node one at node_counts, each judged by its IOPS
+    targets."""
     single = _acceptance("run_storage_perf_sequential_single_node", TARGET_SETS)
     multi = _acceptance("run_storage_perf_sequential_multi_node", TARGET_SETS)
     multi_evaluate = _acceptance("evaluate_storage_perf_sequential_multi_node", TARGET_SETS)
@@ -408,6 +414,18 @@ def test_acceptance_sections_take_node_counts_and_groups_from_earlier_steps() ->
     assert json.loads(_flag(sustained, "--groups")) == groups
     assert (_flag(sustained_evaluate, "--min-write-mbps"), _flag(sustained_evaluate, "--min-read-mbps")) == ("3", "4")
     assert not any(a.startswith("--min-") for a in _acceptance("evaluate_storage_perf_sequential_single_node"))
+
+    random_single = _acceptance("run_storage_perf_random_single_node", TARGET_SETS)
+    random_multi = _acceptance("run_storage_perf_random_multi_node", TARGET_SETS)
+    assert [_flag(random_single, f) for f in flags] == ["1", "1,32,64,128,256", "1,8,32", "r4K", "60"]
+    assert [_flag(random_multi, f) for f in flags] == ["1,2,3,4", "64,128,256", "8,32", "r4K", "120"]
+    r64k = _acceptance("run_storage_perf_random_multi_node", ["tests.settings.storage_perf_random_io_size=r64K"])
+    assert _flag(r64k, "--io-sizes") == "r64K"
+    iops = ("--min-write-iops", "--min-read-iops")
+    random_single_evaluate = _acceptance("evaluate_storage_perf_random_single_node", TARGET_SETS)
+    random_multi_evaluate = _acceptance("evaluate_storage_perf_random_multi_node", TARGET_SETS)
+    assert [_flag(random_single_evaluate, f) for f in iops] == ["5", "6"]
+    assert [_flag(random_multi_evaluate, f) for f in iops] == ["7", "8"]
 
 
 def test_acceptance_sustained_is_skipped_without_a_selection() -> None:

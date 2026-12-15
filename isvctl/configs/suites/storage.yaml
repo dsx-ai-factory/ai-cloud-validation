@@ -610,6 +610,22 @@ tests:
           labels: ["kubernetes", "offtake", "performance", "storage"]
           requires: [kubernetes]
 
+    perf_random_single_node:
+      step: evaluate_storage_perf_random_single_node
+      checks:
+        StoragePerfSweepCheck-random-single-node:
+          test_id: "HSS02-02"
+          labels: ["kubernetes", "offtake", "performance", "storage"]
+          requires: [kubernetes]
+
+    perf_random_multi_node:
+      step: evaluate_storage_perf_random_multi_node
+      checks:
+        StoragePerfSweepCheck-random-multi-node:
+          test_id: "HSS02-02"
+          labels: ["kubernetes", "offtake", "performance", "storage"]
+          requires: [kubernetes]
+
     # Teardown, not a requirement (test_id N/A, like VolumeDeletedCheck): bound to the
     # teardown step (a later phase than the sweep test), it reports whether the sweep was
     # released whoever released it, including when run_storage_test was killed and

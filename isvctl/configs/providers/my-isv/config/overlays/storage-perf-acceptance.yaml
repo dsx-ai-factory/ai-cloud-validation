@@ -15,9 +15,10 @@
 
 # my-isv Storage Performance Acceptance Overlay - Living Example
 #
-# The sequential throughput acceptance run: three sections, each a sweep and its evaluation,
-# run one after another on an existing claim, against targets you set: copy
-# storage-perf-acceptance-targets.example.yaml, fill in every target and load it last:
+# The storage performance acceptance run: sequential throughput and random IOPS sections,
+# each a sweep and its evaluation, run one after another on an existing claim, against
+# targets you set: copy storage-perf-acceptance-targets.example.yaml, fill in every target
+# and load it last:
 #
 #   make vendor   # once (or just this tool: make vendor-storage-scale-test)
 #   STORAGE_PERF_CLAIM=my-namespace/my-claim STORAGE_PERF_NODE_SELECTOR=storage-test=true \
@@ -59,6 +60,10 @@ commands:
           - "--require-target=storage_perf_multi_node_min_read_mbps={{storage_perf_multi_node_min_read_mbps | default('', true)}}"
           - "--require-target=storage_perf_sustained_min_write_mbps={{storage_perf_sustained_min_write_mbps | default('', true)}}"
           - "--require-target=storage_perf_sustained_min_read_mbps={{storage_perf_sustained_min_read_mbps | default('', true)}}"
+          - "--require-target=storage_perf_random_single_node_min_write_iops={{storage_perf_random_single_node_min_write_iops | default('', true)}}"
+          - "--require-target=storage_perf_random_single_node_min_read_iops={{storage_perf_random_single_node_min_read_iops | default('', true)}}"
+          - "--require-target=storage_perf_random_multi_node_min_write_iops={{storage_perf_random_multi_node_min_write_iops | default('', true)}}"
+          - "--require-target=storage_perf_random_multi_node_min_read_iops={{storage_perf_random_multi_node_min_read_iops | default('', true)}}"
         output_schema: storage_perf_preflight
         timeout: null
 
@@ -187,6 +192,90 @@ commands:
         continue_on_failure: true
         timeout: null
 
+      # Random, one node: 15 cells of storage_perf_random_io_size at 60 s per phase.
+      - name: run_storage_perf_random_single_node
+        phase: test
+        command: "python ../../../shared/storage/perf/run_storage_test.py"
+        requires: [kubernetes]
+        args:
+          - "--kubeconfig={{steps.setup_cluster.kubeconfig_path | default('', true)}}"
+          - "--claim={{steps.setup_cluster.storage_perf.claim | default(storage_perf_claim, true) | default('', true)}}"
+          - "--node-selector={{steps.setup_cluster.storage_perf.node_selector | default(storage_perf_node_selector, true) | default('', true)}}"
+          - "--nodes"
+          - "1"
+          - "--io-sizes"
+          - "{{storage_perf_random_io_size}}"
+          - "--threads"
+          - "1,32,64,128,256"
+          - "--iodepth"
+          - "1,8,32"
+          - "--duration"
+          - "60"
+          - "--results-dir"
+          - "{{storage_perf_results_dir}}"
+          - "--wait-timeout"
+          - "{{storage_perf_wait_timeout_s}}"
+          - "--live-interval-ms"
+          - "{{storage_perf_live_interval_ms}}"
+        output_schema: storage_perf_run
+        continue_on_failure: true
+        timeout: null
+
+      - name: evaluate_storage_perf_random_single_node
+        phase: test
+        command: "python ../../../shared/storage/perf/evaluate_storage_test.py"
+        requires: [kubernetes]
+        args:
+          - "--run={{steps.run_storage_perf_random_single_node | default({}, true) | tojson}}"
+          - "--min-write-iops={{storage_perf_random_single_node_min_write_iops | default('', true)}}"
+          - "--min-read-iops={{storage_perf_random_single_node_min_read_iops | default('', true)}}"
+        output_schema: storage_perf_evaluate
+        continue_on_failure: true
+        timeout: null
+
+      # Random, every node count from preflight's node_counts: 6 cells per count, 120 s per phase.
+      # The threads and IO depth here are a proposal, still to be confirmed.
+      - name: run_storage_perf_random_multi_node
+        phase: test
+        command: "python ../../../shared/storage/perf/run_storage_test.py"
+        requires: [kubernetes]
+        args:
+          - "--kubeconfig={{steps.setup_cluster.kubeconfig_path | default('', true)}}"
+          - "--claim={{steps.setup_cluster.storage_perf.claim | default(storage_perf_claim, true) | default('', true)}}"
+          - "--node-selector={{steps.setup_cluster.storage_perf.node_selector | default(storage_perf_node_selector, true) | default('', true)}}"
+          - "--nodes"
+          - "{{steps.preflight_storage_test.node_counts}}"
+          - "--io-sizes"
+          - "{{storage_perf_random_io_size}}"
+          - "--threads"
+          - "64,128,256"
+          - "--iodepth"
+          - "8,32"
+          - "--duration"
+          - "120"
+          - "--results-dir"
+          - "{{storage_perf_results_dir}}"
+          - "--wait-timeout"
+          - "{{storage_perf_wait_timeout_s}}"
+          - "--live-interval-ms"
+          - "{{storage_perf_live_interval_ms}}"
+        output_schema: storage_perf_run
+        continue_on_failure: true
+        timeout: null
+
+      # Judges the best write and read IOPS across the node counts.
+      - name: evaluate_storage_perf_random_multi_node
+        phase: test
+        command: "python ../../../shared/storage/perf/evaluate_storage_test.py"
+        requires: [kubernetes]
+        args:
+          - "--run={{steps.run_storage_perf_random_multi_node | default({}, true) | tojson}}"
+          - "--min-write-iops={{storage_perf_random_multi_node_min_write_iops | default('', true)}}"
+          - "--min-read-iops={{storage_perf_random_multi_node_min_read_iops | default('', true)}}"
+        output_schema: storage_perf_evaluate
+        continue_on_failure: true
+        timeout: null
+
       - name: release_storage_test
         phase: teardown
         command: "python ../../../shared/storage/perf/release_storage_test.py"
@@ -211,3 +300,6 @@ tests:
     storage_perf_results_dir: "{{env.PWD | default('.', true)}}/_output/storage-perf/results"
     storage_perf_wait_timeout_s: "auto"
     storage_perf_live_interval_ms: "1000"
+    # The random sections' IO size; keep the r prefix (random IO). Set r64K on aarch64 nodes
+    # with 64K pages.
+    storage_perf_random_io_size: "r4K"

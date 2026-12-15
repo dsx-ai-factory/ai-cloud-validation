@@ -345,7 +345,8 @@ its `tests` (a floor of 0 only reports), and the teardown check
 `StoragePerfSweepReleasedCheck` (test_id `N/A`) on `release_storage_test`. The acceptance
 overlay (`overlays/storage-perf-acceptance.yaml`) binds the same sweep check to each of its
 sections' evaluate steps (`StoragePerfSweepCheck-sequential-single-node`,
-`-sequential-multi-node`, `-sequential-sustained`). See [Storage Performance](../shared/storage/perf/README.md).
+`-sequential-multi-node`, `-sequential-sustained`, `-random-single-node`,
+`-random-multi-node`). See [Storage Performance](../shared/storage/perf/README.md).
 
 | Step | Phase | Script | Key JSON Fields |
 |------|-------|--------|-----------------|

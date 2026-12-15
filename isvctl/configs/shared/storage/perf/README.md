@@ -150,7 +150,7 @@ reports them in a `storage_perf` block (`claim` as `namespace/claim`,
 node selector from either, `preflight_storage_test` fails setup in seconds. It also
 rejects the sweep and groups as the run step would. An overlay that needs targets passes
 each as `--require-target name=value`; this one passes none (the
-[acceptance overlay](#acceptance-run) passes four).
+[acceptance overlay](#acceptance-run) passes eight).
 
 The defaults are a smoke run: one node, two IO sizes, 10 s per phase. It proves
 the sweep runs and reports real numbers, not sustained performance. For longer
@@ -296,10 +296,12 @@ that resolution. Collecting took under 2 min; `evaluate_storage_test` took about
 
 ## Acceptance run
 
-The `storage-perf-acceptance` overlay runs the sequential throughput acceptance sections
-one after another, each a run step and an evaluate step, against targets you set: copy
+The `storage-perf-acceptance` overlay runs the sequential throughput and random IOPS
+acceptance sections one after another, each a run step and an evaluate step, against targets
+you set: copy
 `isvctl/configs/providers/my-isv/config/overlays/storage-perf-acceptance-targets.example.yaml`,
-uncomment it, fill in every target (MB/s, 10^6 bytes per second) and pass it last:
+uncomment it, fill in every target (MB/s, 10^6 bytes per second, for sequential; IOPS for
+random) and pass it last:
 
 ```bash
 cp isvctl/configs/providers/my-isv/config/overlays/storage-perf-acceptance-targets.example.yaml my-targets.yaml
@@ -314,16 +316,23 @@ uv run isvctl test run \
 ```
 
 `preflight_storage_test` fails setup, so no section runs, while any target is missing or
-not a number above 0; its error lists them all. Each section is 1M sequential IO:
+not a number above 0; its error lists them all. The sequential sections use 1M IO; the
+random sections use `storage_perf_random_io_size` (default `r4K`; set it to `r64K` on aarch64
+nodes with 64K pages):
 
 | Section | Steps | Sweep | Judged by |
 |---|---|---|---|
 | Single node | `run_` / `evaluate_storage_perf_sequential_single_node` | 1 node; threads 1,32,64,128,256; IO depth 1,8,32; 60 s per phase (15 cells) | Reported only, no target |
 | Multi-node | `run_` / `evaluate_storage_perf_sequential_multi_node` | `node_counts` from preflight; threads 32,64,128; IO depth 8,32; 120 s per phase (6 cells per node count) | `storage_perf_multi_node_min_write_mbps` and `_read_mbps` against the best write and read across the node counts. Selects across the node counts |
 | Sustained | `run_` / `evaluate_storage_perf_sequential_sustained` | The multi-node section's `next_groups` (1 or 2 groups) on all `node_count` nodes, 1800 s per phase | `storage_perf_sustained_min_write_mbps` and `_read_mbps` |
+| Random single node | `run_` / `evaluate_storage_perf_random_single_node` | 1 node; threads 1,32,64,128,256; IO depth 1,8,32; 60 s per phase (15 cells) | `storage_perf_random_single_node_min_write_iops` and `_read_iops` against the best write and read |
+| Random multi-node | `run_` / `evaluate_storage_perf_random_multi_node` | `node_counts` from preflight; threads 64,128,256; IO depth 8,32; 120 s per phase (6 cells per node count) | `storage_perf_random_multi_node_min_write_iops` and `_read_iops` against the best write and read across the node counts |
+
+The random multi-node sweep (its threads and IO depth) is a proposal, still to be confirmed.
 
 Each evaluate step has its own `StoragePerfSweepCheck` (`-sequential-single-node`,
-`-sequential-multi-node`, `-sequential-sustained`). A missed target fails its check, and so
+`-sequential-multi-node`, `-sequential-sustained`, `-random-single-node`,
+`-random-multi-node`). A missed target fails its check, and so
 the run, but every test step continues on failure, so later sections still run and report,
 unless a section leaves its sweep unreleased (see
 [Locks and unreleased sweeps](#locks-and-unreleased-sweeps)). If the multi-node section yields
@@ -331,8 +340,10 @@ no selection (an incomplete sweep), the sustained run is skipped and its check f
 sustained section runs whatever the multi-node section selected, even when the multi-node
 targets were missed.
 
-Expect about 6 h on 8 or more nodes (8 node counts) and 2 sustained groups. Fewer nodes
-give fewer node counts (one per node), each saving about 25 min. Each run step's `auto`
+Expect about 10 h on 8 or more nodes (8 node counts) and 2 sustained groups: the random
+single-node section takes about as long as the sequential one (about 33 min), and the random
+multi-node section as long as the sequential one (about 25 min per node count). Fewer nodes
+give fewer node counts (one per node), each saving about 50 min. Each run step's `auto`
 deadline is twice its estimate (see [Time limits](#time-limits)), so size any CI limit for
 that, and use cluster credentials that stay valid for the whole run.
 

@@ -17,9 +17,9 @@
 #
 # Copy this file, uncomment it, fill in every target and pass it as the last -f. There are
 # no defaults: the run fails setup, before any section runs, while any target is missing.
-# Targets are in MB/s (10^6 bytes per second), each a number above 0. The claim and node
-# selector come from the environment (STORAGE_PERF_CLAIM, STORAGE_PERF_NODE_SELECTOR) or
-# setup_cluster.
+# Targets are numbers above 0: MB/s (10^6 bytes per second) for sequential, IOPS for
+# random. The claim and node selector come from the environment (STORAGE_PERF_CLAIM,
+# STORAGE_PERF_NODE_SELECTOR) or setup_cluster.
 #
 # tests:
 #   settings:
@@ -29,3 +29,10 @@
 #     # Sequential 1M, 30 minutes per direction on every matching node.
 #     storage_perf_sustained_min_write_mbps:
 #     storage_perf_sustained_min_read_mbps:
+#     # Random IO at storage_perf_random_io_size, IOPS, one node.
+#     storage_perf_random_single_node_min_write_iops:
+#     storage_perf_random_single_node_min_read_iops:
+#     # Random IO at storage_perf_random_io_size, IOPS, the best write and read across the
+#     # node counts.
+#     storage_perf_random_multi_node_min_write_iops:
+#     storage_perf_random_multi_node_min_read_iops:
