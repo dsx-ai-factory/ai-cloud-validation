@@ -5282,7 +5282,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/366[#366]
 | approved
 |
 
-.32+| Security & Identity
+.33+| Security & Identity
 .17+| Network Security
 .4+| BMC Security
 .4+|
@@ -5669,7 +5669,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/300[#300]
 | published
 |
 
-.8+| Hardware Security & Compliance
+.9+| Hardware Security & Compliance
 .2+| DPU Host Management Isolation
 .2+|
 | [[SEC47-01]]SEC47-01
@@ -5764,6 +5764,23 @@ a|
 |
 | Verify all data at rest is encrypted via SED on local NVMe/SSD and network-attached storage
 | pending
+|
+
+| Compliance Attestation
+|
+| [[SEC19-01]]SEC19-01
+| SEC19
+|
+| offtake, security
+| operator
+| Checks that declared SOC 2 reports are unexpired, complete, and collectively cover Security, Availability, and Confidentiality across both platform services and data center infrastructure.
+| P1
+a|
+|
+|
+|
+| Verify the provider declares valid SOC 2 Type 1 or better compliance covering Security, Availability, and Confidentiality across all services and data center infrastructure
+| published
 |
 
 .2+| Key Management

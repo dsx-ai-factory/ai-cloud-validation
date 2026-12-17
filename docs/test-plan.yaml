@@ -5997,6 +5997,20 @@ domains:
                 test_id: SEC20-01
                 actor: operator
                 status: pending
+          - description: Compliance Attestation
+            tests:
+              - summary: Verify the provider declares valid SOC 2 Type 1 or better compliance covering Security, Availability, and Confidentiality across all services and data center infrastructure
+                labels:
+                  - offtake
+                  - security
+                priority: P1
+                milestone: ""
+                notes: "Checks that declared SOC 2 reports are unexpired, complete, and collectively cover Security, Availability, and Confidentiality across both platform services and data center infrastructure."
+                github_issues: []
+                req_id: SEC19
+                test_id: SEC19-01
+                actor: operator
+                status: published
           - description: Key Management
             tests:
               - summary: Verify a centralized KMS is used for all encryption keys and secrets

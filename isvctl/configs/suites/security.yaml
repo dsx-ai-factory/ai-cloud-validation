@@ -133,6 +133,16 @@ tests:
           # The edge is north-south; add east_west if east-west enforcement must be declared too.
           required_traffic_scopes: ["north_south"]
 
+    soc2_compliance:
+      checks:
+        Soc2ComplianceDeclarationCheck:
+          test_id: "SEC19-01"
+          labels: ["offtake", "security"]
+          requires: []
+          step: soc2_compliance
+          required_criteria: ["security", "availability", "confidentiality"]
+          required_scopes: ["services", "data_center_infrastructure"]
+
     interconnect_protection:
       checks:
         InterconnectProtectionCheck:

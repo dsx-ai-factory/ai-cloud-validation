@@ -421,6 +421,7 @@ Validations use `sinfo`/`srun` directly: partitions, GPU allocation, job schedul
 | `mutual_tls_test` | test | `shared/security/mutual_tls_test.py` | SEC13-01: mTLS (or equivalent) for north-south and east-west traffic |
 | `insecure_protocols_test` | test | `shared/security/insecure_protocols_test.py` | SEC13-02: insecure protocols (HTTP, SSLv3, TLSv1) disabled |
 | `enforcement_placement` | test | `providers/my-isv/scripts/security/enforcement_placement_test.py` | SEC16-01: edge enforcement technology and packet-path placement are declared |
+| `soc2_compliance` | test | `providers/my-isv/scripts/security/soc2_compliance_test.py` | SEC19-01: valid SOC 2 Type 1+ compliance covering Security, Availability, and Confidentiality across services and data center infrastructure |
 | `interconnect_protection` | test | `providers/my-isv/scripts/security/interconnect_protection_test.py` | SEC18-01: links to the NVIDIA POP are up with MACsec active |
 | `interconnect_fail_closed` | test | `providers/my-isv/scripts/security/interconnect_fail_closed_test.py` | SEC18-02: traffic is blocked while link protection is lost, restored after |
 | `mfa_enforcement` | test | `providers/my-isv/scripts/security/mfa_enforcement_test.py` | Administrative UI, CLI, and API access require MFA |

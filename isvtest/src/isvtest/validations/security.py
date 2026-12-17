@@ -20,7 +20,8 @@ MFA enforcement, tenant isolation, console RBAC, and other platform security
 requirements (SEC* test IDs).
 """
 
-from typing import ClassVar
+from datetime import UTC, date, datetime
+from typing import Any, ClassVar
 
 import pytest
 
@@ -1009,3 +1010,165 @@ class AuditLogRetentionCheck(BaseValidation):
             return
 
         self.set_passed("Audit log retention verified")
+
+
+def _is_non_empty_string(value: Any) -> bool:
+    """Return True when value is a string with at least one non-whitespace character."""
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _parse_iso_date(value: Any) -> date | None:
+    """Parse a strict YYYY-MM-DD date string, returning None for invalid inputs."""
+    if not isinstance(value, str) or len(value) != 10:
+        return None
+    try:
+        parsed = date.fromisoformat(value)
+    except ValueError:
+        return None
+    return parsed if parsed.isoformat() == value else None
+
+
+class Soc2ComplianceDeclarationCheck(BaseValidation):
+    """Verify the provider declares valid SOC 2 Type 1 or better compliance coverage (SEC19-01).
+
+    ``step_output`` must contain ``success: true`` and a non-empty ``reports``
+    list. Each SOC 2 report record must provide:
+
+    - ``report_id``: unique non-empty report identifier
+    - ``report_type``: ``type_1`` or ``type_2`` (``type_2`` only when ``require_type_2`` is true)
+    - ``trust_services_criteria``: non-empty list drawn from AICPA Trust Services Criteria
+    - ``scope``: non-empty list drawn from ``services`` and ``data_center_infrastructure``
+    - ``auditor``: non-empty independent audit firm name
+    - ``issued_date``: valid ``YYYY-MM-DD`` date string
+    - ``valid_until``: valid ``YYYY-MM-DD`` date string (>= ``issued_date`` and not expired)
+    - ``evidence_ref``: non-empty reference where the report or attestation can be verified
+
+    Across the declared valid reports, every scope in ``required_scopes``
+    (default ``["services", "data_center_infrastructure"]``) must be covered for
+    every criterion in ``required_criteria`` (default ``["security", "availability",
+    "confidentiality"]``).
+    """
+
+    description: ClassVar[str] = "Check the provider declares valid SOC 2 Type 1 or better compliance coverage"
+
+    _REPORT_TYPES: ClassVar[frozenset[str]] = frozenset({"type_1", "type_2"})
+    _CRITERIA: ClassVar[frozenset[str]] = frozenset(
+        {"security", "availability", "confidentiality", "processing_integrity", "privacy"}
+    )
+    _SCOPES: ClassVar[frozenset[str]] = frozenset({"services", "data_center_infrastructure"})
+    _TEXT_FIELDS: ClassVar[tuple[str, ...]] = ("report_id", "auditor", "evidence_ref")
+
+    def run(self) -> None:
+        """Require complete, unexpired SOC 2 declarations covering all required scopes and criteria."""
+        required_criteria = self.config.get("required_criteria", ["security", "availability", "confidentiality"])
+        if not self._is_valid_enum_list(required_criteria, self._CRITERIA):
+            self.set_failed(f"required_criteria must be a non-empty list drawn from {sorted(self._CRITERIA)}")
+            return
+
+        required_scopes = self.config.get("required_scopes", ["services", "data_center_infrastructure"])
+        if not self._is_valid_enum_list(required_scopes, self._SCOPES):
+            self.set_failed(f"required_scopes must be a non-empty list drawn from {sorted(self._SCOPES)}")
+            return
+
+        require_type_2 = self.config.get("require_type_2", False)
+        if not isinstance(require_type_2, bool):
+            self.set_failed("require_type_2 must be a boolean")
+            return
+
+        output = self.config.get("step_output")
+        if not isinstance(output, dict) or output.get("success") is not True:
+            self.set_failed("SOC 2 compliance declaration step did not report success=true")
+            return
+        if output.get("skipped") or output.get("error"):
+            self.set_failed("SOC 2 compliance declaration step reported a skip or error")
+            return
+
+        reports = output.get("reports")
+        if not isinstance(reports, list) or not reports:
+            self.set_failed("SOC 2 compliance declaration must contain a non-empty reports list")
+            return
+
+        today = datetime.now(UTC).date()
+        allowed_types = frozenset({"type_2"}) if require_type_2 else self._REPORT_TYPES
+        failures = 0
+        seen_ids: set[str] = set()
+        coverage_by_scope: dict[str, set[str]] = {scope: set() for scope in required_scopes}
+
+        for index, record in enumerate(reports):
+            reason = self._record_failure(record, allowed_types, today)
+            if reason is None and record["report_id"].strip() in seen_ids:
+                reason = "duplicate report_id"
+            if reason is None:
+                report_id = record["report_id"].strip()
+                seen_ids.add(report_id)
+                for scope in record["scope"]:
+                    if scope in coverage_by_scope:
+                        coverage_by_scope[scope].update(record["trust_services_criteria"])
+                message = (
+                    f"{report_id}: SOC 2 {record['report_type']} by {record['auditor'].strip()} "
+                    f"(valid until {record['valid_until']})"
+                )
+                self.report_subtest(report_id, passed=True, message=message)
+            else:
+                failures += 1
+                name = f"reports[{index}]"
+                self.report_subtest(name, passed=False, message=f"{name}: {reason}")
+
+        gaps: list[str] = []
+        for scope in required_scopes:
+            missing = sorted(set(required_criteria) - coverage_by_scope[scope])
+            if missing:
+                gaps.append(f"{scope} missing {', '.join(missing)}")
+
+        if failures:
+            self.set_failed(f"SOC 2 declaration incomplete or invalid for {failures} report(s)")
+        elif gaps:
+            self.set_failed(f"SOC 2 coverage gaps: {'; '.join(gaps)}")
+        else:
+            self.set_passed(
+                f"{len(reports)} SOC 2 report(s) verified covering {', '.join(sorted(set(required_criteria)))} "
+                f"across {', '.join(sorted(set(required_scopes)))}"
+            )
+
+    @staticmethod
+    def _is_valid_enum_list(values: Any, allowed: frozenset[str]) -> bool:
+        """Accept a non-empty list of strings drawn from the allowed set."""
+        return (
+            isinstance(values, list)
+            and bool(values)
+            and all(isinstance(item, str) and item in allowed for item in values)
+        )
+
+    @classmethod
+    def _record_failure(
+        cls,
+        record: Any,
+        allowed_types: frozenset[str],
+        today: date,
+    ) -> str | None:
+        """Explain any missing, invalid, or expired field in a SOC 2 report record."""
+        if not isinstance(record, dict):
+            return "not a SOC 2 report record"
+        report_type = record.get("report_type")
+        if not isinstance(report_type, str) or report_type not in allowed_types:
+            return f"report_type must be one of {sorted(allowed_types)}"
+        for field in cls._TEXT_FIELDS:
+            if not _is_non_empty_string(record.get(field)):
+                return f"missing {field}"
+        if not cls._is_valid_enum_list(record.get("trust_services_criteria"), cls._CRITERIA):
+            return f"trust_services_criteria must be a non-empty list drawn from {sorted(cls._CRITERIA)}"
+        if not cls._is_valid_enum_list(record.get("scope"), cls._SCOPES):
+            return f"scope must be a non-empty list drawn from {sorted(cls._SCOPES)}"
+        issued = _parse_iso_date(record.get("issued_date"))
+        if issued is None:
+            return "issued_date must be a valid YYYY-MM-DD date"
+        if issued > today:
+            return f"issued_date cannot be in the future ({issued.isoformat()})"
+        valid_until = _parse_iso_date(record.get("valid_until"))
+        if valid_until is None:
+            return "valid_until must be a valid YYYY-MM-DD date"
+        if valid_until < issued:
+            return "valid_until cannot precede issued_date"
+        if valid_until < today:
+            return f"SOC 2 report expired on {valid_until.isoformat()}"
+        return None

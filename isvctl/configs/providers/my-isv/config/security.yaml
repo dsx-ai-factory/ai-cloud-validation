@@ -30,6 +30,7 @@
 #   SEC14-01: API endpoint isolation (ApiEndpointIsolationCheck)
 #   SEC13-02: Insecure protocols disabled (InsecureProtocolsCheck)
 #   SEC16-01: Edge enforcement technology and packet-path placement (EnforcementPlacementDeclarationCheck)
+#   SEC19-01: SOC 2 Type 1 or better compliance declaration (Soc2ComplianceDeclarationCheck)
 #   SEC18-01: Interconnect link protection to the NVIDIA POP (InterconnectProtectionCheck)
 #   SEC18-02: Interconnect fails closed when protection is lost (InterconnectProtectionFailClosedCheck)
 #   SEC07-01: MFA enforcement (MfaEnforcedCheck)
@@ -126,6 +127,11 @@ commands:
       - name: enforcement_placement
         phase: test
         command: "python ../scripts/security/enforcement_placement_test.py"
+        timeout: 60
+
+      - name: soc2_compliance
+        phase: test
+        command: "python ../scripts/security/soc2_compliance_test.py"
         timeout: 60
 
       - name: interconnect_protection

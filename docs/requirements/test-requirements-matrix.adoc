@@ -6024,6 +6024,15 @@ docs/requirements/test-requirements-matrix.yaml. Run `make plan` to regenerate.
 | full
 |
 
+| [[SEC19-01]]SEC19-01
+| Security & Identity
+| Hardware Security & Compliance
+| Verify the provider declares valid SOC 2 Type 1 or better compliance covering Security, Availability, and Confidentiality across all services and data center infrastructure
+| SEC19
+| offtake
+| full
+|
+
 | [[SEC09-03]]SEC09-03
 | Security & Identity
 | Hardware Security & Compliance
