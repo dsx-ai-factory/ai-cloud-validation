@@ -201,8 +201,8 @@ Update an existing test run record.
 
 - `--test-run-id`: Test run ID (defaults to reading from `_output/testrun_id.txt`)
 - `--duration-seconds`: Test duration in seconds
-- `--complete-time`: Test completion time (ISO 8601 format, defaults to now)
-- `--calculate-duration-from`: Calculate duration from this start time (ISO 8601 format)
+- `--end-time`: Test end time (ISO 8601 with a UTC offset; otherwise ignored with a warning). Defaults to when the `--junit-xml` suites finished, from their `timestamp` plus `time`; suites without a UTC offset are ignored. Without a usable timestamp, defaults to now. `--complete-time` is a deprecated alias
+- `--calculate-duration-from`: Calculate duration from this start time (ISO 8601 with a UTC offset; otherwise ignored with a warning) to the end time
 - `--log-file`: Path to log file to include (e.g., pytest output)
 - `--junit-xml`: Path to JUnit XML file to upload test results (optional)
 

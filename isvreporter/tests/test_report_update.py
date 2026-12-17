@@ -23,11 +23,12 @@ likely to be running from a drifted tree permanently unknown.
 """
 
 import json
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
-from typer.testing import CliRunner
+from typer.testing import CliRunner, Result
 
 from isvreporter.main import app
 
@@ -66,11 +67,15 @@ def _catalog(tmp_path: Path, **overrides: object) -> Path:
     return path
 
 
-def _update(*args: str) -> None:
-    result = runner.invoke(
+def _invoke(*args: str) -> Result:
+    return runner.invoke(
         app,
         ["update", "--lab-id", "1", "--test-run-id", "58", "--status", "SUCCESS", *args],
     )
+
+
+def _update(*args: str) -> None:
+    result = _invoke(*args)
     assert result.exit_code == 0, result.output
 
 
@@ -182,3 +187,75 @@ def test_no_catalog_means_no_provenance(_service: MagicMock) -> None:
     _update()
 
     assert _service.call_args.kwargs["isv_test_catalog_digest"] is None
+
+
+@pytest.fixture
+def junit(tmp_path: Path) -> Iterator[Callable[..., str]]:
+    """Write a one-suite JUnit file and return its path; the results upload is stubbed."""
+
+    def write(timestamp: str = "2026-11-19T08:00:01+00:00", seconds: float = 80) -> str:
+        path = tmp_path / "junit.xml"
+        path.write_text(f'<testsuite time="{seconds}" timestamp="{timestamp}"/>')
+        return str(path)
+
+    with patch("isvreporter.main.report_test_results"):
+        yield write
+
+
+def test_a_late_upload_records_when_the_tests_finished(_service: MagicMock, junit: Callable[..., str]) -> None:
+    """A backfilled or delayed upload must not record the upload as the end of the run."""
+    _update("--junit-xml", junit("2026-11-19T03:00:01-05:00"))
+
+    assert _service.call_args.kwargs["complete_time"] == "2026-11-19T08:01:21+00:00"
+    # Left to the service, which derives it from the start and the end.
+    assert _service.call_args.kwargs["duration_seconds"] is None
+
+
+def test_duration_is_calculated_up_to_the_end_of_the_tests(_service: MagicMock, junit: Callable[..., str]) -> None:
+    _update("--junit-xml", junit(), "--calculate-duration-from", "2026-11-19T08:00:00Z")
+
+    assert _service.call_args.kwargs["duration_seconds"] == 81
+
+
+@pytest.mark.parametrize("flag", ["--end-time", "--complete-time"])
+def test_an_explicit_end_time_wins(_service: MagicMock, junit: Callable[..., str], flag: str) -> None:
+    """--complete-time is kept as a deprecated alias for existing CI scripts."""
+    _update("--junit-xml", junit(), flag, "2026-11-19T09:00:00+00:00")
+
+    assert _service.call_args.kwargs["complete_time"] == "2026-11-19T09:00:00+00:00"
+
+
+def test_end_time_and_its_deprecated_alias_are_exclusive(_service: MagicMock) -> None:
+    result = _invoke("--end-time", "2026-11-19T09:00:00+00:00", "--complete-time", "2026-11-19T10:00:00+00:00")
+
+    assert result.exit_code != 0
+    _service.assert_not_called()
+
+
+def test_a_timestamp_without_offset_falls_back_to_now(_service: MagicMock, junit: Callable[..., str]) -> None:
+    _update("--junit-xml", junit("2026-11-19T08:00:01"))
+
+    assert _service.call_args.kwargs["complete_time"] is None
+
+
+def test_a_bad_duration_start_still_closes_the_run(_service: MagicMock, junit: Callable[..., str]) -> None:
+    """A bad value must not leave the run STARTED."""
+    _update("--junit-xml", junit(), "--calculate-duration-from", "yesterday")
+
+    _service.assert_called_once()
+    assert _service.call_args.kwargs["duration_seconds"] is None
+
+
+def test_an_end_time_without_offset_is_ignored(_service: MagicMock, junit: Callable[..., str]) -> None:
+    """Local time on an unknown machine: fall back to the JUnit end rather than send it."""
+    _update(
+        "--junit-xml",
+        junit(),
+        "--end-time",
+        "2026-11-19T09:00:00",
+        "--calculate-duration-from",
+        "2026-11-19T08:00:00Z",
+    )
+
+    assert _service.call_args.kwargs["complete_time"] == "2026-11-19T08:01:21+00:00"
+    assert _service.call_args.kwargs["duration_seconds"] == 81
