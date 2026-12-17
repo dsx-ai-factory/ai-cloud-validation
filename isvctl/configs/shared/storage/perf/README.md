@@ -15,9 +15,10 @@ floors set it only reports the measured numbers.
 ## Running it
 
 ```bash
-make vendor                           # once: pinned test tools, incl. storage-scale-test, into isvtest/vendor/
-export STORAGE_PERF_CLAIM=storage-perf/perf-claim      # an existing claim, as namespace/claim
-export STORAGE_PERF_NODE_SELECTOR=storage-test=true    # the nodes that run the benchmark
+make vendor                                            # once: pinned test tools, incl. storage-scale-test, into isvtest/vendor/
+export KUBECONFIG=/path/to/kubeconfig                  # the cluster to test (see The cluster)
+export STORAGE_PERF_CLAIM=storage-perf/perf-claim      # required: an existing claim, as namespace/claim
+export STORAGE_PERF_NODE_SELECTOR=storage-test=true    # required: the nodes that run the benchmark
 uv run isvctl test run \
     -f isvctl/configs/providers/my-isv/config/storage.yaml \
     -f isvctl/configs/providers/my-isv/config/overlays/storage-perf.yaml \
@@ -280,7 +281,13 @@ For example, this sweep of four cells at 900 s per phase ran for about 2 h 15 mi
 on one node:
 
 ```bash
-uv run isvctl test run ... --label performance \
+export KUBECONFIG=/path/to/kubeconfig                  # the cluster to test (see The cluster)
+export STORAGE_PERF_CLAIM=storage-perf/perf-claim      # required: an existing claim, as namespace/claim
+export STORAGE_PERF_NODE_SELECTOR=storage-test=true    # required: the nodes that run the benchmark
+uv run isvctl test run \
+    -f isvctl/configs/providers/my-isv/config/storage.yaml \
+    -f isvctl/configs/providers/my-isv/config/overlays/storage-perf.yaml \
+    --capability kubernetes --label performance \
     --set tests.settings.storage_perf_nodes=1 \
     --set tests.settings.storage_perf_io_sizes=r4K,4K,r8K,8K \
     --set tests.settings.storage_perf_threads=63 \
@@ -297,17 +304,29 @@ that resolution. Collecting took under 2 min; `evaluate_storage_test` took about
 ## Acceptance run
 
 The `storage-perf-acceptance` overlay runs the sequential throughput and random IOPS
-acceptance sections one after another, each a run step and an evaluate step, against targets
-you set: copy
-`isvctl/configs/providers/my-isv/config/overlays/storage-perf-acceptance-targets.example.yaml`,
-uncomment it, fill in every target (MB/s, 10^6 bytes per second, for sequential; IOPS for
-random) and pass it last:
+acceptance sections one after another, each a run step and an evaluate step, against
+eight targets you set (MB/s, 10^6 bytes per second, for sequential; IOPS for random).
+There are no defaults. Put them in a targets file and pass it last. The values below are
+examples: use your own requirements.
+`isvctl/configs/providers/my-isv/config/overlays/storage-perf-acceptance-targets.example.yaml`
+is a commented template of the same file.
 
 ```bash
-cp isvctl/configs/providers/my-isv/config/overlays/storage-perf-acceptance-targets.example.yaml my-targets.yaml
-# edit my-targets.yaml
-export STORAGE_PERF_CLAIM=storage-perf/perf-claim      # an existing claim, as namespace/claim
-export STORAGE_PERF_NODE_SELECTOR=storage-test=true    # the nodes that run the benchmark
+export KUBECONFIG=/path/to/kubeconfig                  # the cluster to test (see The cluster)
+export STORAGE_PERF_CLAIM=storage-perf/perf-claim      # required: an existing claim, as namespace/claim
+export STORAGE_PERF_NODE_SELECTOR=storage-test=true    # required: the nodes that run the benchmark
+cat > my-targets.yaml <<'EOF'
+tests:
+  settings:
+    storage_perf_multi_node_min_write_mbps: 7000
+    storage_perf_multi_node_min_read_mbps: 7000
+    storage_perf_sustained_min_write_mbps: 6500
+    storage_perf_sustained_min_read_mbps: 6500
+    storage_perf_random_single_node_min_write_iops: 50000
+    storage_perf_random_single_node_min_read_iops: 50000
+    storage_perf_random_multi_node_min_write_iops: 100000
+    storage_perf_random_multi_node_min_read_iops: 100000
+EOF
 uv run isvctl test run \
     -f isvctl/configs/providers/my-isv/config/storage.yaml \
     -f isvctl/configs/providers/my-isv/config/overlays/storage-perf-acceptance.yaml \
@@ -315,10 +334,56 @@ uv run isvctl test run \
     --capability kubernetes --label performance
 ```
 
-`preflight_storage_test` fails setup, so no section runs, while any target is missing or
-not a number above 0; its error lists them all. The sequential sections use 1M IO; the
-random sections use `storage_perf_random_io_size` (default `r4K`; set it to `r64K` on aarch64
-nodes with 64K pages):
+Or set each target on the command line instead of in a file:
+
+```bash
+export KUBECONFIG=/path/to/kubeconfig                  # the cluster to test (see The cluster)
+export STORAGE_PERF_CLAIM=storage-perf/perf-claim      # required: an existing claim, as namespace/claim
+export STORAGE_PERF_NODE_SELECTOR=storage-test=true    # required: the nodes that run the benchmark
+uv run isvctl test run \
+    -f isvctl/configs/providers/my-isv/config/storage.yaml \
+    -f isvctl/configs/providers/my-isv/config/overlays/storage-perf-acceptance.yaml \
+    --set tests.settings.storage_perf_multi_node_min_write_mbps=7000 \
+    --set tests.settings.storage_perf_multi_node_min_read_mbps=7000 \
+    --set tests.settings.storage_perf_sustained_min_write_mbps=6500 \
+    --set tests.settings.storage_perf_sustained_min_read_mbps=6500 \
+    --set tests.settings.storage_perf_random_single_node_min_write_iops=50000 \
+    --set tests.settings.storage_perf_random_single_node_min_read_iops=50000 \
+    --set tests.settings.storage_perf_random_multi_node_min_write_iops=100000 \
+    --set tests.settings.storage_perf_random_multi_node_min_read_iops=100000 \
+    --capability kubernetes --label performance
+```
+
+On aarch64 nodes with 64K pages, add `--set tests.settings.storage_perf_random_io_size=r64K`
+to either command (see the table below).
+
+### Acceptance settings
+
+Set these in `tests.settings`, in the targets file or with `--set`. The eight targets
+have no defaults: `preflight_storage_test` fails setup, so no section runs, while any
+of them is missing or not a number above 0, and its error lists them all.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `storage_perf_claim` | `$STORAGE_PERF_CLAIM` | Required. The existing claim to test, as `namespace/claim` |
+| `storage_perf_node_selector` | `$STORAGE_PERF_NODE_SELECTOR` | Required. Labels of the nodes that run the benchmark |
+| `storage_perf_multi_node_min_write_mbps` | none | Required. Sequential multi-node write target, MB/s |
+| `storage_perf_multi_node_min_read_mbps` | none | Required. Sequential multi-node read target, MB/s |
+| `storage_perf_sustained_min_write_mbps` | none | Required. Sustained write target, MB/s |
+| `storage_perf_sustained_min_read_mbps` | none | Required. Sustained read target, MB/s |
+| `storage_perf_random_single_node_min_write_iops` | none | Required. Random single-node write target, IOPS |
+| `storage_perf_random_single_node_min_read_iops` | none | Required. Random single-node read target, IOPS |
+| `storage_perf_random_multi_node_min_write_iops` | none | Required. Random multi-node write target, IOPS |
+| `storage_perf_random_multi_node_min_read_iops` | none | Required. Random multi-node read target, IOPS |
+| `storage_perf_random_io_size` | `r4K` | IO size of the random sections. Set `r64K` on aarch64 nodes with 64K pages: `r4K` can fail there at IO depth above 1 (it did on the 64K-page cluster this was tested on), and the random sections use IO depth 8 and 32 |
+| `storage_perf_wait_timeout_s`, `storage_perf_live_interval_ms` | `auto`, `1000` | As in [Settings](#settings), for each run step |
+
+The sweep shape of each section is fixed by the overlay; the other `storage_perf_*`
+settings do not apply.
+
+### Acceptance sections
+
+The sequential sections use 1M IO; the random sections use `storage_perf_random_io_size`:
 
 | Section | Steps | Sweep | Judged by |
 |---|---|---|---|
