@@ -33,7 +33,7 @@ from typing import Any
 import yaml
 from isvreporter.version import build_ref, get_version
 
-from isvtest.core.composite import CompositeCheck, is_composite
+from isvtest.core.composite import COMPOSE_KEY, WIRING_KEYS, CompositeCheck, is_composite
 from isvtest.core.discovery import discover_all_tests
 from isvtest.core.resolution import DECLARABLE_CAPABILITIES, canonical_suite_name, resolve_class_key
 
@@ -43,6 +43,9 @@ logger = logging.getLogger(__name__)
 # when the top-level shape changes - independent of the isvtest package version
 # (isvTestVersion), which tracks the test content.
 CATALOG_SCHEMA_VERSION = 3
+
+# Wiring keys that place or describe a check rather than set what it checks against.
+_NON_PARAMETER_KEYS = WIRING_KEYS | {COMPOSE_KEY, "requires", "step", "phase"}
 
 
 def _find_configs_dir() -> Path | None:
@@ -248,6 +251,7 @@ def _build_suite_map() -> dict[str, dict[str, Any]]:
                 "requires": list(requires) if isinstance(requires, list) else [],
                 "composite": is_composite(params),
                 "description": params.get("description") or "",
+                "parameters": {key: value for key, value in params.items() if key not in _NON_PARAMETER_KEYS},
             }
     return suite_map
 
@@ -270,6 +274,8 @@ def build_catalog() -> list[dict[str, Any]]:
             - suite: Logical suite name
             - capability: Declared capability for platform suites, otherwise null
             - requires: Capability prerequisites for plain suites
+            - parameters: Settings the suite wiring gives the check (thresholds,
+              selectors, ...), as written, templates included; omitted when none
     """
     suite_map = _build_suite_map()
     label_map = build_label_map()
@@ -311,18 +317,19 @@ def build_catalog() -> list[dict[str, Any]]:
                 desc = f"{desc} ({variant_suffix.lstrip('-')})" if desc else variant_suffix.lstrip("-")
             source = meta.get("source", "")
             class_labels = set(meta.get("labels", []))
-        catalog.append(
-            {
-                "name": name,
-                "description": desc,
-                "labels": sorted(class_labels | label_map.get(name, set())),
-                "test_ids": sorted(test_id_map.get(name, set())),
-                "source": source,
-                "suite": placement["suite"],
-                "capability": placement["capability"],
-                "requires": placement["requires"],
-            }
-        )
+        entry = {
+            "name": name,
+            "description": desc,
+            "labels": sorted(class_labels | label_map.get(name, set())),
+            "test_ids": sorted(test_id_map.get(name, set())),
+            "source": source,
+            "suite": placement["suite"],
+            "capability": placement["capability"],
+            "requires": placement["requires"],
+        }
+        if placement.get("parameters"):
+            entry["parameters"] = placement["parameters"]
+        catalog.append(entry)
 
     logger.info("Built test catalog with %d entries", len(catalog))
     return catalog
@@ -459,17 +466,19 @@ def catalog_digest(document: dict[str, Any]) -> str:
     """
     canonical_entries = []
     for entry in document.get("entries", []):
-        canonical_entries.append(
-            {
-                "name": entry.get("name", ""),
-                "description": entry.get("description", ""),
-                "labels": sorted(set(entry.get("labels") or [])),
-                "capability": entry.get("capability"),
-                "suite": entry.get("suite", ""),
-                "requires": sorted(set(entry.get("requires") or [])),
-                "test_ids": sorted(set(entry.get("test_ids") or [])),
-            }
-        )
+        canonical = {
+            "name": entry.get("name", ""),
+            "description": entry.get("description", ""),
+            "labels": sorted(set(entry.get("labels") or [])),
+            "capability": entry.get("capability"),
+            "suite": entry.get("suite", ""),
+            "requires": sorted(set(entry.get("requires") or [])),
+            "test_ids": sorted(set(entry.get("test_ids") or [])),
+        }
+        # Only when present, so an entry without parameters keeps its digest.
+        if entry.get("parameters"):
+            canonical["parameters"] = entry["parameters"]
+        canonical_entries.append(canonical)
     canonical_entries.sort(key=lambda entry: json.dumps(entry, sort_keys=True, separators=(",", ":")))
     contract = {
         "schemaVersion": document.get("schemaVersion", CATALOG_SCHEMA_VERSION),

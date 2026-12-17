@@ -40,6 +40,12 @@ ADAPTER_HANDLED_CATEGORIES = {"reframe"}
 DEFAULT_VALIDATION_PHASE = "test"
 DECLARABLE_CAPABILITIES = frozenset({"vm", "bare_metal", "kubernetes", "slurm"})
 
+# Params resolution adds to a check's rendered params for the runtime: the output
+# of the step it reads, and its category. They are not settings from the wiring.
+STEP_OUTPUT_PARAM = "step_output"
+CATEGORY_PARAM = "_category"
+INJECTED_PARAMS = frozenset({STEP_OUTPUT_PARAM, CATEGORY_PARAM})
+
 _masked_defaults: ContextVar[list[tuple[str, tuple[str, ...]]] | None] = ContextVar("_masked_defaults", default=None)
 _render_context: ContextVar[Mapping[str, Any] | None] = ContextVar("_render_context", default=None)
 _configured_steps: ContextVar[AbstractSet[str]] = ContextVar("_configured_steps", default=frozenset())
@@ -141,6 +147,7 @@ class ResolvedEntry:
     message: str = ""
     duration_seconds: float = 0.0
     subtest_summary: SubtestSummary = field(default_factory=SubtestSummary)
+    values: dict[str, Any] = field(default_factory=dict)
 
     @property
     def is_ready(self) -> bool:
@@ -409,10 +416,10 @@ def resolve_entries(
 
         if entry.step:
             rendered_params.pop("step", None)
-            rendered_params["step_output"] = copy.deepcopy(step_outputs[entry.step])
+            rendered_params[STEP_OUTPUT_PARAM] = copy.deepcopy(step_outputs[entry.step])
         rendered_params.pop("phase", None)
         rendered_params.pop("requires", None)
-        rendered_params["_category"] = entry.category
+        rendered_params[CATEGORY_PARAM] = entry.category
 
         resolved.append(ResolvedEntry(entry=entry, rendered_params=rendered_params))
 

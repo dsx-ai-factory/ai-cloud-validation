@@ -131,7 +131,7 @@ class TestBuildCatalog:
         assert catalog
         assert len(names) == len(set(names))
         for entry in catalog:
-            assert set(entry) == {
+            assert set(entry) - {"parameters"} == {
                 "name",
                 "description",
                 "labels",
@@ -217,6 +217,20 @@ tests:
         assert by_name["MfaEnforcedCheck"]["test_ids"] == ["SEC07-01"]
         assert by_name["MfaEnforcedCheck"]["suite"] == "security"
         assert by_name["MfaEnforcedCheck"]["requires"] == []
+
+    def test_entries_publish_the_settings_their_suite_wiring_gives_them(self) -> None:
+        """A check's wiring settings are its catalog parameters, as written; placement keys are not."""
+        by_name = {e["name"]: e for e in build_catalog()}
+
+        assert by_name["K8sNodeCountCheck"]["parameters"] == {
+            "count": "{{ steps.setup.kubernetes.node_count | default(4, true) }}"
+        }
+        # Wired with test_id, step and phase as well; only the thresholds are parameters.
+        assert by_name["K8sControlPlaneUpgradeCheck"]["parameters"] == {
+            "max_probe_gap_seconds": 5,
+            "request_timeout_seconds": 2,
+        }
+        assert all(entry.get("parameters") != {} for entry in by_name.values())
 
     def test_catalog_always_includes_the_complete_checkout(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Obsolete release-gating environment values cannot hide wired tests."""
@@ -474,6 +488,7 @@ class TestCatalogDigest:
             ("suite", "network"),
             ("requires", ["kubernetes"]),
             ("test_ids", ["GPU02-01"]),
+            ("parameters", {"min_gpus": 8}),
         ],
     )
     def test_every_public_entry_field_changes_the_digest(self, field: str, replacement: object) -> None:
@@ -482,6 +497,13 @@ class TestCatalogDigest:
         after = self._document()
         after["entries"][0][field] = replacement  # type: ignore[index]
         assert catalog_digest(before) != catalog_digest(after)
+
+    def test_an_entry_without_parameters_keeps_its_digest(self) -> None:
+        """Entries with no wiring settings digest as they did before parameters were published."""
+        without = self._document()
+        empty = self._document()
+        empty["entries"][0]["parameters"] = {}  # type: ignore[index]
+        assert catalog_digest(without) == catalog_digest(empty)
 
     def test_excluded_provenance_fields_do_not_change_the_digest(self) -> None:
         """Version, source ref, digest, and local module paths are not contract fields."""

@@ -177,6 +177,24 @@ def test_a_missing_junit_file_remains_a_warning(_service: MagicMock, tmp_path: P
     assert result.exit_code == 0, result.output
 
 
+def test_the_evidence_travels_with_the_run(_service: MagicMock, tmp_path: Path) -> None:
+    """A split flow sends the values behind the verdicts, read from the run's evidence file."""
+    document = {"steps": [{"name": "create_user", "status": "passed", "output": {"retries": 3}}], "checks": []}
+    path = tmp_path / "junit-validation-evidence.json"
+    path.write_text(json.dumps(document))
+
+    _update("--evidence", str(path))
+
+    assert _service.call_args.kwargs["evidence"] == document
+
+
+def test_a_missing_evidence_file_remains_a_warning(_service: MagicMock, tmp_path: Path) -> None:
+    """Like the other artifacts: the run is still closed, without evidence."""
+    _update("--evidence", str(tmp_path / "absent.json"))
+
+    assert _service.call_args.kwargs["evidence"] is None
+
+
 def test_no_catalog_means_no_provenance(_service: MagicMock) -> None:
     """Nothing to read is unknown, which is the honest answer."""
     _update()

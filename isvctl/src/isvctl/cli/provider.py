@@ -28,7 +28,7 @@ from rich.console import Console
 from rich.table import Table
 
 from isvctl import __version__
-from isvctl.cli.common import print_error, print_progress, print_warning
+from isvctl.cli.common import display_path, print_error, print_progress, print_warning
 from isvctl.config.env_catalog import DEMO_MODE_ENV
 from isvctl.config.provider_registry import (
     RegistryEntry,
@@ -101,14 +101,6 @@ def _resolve_target_path(provider_name: str, output_dir: Path | None, template_d
             "pick another name so --provider stays unambiguous."
         )
     return external_provider_dir(provider_name, CONFIGS_ROOT).resolve()
-
-
-def _display_path(path: Path) -> str:
-    """Format a path for CLI output."""
-    try:
-        return str(path.relative_to(Path.cwd().resolve()))
-    except ValueError:
-        return str(path)
 
 
 def _rewrite_text_files(target_dir: Path, provider_name: str) -> None:
@@ -221,7 +213,7 @@ def _assert_relative_paths_resolve(yaml_path: Path, content: str, base_dir: Path
         candidate = ((base_dir or yaml_path.parent) / reference).resolve()
         if not candidate.exists():
             raise ValueError(
-                f"Generated scaffold {_display_path(yaml_path)} references {reference} "
+                f"Generated scaffold {display_path(yaml_path)} references {reference} "
                 f"which does not resolve (expected at {candidate}).",
             )
 
@@ -240,17 +232,17 @@ def _looks_like_scaffold(path: Path) -> bool:
 def _assert_safe_to_overwrite(target_dir: Path, template_dir: Path) -> None:
     """Refuse to overwrite paths that don't look like a scaffold this command produced."""
     if template_dir.resolve().is_relative_to(target_dir.resolve()):
-        raise ValueError(f"Refusing to overwrite {_display_path(target_dir)}: would delete the provider template.")
+        raise ValueError(f"Refusing to overwrite {display_path(target_dir)}: would delete the provider template.")
     if not target_dir.is_dir():
-        raise ValueError(f"Refusing to overwrite {_display_path(target_dir)}: not a directory.")
+        raise ValueError(f"Refusing to overwrite {display_path(target_dir)}: not a directory.")
     if (target_dir / ".git").exists():
         raise ValueError(
-            f"Refusing to overwrite {_display_path(target_dir)}: it is a git repository, "
+            f"Refusing to overwrite {display_path(target_dir)}: it is a git repository, "
             "and overwriting would delete its history."
         )
     if not _looks_like_scaffold(target_dir):
         raise ValueError(
-            f"Refusing to overwrite {_display_path(target_dir)}: "
+            f"Refusing to overwrite {display_path(target_dir)}: "
             f"missing scaffold marker ({SCAFFOLD_META_FILE}). "
             f"Remove the directory manually if you want to replace it.",
         )
@@ -313,7 +305,7 @@ def _print_next_steps(
     target_dir: Path, provider_name: str, *, dry_run: bool, in_tree: bool, entry_exists: bool
 ) -> None:
     """Print scaffold creation output and next commands."""
-    display_target = _display_path(target_dir)
+    display_target = display_path(target_dir)
     action = "Would create" if dry_run else "Created"
     launch_script = shlex.quote(f"{display_target}/scripts/vm/launch_instance.py")
     typer.echo(f"{action} provider scaffold: {display_target}")
@@ -334,7 +326,7 @@ def _print_next_steps(
             entry_note = f"{action} its registry entry"
         typer.echo()
         typer.echo(f"{entry_note}; when the provider is validated, fill it in and submit it:")
-        typer.echo(f"  {shlex.quote(_display_path(registry_entry_path(provider_name, CONFIGS_ROOT)))}")
+        typer.echo(f"  {shlex.quote(display_path(registry_entry_path(provider_name, CONFIGS_ROOT)))}")
 
 
 @app.command("scaffold")
@@ -383,12 +375,12 @@ def scaffold(
                 if overwrite:
                     _assert_safe_to_overwrite(target_dir, template_dir)
                 else:
-                    print_progress(f"Note: target exists; --overwrite would be required: {_display_path(target_dir)}")
+                    print_progress(f"Note: target exists; --overwrite would be required: {display_path(target_dir)}")
             _print_next_steps(target_dir, provider_name, dry_run=True, in_tree=in_tree, entry_exists=entry_exists)
             return
 
         if target_dir.exists() and not overwrite:
-            raise FileExistsError(f"Target already exists: {_display_path(target_dir)}")
+            raise FileExistsError(f"Target already exists: {display_path(target_dir)}")
 
         _copy_scaffold(template_dir, target_dir, provider_name)
         if not in_tree and not entry_exists:
@@ -482,7 +474,7 @@ def _print_fetch_next_steps(entry: RegistryEntry, provider_root: Path) -> None:
     suites = [suite for suite in entry.suites if (provider_root / "config" / f"{suite}.yaml").is_file()]
     if not suites:
         typer.echo(f"No config/<suite>.yaml found for suites {', '.join(entry.suites)}.")
-        typer.echo(f"See {_display_path(provider_root)} for the provider's configs.")
+        typer.echo(f"See {display_path(provider_root)} for the provider's configs.")
         return
     typer.echo(f"Suites: {', '.join(suites)}")
     if entry.status == "demo":
@@ -522,7 +514,7 @@ def fetch_cmd(
     target = external_provider_dir(entry.name, CONFIGS_ROOT)
     if target.exists() and not is_fetched_checkout(target):
         print_error(
-            f"{_display_path(target)} was not created by `isvctl provider fetch` (a scaffold you are "
+            f"{display_path(target)} was not created by `isvctl provider fetch` (a scaffold you are "
             f"developing?). Move it, or delete it with `isvctl provider remove {name} --force`, before fetching."
         )
         raise typer.Exit(code=1)
@@ -553,12 +545,12 @@ def fetch_cmd(
         if previous is not None:
             previous.rename(target)
         shutil.rmtree(staging, ignore_errors=True)
-        print_error(f"Could not move the fetched '{name}' into {_display_path(target)}: {exc}")
+        print_error(f"Could not move the fetched '{name}' into {display_path(target)}: {exc}")
         raise typer.Exit(code=1) from exc
     if previous is not None:
         shutil.rmtree(previous)
 
-    typer.echo(f"Fetched {name} at {head[:12]} into {_display_path(target)}")
+    typer.echo(f"Fetched {name} at {head[:12]} into {display_path(target)}")
     if warning := version_warning(entry, __version__):
         print_warning(warning)
     _print_fetch_next_steps(entry, provider_dir(entry.name, CONFIGS_ROOT))
@@ -635,7 +627,7 @@ def remove_cmd(
     for name in names:
         checkout = external_provider_dir(name, CONFIGS_ROOT)
         shutil.rmtree(checkout)
-        typer.echo(f"Removed {name} from {_display_path(checkout)}")
+        typer.echo(f"Removed {name} from {display_path(checkout)}")
     _note_kept_registry_entries(local)
 
 
@@ -644,4 +636,4 @@ def _note_kept_registry_entries(names: list[str]) -> None:
     for name in names:
         entry_path = registry_entry_path(name, CONFIGS_ROOT)
         if entry_path.exists():
-            typer.echo(f"Left its registry entry in place: {_display_path(entry_path)}")
+            typer.echo(f"Left its registry entry in place: {display_path(entry_path)}")

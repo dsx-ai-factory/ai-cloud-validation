@@ -46,9 +46,11 @@ from isvtest.core.validation import BaseValidation, get_validation_class
 
 COMPOSE_KEY = "compose"
 
-# Wiring metadata that describes the composite itself. It is not a check
-# parameter, so it is not passed down to members.
-_WIRING_KEYS = frozenset({COMPOSE_KEY, "test_id", "labels", "description"})
+# Wiring metadata that identifies a check in reports. It is not a check parameter.
+WIRING_KEYS = frozenset({"test_id", "labels", "description"})
+
+# A composite's own wiring, which is not passed down to its members.
+_COMPOSITE_WIRING_KEYS = WIRING_KEYS | {COMPOSE_KEY}
 
 
 def is_composite(params: Any) -> bool:
@@ -105,7 +107,7 @@ class CompositeCheck(BaseValidation):
             )
             return
 
-        shared = {key: value for key, value in self.config.items() if key not in _WIRING_KEYS}
+        shared = {key: value for key, value in self.config.items() if key not in _COMPOSITE_WIRING_KEYS}
         outputs: list[str] = []
         failures: list[str] = []
         skips: list[str] = []

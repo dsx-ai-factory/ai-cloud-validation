@@ -244,6 +244,13 @@ def update(
             help="Path to the execution catalog artifact whose identity should be reported",
         ),
     ] = None,
+    evidence: Annotated[
+        Path | None,
+        typer.Option(
+            "--evidence",
+            help="Path to the evidence file (junit-validation-evidence.json) with the values behind the results",
+        ),
+    ] = None,
 ) -> None:
     """Update an existing test run with completion status.
 
@@ -252,7 +259,8 @@ def update(
             --calculate-duration-from "$CI_JOB_STARTED_AT"
 
         isvctl report update --lab-id 3 --status FAILED \\
-            --log-file pytest-output.log --junit-xml junit-validation.xml
+            --log-file pytest-output.log --junit-xml junit-validation.xml \\
+            --evidence junit-validation-evidence.json
     """
     endpoint, ssa_issuer, client_id, client_secret = _get_credentials()
 
@@ -328,6 +336,16 @@ def update(
         except Exception as e:
             typer.echo(f"Warning: Failed to read test catalog: {e}", err=True)
 
+    evidence_document = None
+    if evidence:
+        try:
+            typer.echo(f"Reading evidence: {evidence}")
+            evidence_document = json.loads(evidence.read_text())
+        except FileNotFoundError:
+            typer.echo(f"Warning: Evidence file not found: {evidence}", err=True)
+        except Exception as e:
+            typer.echo(f"Warning: Failed to read evidence: {e}", err=True)
+
     # Update test run with status and log
     update_test_run(
         endpoint=endpoint,
@@ -342,6 +360,7 @@ def update(
         isv_test_version=identity.isv_test_version,
         isv_test_catalog_digest=identity.catalog_digest,
         isv_test_build_ref=identity.build_ref,
+        evidence=evidence_document,
     )
 
     # Raised only now, so the exit code still reports the upload failure while

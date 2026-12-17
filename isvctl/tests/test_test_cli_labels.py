@@ -22,6 +22,7 @@ from typing import Any, ClassVar
 from unittest.mock import Mock
 
 import pytest
+import yaml
 from isvtest.core.ssh import LocalExecutor
 from isvtest.validations import bm_cpu_readiness
 from typer.testing import CliRunner
@@ -118,6 +119,54 @@ class _FakeOrchestrator:
             success=True,
             phases=[PhaseResult(phase=Phase.TEST, success=True, message="ok")],
         )
+
+
+def test_test_run_records_command_files_and_merged_config(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """The run record names every file read (imports included); the merged config goes to run-config.yaml.
+
+    Secrets are masked in the command line and in the merged config.
+    """
+    _write_suite(tmp_path, "k8s.yaml", ["kubernetes"], "SampleCheck")
+    config = _write_provider_config(tmp_path, "acme", "k8s.yaml", "k8s.yaml", "kubernetes")
+    output_dir = tmp_path / "_output"
+    output_dir.mkdir()
+    _FakeOrchestrator.captured = {}
+    monkeypatch.setattr(test_cli, "Orchestrator", _FakeOrchestrator)
+    monkeypatch.setattr(test_cli, "get_output_dir", lambda: output_dir)
+    argv = ["isvctl", "test", "run", "-f", str(config), "--set", "context.api_key=hunter2", "--set=context.region=r1"]
+    monkeypatch.setattr(test_cli.sys, "argv", argv)
+
+    result = runner.invoke(test_cli.app, ["run", *argv[3:], "--no-upload", "--junitxml", str(tmp_path / "j.xml")])
+
+    assert result.exit_code == 0, result.output
+    record = _FakeOrchestrator.captured["run_record"]
+    assert "hunter2" not in record["command"]
+    assert "context.api_key=***" in record["command"]
+    assert "--set=context.region=r1" in record["command"]
+    assert [Path(p).name for p in record["config_files"]] == ["k8s.yaml", "k8s.yaml"]
+    assert Path(record["config_files"][1]).parent.name == "suites"
+    assert list(record) == ["command", "config_files"]
+    assert f"Command: {record['command']}" in result.output
+    run_config = yaml.safe_load((output_dir / "run-config.yaml").read_text())
+    assert run_config["context"] == {"api_key": "***", "region": "r1"}
+    assert "SampleCheck" in run_config["tests"]["validations"]["sample"]["checks"]
+    assert "import" not in run_config
+    assert "run-config.yaml" in result.output
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+def test_test_run_places_evidence_next_to_junit(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, enabled: bool) -> None:
+    """The evidence file is named after the JUnit report, unless --no-evidence is passed."""
+    config = _write_config(tmp_path)
+    _FakeOrchestrator.captured = {}
+    monkeypatch.setattr(test_cli, "Orchestrator", _FakeOrchestrator)
+    args = ["run", "-f", str(config), "--no-upload", "--junitxml", str(tmp_path / "junit-k8s.xml")]
+
+    result = runner.invoke(test_cli.app, args if enabled else [*args, "--no-evidence"])
+
+    assert result.exit_code == 0, result.output
+    expected = str(tmp_path / "junit-k8s-evidence.json") if enabled else None
+    assert _FakeOrchestrator.captured["evidence_path"] == expected
 
 
 def test_test_run_forwards_label_filters(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

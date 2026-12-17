@@ -231,42 +231,25 @@ def _result_to_resolved_entry(entry: ResolvedEntry, result: dict[str, Any]) -> R
         failed=int(raw_subtests.get("failed", 0)),
         skipped=int(raw_subtests.get("skipped", 0)),
     )
+    state = State.FAILED
+    skip_reason: SkipReason | None = None
+    error_reason: ErrorReason | None = None
     if result.get("skipped"):
-        return ResolvedEntry(
-            entry=entry.entry,
-            rendered_params=entry.rendered_params,
-            state=State.SKIPPED,
-            skip_reason=SkipReason.RUNTIME_SKIP,
-            message=message,
-            duration_seconds=duration,
-            subtest_summary=subtest_summary,
-        )
-    if result.get("passed", False):
-        return ResolvedEntry(
-            entry=entry.entry,
-            rendered_params=entry.rendered_params,
-            state=State.PASSED,
-            message=message,
-            duration_seconds=duration,
-            subtest_summary=subtest_summary,
-        )
-    if result.get("error_reason") == ErrorReason.RUNTIME_EXCEPTION.value:
-        return ResolvedEntry(
-            entry=entry.entry,
-            rendered_params=entry.rendered_params,
-            state=State.ERROR,
-            error_reason=ErrorReason.RUNTIME_EXCEPTION,
-            message=message,
-            duration_seconds=duration,
-            subtest_summary=subtest_summary,
-        )
+        state, skip_reason = State.SKIPPED, SkipReason.RUNTIME_SKIP
+    elif result.get("passed", False):
+        state = State.PASSED
+    elif result.get("error_reason") == ErrorReason.RUNTIME_EXCEPTION.value:
+        state, error_reason = State.ERROR, ErrorReason.RUNTIME_EXCEPTION
     return ResolvedEntry(
         entry=entry.entry,
         rendered_params=entry.rendered_params,
-        state=State.FAILED,
+        state=state,
+        skip_reason=skip_reason,
+        error_reason=error_reason,
         message=message,
         duration_seconds=duration,
         subtest_summary=subtest_summary,
+        values=result.get("values", {}),
     )
 
 

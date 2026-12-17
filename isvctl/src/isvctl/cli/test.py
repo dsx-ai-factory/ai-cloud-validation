@@ -38,6 +38,7 @@ from isvctl.cli import setup_logging
 from isvctl.cli.common import (
     OUTPUT_DIR_NAME,
     apply_user_config,
+    display_path,
     get_output_dir,
     print_error,
     print_progress,
@@ -62,6 +63,7 @@ from isvctl.config.suite_resolution import (
     select_suite,
 )
 from isvctl.orchestrator.loop import Orchestrator, Phase, _has_explicit_pytest_selection
+from isvctl.redaction import mask_sensitive_args, redact_dict
 from isvctl.reporting import check_upload_credentials, create_test_run, get_environment_config, update_test_run
 
 logger = logging.getLogger(__name__)
@@ -195,6 +197,15 @@ def _reported_capability(config: RunConfig, capability_context: str | None) -> s
     if capability_context == CORE_REQUIREMENT_CONTEXT:
         return None
     return capability_context
+
+
+def _run_record(argv: list[str], config_files: list[Path]) -> dict[str, Any]:
+    """Describe what produced a run: the command line (secrets masked) and the files read."""
+    command = [Path(argv[0]).name, *argv[1:]] if argv else []
+    return {
+        "command": mask_sensitive_args(command),
+        "config_files": list(dict.fromkeys(display_path(p) for p in config_files)),
+    }
 
 
 def _validation_result_detail(validation: dict[str, Any], reason: str | None = None) -> str:
@@ -382,6 +393,16 @@ def run(
             help="Path to write JUnit XML test report",
         ),
     ] = Path(OUTPUT_DIR_NAME) / "junit-validation.xml",
+    evidence: Annotated[
+        bool,
+        typer.Option(
+            "--evidence/--no-evidence",
+            help=(
+                "Write the evidence behind the results (each step's output, each check's params and values, "
+                "redacted) next to the JUnit report, as <report name>-evidence.json"
+            ),
+        ),
+    ] = True,
     color: Annotated[
         str | None,
         typer.Option(
@@ -467,9 +488,11 @@ def run(
             raise typer.Exit(code=1)
 
     checked_providers = set(providers)
+    loaded_config_files: list[Path] = []
 
-    def check_provider_config(path: Path) -> None:
-        """Apply registry policy once per provider, including those reached through imports."""
+    def on_config_load(path: Path) -> None:
+        """Record each config file read and apply registry policy once per provider, imports included."""
+        loaded_config_files.append(path)
         name = external_provider_for_path(path, CONFIGS_ROOT)
         if name is not None and name not in checked_providers:
             _apply_provider_registry_policy(name)
@@ -532,6 +555,7 @@ def run(
                 verbose=verbose,
                 no_user_config=no_user_config,
                 junitxml=_junitxml_for_discovered_config(junitxml, match, len(matches)),
+                evidence=evidence,
                 color=color,
                 no_upload=no_upload,
                 lab_id=lab_id,
@@ -555,9 +579,7 @@ def run(
 
     # Load and merge YAML files (resolving import: directives)
     try:
-        merged_config = merge_yaml_files(
-            [str(p) for p in config_files], set_values or [], on_load=check_provider_config
-        )
+        merged_config = merge_yaml_files([str(p) for p in config_files], set_values or [], on_load=on_config_load)
     except Exception as e:
         print_error(f"Failed to load configuration: {e}")
         raise typer.Exit(code=1)
@@ -578,6 +600,13 @@ def run(
         parts.append(f"{import_count} import{'s' if import_count > 1 else ''}")
     if parts:
         print_progress(f"Loaded configuration ({', '.join(parts)}).")
+
+    run_record = _run_record(sys.argv, loaded_config_files)
+    # Written before schema validation so a config that fails it can still be inspected.
+    run_config_path = get_output_dir() / "run-config.yaml"
+    run_config_path.write_text(
+        yaml.safe_dump(redact_dict(merged_config), sort_keys=False, width=float("inf")), encoding="utf-8"
+    )
 
     # Validate against schema
     print_progress("Validating configuration...")
@@ -673,6 +702,7 @@ def run(
     orchestrator = Orchestrator(config, working_dir=effective_working_dir)
     output_dir = get_output_dir()
     log_file_path = output_dir / "pytest-output.log"
+    evidence_path = junitxml.with_name(f"{junitxml.stem}-evidence.json") if evidence else None
 
     # Build test catalog early so it runs inside the TeeWriter context
     # (avoids logging errors from stale stream references after the log file closes)
@@ -684,6 +714,11 @@ def run(
         sys.stdout = TeeWriter(terminal=original_stdout, file=log_file)  # type: ignore[assignment]
         sys.stderr = TeeWriter(terminal=original_stderr, file=log_file)  # type: ignore[assignment]
         try:
+            print_progress(f"Command: {run_record['command']}")
+            print_progress("Configuration files (in load order, imports included):")
+            for config_path in run_record["config_files"]:
+                print_progress(f"  {config_path}")
+            print_progress(f"Merged configuration (secrets masked): {display_path(run_config_path)}")
             result = orchestrator.run(
                 phases=phases,
                 extra_pytest_args=extra_pytest_args,
@@ -692,6 +727,8 @@ def run(
                 capability=capability_context,
                 verbose=verbose,
                 junitxml=str(junitxml),
+                evidence_path=str(evidence_path) if evidence_path else None,
+                run_record=run_record,
             )
             try:
                 catalog_entries = build_catalog()
@@ -732,6 +769,7 @@ def run(
             log_file=log_file_path if log_file_path.exists() else None,
             isv_software_version=isv_software_version,
             catalog_document=test_catalog_document,
+            evidence_file=evidence_path,
         ):
             print_progress(typer.style("[OK]", fg=typer.colors.GREEN) + " Test results uploaded successfully")
         else:
@@ -825,6 +863,8 @@ def run(
                     )
 
     typer.echo("-" * 60)
+    if evidence_path and evidence_path.exists():
+        typer.echo(f"Evidence behind these results (step outputs, check params and values): {evidence_path}")
     if result.success:
         status = typer.style("[PASS]", fg=typer.colors.GREEN)
         typer.echo(f"{status} All phases completed successfully")

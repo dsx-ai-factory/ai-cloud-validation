@@ -37,7 +37,6 @@ REDACTED = "***"
 
 SENSITIVE_ARG_PATTERNS: list[str] = [
     r"--secret[-_]?access[-_]?key",
-    r"--access[-_]?key[-_]?id",
     r"--password",
     r"--token",
     r"--api[-_]?key",
@@ -62,7 +61,9 @@ def mask_sensitive_args(
 ) -> str:
     """Mask sensitive arguments in a command string for safe logging.
 
-    Handles both --flag value and --flag=value forms.
+    Handles both --flag value and --flag=value forms. In ``--set key=value``
+    (isvctl, helm) the secret's name is in the value, so it is masked when the
+    dotted key looks sensitive, as ``redact_dict`` would mask it.
 
     Args:
         cmd_parts: List of command parts.
@@ -86,7 +87,11 @@ def mask_sensitive_args(
             skip_next = False
             continue
 
-        if "=" in part:
+        if i > 0 and cmd_parts[i - 1] == "--set":
+            masked.append(_mask_assignment(part))
+        elif part.startswith("--set="):
+            masked.append("--set=" + _mask_assignment(part.removeprefix("--set=")))
+        elif "=" in part:
             key, _, _value = part.partition("=")
             if pattern.search(key):
                 masked.append(f"{key}={REDACTED}")
@@ -102,14 +107,19 @@ def mask_sensitive_args(
     return " ".join(shlex.quote(p) for p in masked)
 
 
+def _mask_assignment(assignment: str) -> str:
+    """Mask the value of a ``dotted.key=value`` assignment whose key looks sensitive."""
+    key, sep, _ = assignment.partition("=")
+    return f"{key}={REDACTED}" if sep and is_sensitive_key(key) else assignment
+
+
 # ---------------------------------------------------------------------------
 # Dict-key redaction (for step outputs, config dumps, phase details)
 # ---------------------------------------------------------------------------
 
 SENSITIVE_KEY_PATTERNS: list[str] = [
-    # AWS
+    # AWS (access key IDs are identifiers, like ARNs, and are left visible)
     r"secret[-_]?access[-_]?key",
-    r"access[-_]?key[-_]?id",
     r"secret[-_]?key",
     # Azure
     r"account[-_]?key",

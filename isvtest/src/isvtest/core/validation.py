@@ -101,6 +101,7 @@ class BaseValidation(ABC):
         self._results: list[CommandResult] = []
         self._subtests: SubTests | None = None  # Injected by test framework
         self._subtest_results: list[dict[str, Any]] = []  # Track subtest outcomes
+        self._values: dict[str, Any] = {}
         # Shared by every validation of one pytest session; injected by test framework
         self.session_state: dict[str, Any] = {}
         self.log = setup_logger(self.name)
@@ -148,6 +149,17 @@ class BaseValidation(ABC):
         self._passed = True
         if message:
             self._output = message
+
+    def record(self, name: str, value: Any) -> None:
+        """Record a value the validation observed or compared against.
+
+        Recorded values are kept with the validation's result, so a verdict can
+        be traced back to what it was based on. Use JSON-serializable values.
+
+        Example:
+            >>> self.record("compute_capability", "9.0")
+        """
+        self._values[name] = value
 
     def set_failed(self, error: str, output: str = "") -> None:
         """Mark the validation as failed.
@@ -254,6 +266,7 @@ class BaseValidation(ABC):
                 - duration: Execution time in seconds
                 - description: Validation description from class metadata
                 - subtests: List of subtest results (if any)
+                - values: Values recorded with ``record()``
         """
         from isvtest.core.resolution import ErrorReason
 
@@ -283,12 +296,18 @@ class BaseValidation(ABC):
             "description": self.description,
             "subtests": self._subtest_results,
             "error_reason": error_reason,
+            "values": self.recorded_values,
         }
 
     @property
     def passed(self) -> bool:
         """Return whether the validation passed."""
         return self._passed
+
+    @property
+    def recorded_values(self) -> dict[str, Any]:
+        """Return a copy of the values recorded with ``record()``."""
+        return dict(self._values)
 
     @property
     def message(self) -> str:

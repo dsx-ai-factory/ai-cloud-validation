@@ -42,6 +42,15 @@ def print_warning(message: str) -> None:
     typer.echo(typer.style("Warning:", fg=typer.colors.YELLOW) + f" {message}", err=True)
 
 
+def display_path(path: Path) -> str:
+    """Format a path for CLI output: relative to the working directory when under it, else absolute."""
+    resolved = path.resolve()
+    try:
+        return str(resolved.relative_to(Path.cwd().resolve()))
+    except ValueError:
+        return str(resolved)
+
+
 def print_progress(message: str) -> None:
     """Write a progress/status line to stderr (no prefix)."""
     typer.echo(message, err=True)

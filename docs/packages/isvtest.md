@@ -257,6 +257,12 @@ tests:
 
 Canonical test configs live in `isvctl/configs/suites/` (vm.yaml, bare_metal.yaml, network.yaml, etc.). Provider-specific configs in `isvctl/configs/providers/<provider>/` import the canonical config and override commands with platform stubs.
 
+The settings a check's suite wiring gives it (everything except `test_id`, `labels`,
+`description`, `requires`, `step`, `phase` and `compose`) are published as that check's
+`parameters` in the test catalog, as written. A threshold a check's outcome depends on
+therefore belongs in the suite wiring rather than as a default in the check's code, so the
+catalog shows it and providers, profiles and `--set` can override it.
+
 ## Test Labels
 
 Filter tests using labels:

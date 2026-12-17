@@ -263,6 +263,7 @@ def test_validation(
                 "message": skip_reason,
                 "category": category,
                 "duration": 0.0,
+                "values": validation.recorded_values,
             }
         )
         raise
@@ -283,6 +284,7 @@ def test_validation(
             "duration": result.get("duration", 0.0),
             "error_reason": result.get("error_reason"),
             "subtest_summary": {"total": sum(outcomes.values()), **outcomes},
+            "values": result["values"],
         }
     )
 
