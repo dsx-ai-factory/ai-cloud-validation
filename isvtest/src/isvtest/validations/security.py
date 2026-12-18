@@ -1009,3 +1009,67 @@ class AuditLogRetentionCheck(BaseValidation):
             return
 
         self.set_passed("Audit log retention verified")
+
+
+class AtRestEncryptionCheck(BaseValidation):
+    """Validate mandatory encryption of all data at rest (SEC20-01).
+
+    Verifies that default encryption is enabled for new storage, that
+    inspected network-attached storage volumes are encrypted, and that
+    local NVMe/SSD storage uses hardware encryption (SED) or an encrypted
+    filesystem.
+
+    Config:
+        step_output: The at_rest_encryption_test step output to check
+
+    Step output:
+        resources_inspected: Positive integer count of inspected storage
+            resources
+        unencrypted_resources: Integer count of unencrypted resources
+            (must be 0)
+        skipped: True when no storage inventory is available to inspect
+        skip_reason: Human-readable skip reason when skipped is True
+        tests: dict with default_encryption_enabled,
+               network_storage_encrypted, local_storage_encrypted
+    """
+
+    description: ClassVar[str] = "Check all data at rest is encrypted on local and network storage"
+
+    def run(self) -> None:
+        """Validate required at-rest encryption results from step output."""
+        step_output = self.config.get("step_output")
+        if not isinstance(step_output, dict):
+            self.set_failed("At-rest encryption output must be a JSON object")
+            return
+
+        required = [
+            "default_encryption_enabled",
+            "network_storage_encrypted",
+            "local_storage_encrypted",
+        ]
+        skip_exc: BaseException | None = None
+        try:
+            if not check_required_tests(self, required, "At-rest encryption tests failed"):
+                return
+        except pytest.skip.Exception as exc:
+            skip_exc = exc
+
+        # Checked before propagating a subtest skip so a skip cannot mask
+        # unencrypted storage or a malformed counter, while still reporting subtests.
+        unencrypted = step_output.get("unencrypted_resources")
+        if type(unencrypted) is not int:
+            self.set_failed("At-rest encryption output missing integer 'unencrypted_resources'")
+            return
+        if unencrypted != 0:
+            self.set_failed(f"At-rest encryption found {unencrypted} unencrypted storage resource(s)")
+            return
+
+        if skip_exc is not None:
+            raise skip_exc
+
+        inspected = step_output.get("resources_inspected")
+        if type(inspected) is not int or inspected < 1:
+            self.set_failed("At-rest encryption output missing positive int 'resources_inspected'")
+            return
+
+        self.set_passed(f"At-rest encryption verified ({inspected} storage resources inspected, 0 unencrypted)")

@@ -5989,6 +5989,7 @@ domains:
               - summary: Verify all data at rest is encrypted via SED on local NVMe/SSD and network-attached storage
                 labels:
                   - offtake
+                  - security
                 priority: INFO
                 milestone: M5
                 notes: ""
@@ -5996,7 +5997,7 @@ domains:
                 req_id: SEC20
                 test_id: SEC20-01
                 actor: operator
-                status: pending
+                status: published
           - description: Key Management
             tests:
               - summary: Verify a centralized KMS is used for all encryption keys and secrets

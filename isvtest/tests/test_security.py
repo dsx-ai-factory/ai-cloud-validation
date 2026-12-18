@@ -23,6 +23,7 @@ from typing import Any
 import pytest
 
 from isvtest.validations.security import (
+    AtRestEncryptionCheck,
     BmcBastionAccessCheck,
     BmcManagementNetworkCheck,
     BmcProtocolSecurityCheck,
@@ -1199,3 +1200,153 @@ class TestMutualTlsCheck:
         }
         with pytest.raises(pytest.skip.Exception, match="No SEC13-01 endpoints configured"):
             MutualTlsCheck(config={"step_output": step_output}).execute()
+
+
+REQUIRED_AT_REST_ENCRYPTION_TESTS = [
+    "default_encryption_enabled",
+    "network_storage_encrypted",
+    "local_storage_encrypted",
+]
+
+
+def _at_rest_encryption_config(
+    tests: dict[str, dict[str, Any]] | None = None,
+    *,
+    resources_inspected: Any = 4,
+    unencrypted_resources: Any = 0,
+) -> dict[str, Any]:
+    """Build an AtRestEncryptionCheck validation config."""
+    default_tests = {name: {"passed": True, "message": f"{name} ok"} for name in REQUIRED_AT_REST_ENCRYPTION_TESTS}
+    return {
+        "step_output": {
+            "success": True,
+            "platform": "security",
+            "test_name": "at_rest_encryption",
+            "resources_inspected": resources_inspected,
+            "unencrypted_resources": unencrypted_resources,
+            "tests": tests if tests is not None else default_tests,
+        },
+    }
+
+
+class TestAtRestEncryptionCheck:
+    """Tests for SEC20-01 at-rest data encryption validation."""
+
+    def test_all_required_tests_pass(self) -> None:
+        """Pass when all at-rest encryption subtests pass with zero unencrypted resources."""
+        result = AtRestEncryptionCheck(config=_at_rest_encryption_config()).execute()
+
+        assert result["passed"] is True
+        assert "4 storage resources inspected, 0 unencrypted" in result["output"]
+
+    def test_failed_subtest_reports_contract_key(self) -> None:
+        """Fail naming the contract key when any subtest fails."""
+        tests = {name: {"passed": True} for name in REQUIRED_AT_REST_ENCRYPTION_TESTS}
+        tests["default_encryption_enabled"] = {"passed": False, "error": "EBS default encryption disabled"}
+        result = AtRestEncryptionCheck(config=_at_rest_encryption_config(tests)).execute()
+
+        assert result["passed"] is False
+        assert "default_encryption_enabled" in result["error"]
+
+    def test_missing_required_subtest_fails(self) -> None:
+        """Fail when a required subtest is omitted."""
+        tests = {
+            "default_encryption_enabled": {"passed": True},
+            "network_storage_encrypted": {"passed": True},
+        }
+        result = AtRestEncryptionCheck(config=_at_rest_encryption_config(tests)).execute()
+
+        assert result["passed"] is False
+        assert "local_storage_encrypted" in result["error"]
+
+    def test_nonzero_unencrypted_resources_fails_even_if_subtest_skipped(self) -> None:
+        """Fail closed when unencrypted_resources > 0 even if a subtest is skipped."""
+        tests = {
+            "default_encryption_enabled": {"passed": True},
+            "network_storage_encrypted": {"passed": True},
+            "local_storage_encrypted": {"skipped": True, "skip_reason": "no local disks"},
+        }
+        result = AtRestEncryptionCheck(config=_at_rest_encryption_config(tests, unencrypted_resources=2)).execute()
+
+        assert result["passed"] is False
+        assert "2 unencrypted storage resource(s)" in result["error"]
+        assert [s["name"] for s in result["subtests"]] == REQUIRED_AT_REST_ENCRYPTION_TESTS
+
+    def test_unencrypted_failure_still_reports_all_subtests(self) -> None:
+        """Report per-subtest pass/fail outcomes when unencrypted storage fails the check."""
+        tests = {
+            "default_encryption_enabled": {"passed": True, "message": "EBS default encryption enabled"},
+            "network_storage_encrypted": {"passed": False, "error": "1/2 EFS file system(s) unencrypted"},
+            "local_storage_encrypted": {"passed": True, "message": "local NVMe encrypted"},
+        }
+        result = AtRestEncryptionCheck(config=_at_rest_encryption_config(tests, unencrypted_resources=1)).execute()
+
+        assert result["passed"] is False
+        assert "network_storage_encrypted" in result["error"]
+        by_name = {s["name"]: s for s in result["subtests"]}
+        assert by_name["default_encryption_enabled"]["passed"] is True
+        assert by_name["network_storage_encrypted"]["passed"] is False
+        assert by_name["local_storage_encrypted"]["passed"] is True
+
+    @pytest.mark.parametrize("bad_value", [0, -1, True, "4", None])
+    def test_invalid_resources_inspected_fails(self, bad_value: Any) -> None:
+        """Fail when resources_inspected is missing, non-positive, or not an int."""
+        result = AtRestEncryptionCheck(config=_at_rest_encryption_config(resources_inspected=bad_value)).execute()
+
+        assert result["passed"] is False
+        assert "resources_inspected" in result["error"]
+
+    @pytest.mark.parametrize("bad_value", [False, True, "0", None])
+    def test_invalid_unencrypted_resources_type_fails(self, bad_value: Any) -> None:
+        """Fail when unencrypted_resources is not an integer, even if a subtest is skipped."""
+        result = AtRestEncryptionCheck(config=_at_rest_encryption_config(unencrypted_resources=bad_value)).execute()
+
+        assert result["passed"] is False
+        assert "unencrypted_resources" in result["error"]
+
+        tests = {
+            "default_encryption_enabled": {"passed": True},
+            "network_storage_encrypted": {"passed": True},
+            "local_storage_encrypted": {"skipped": True, "skip_reason": "local NVMe surface unavailable"},
+        }
+        skipped_result = AtRestEncryptionCheck(
+            config=_at_rest_encryption_config(tests, unencrypted_resources=bad_value)
+        ).execute()
+
+        assert skipped_result["passed"] is False
+        assert "unencrypted_resources" in skipped_result["error"]
+
+    def test_skips_when_step_or_subtest_marked_skipped(self) -> None:
+        """Skip when top-level step or a required subtest emits a structured skip."""
+        with pytest.raises(pytest.skip.Exception, match="No storage inventory"):
+            AtRestEncryptionCheck(
+                config={"step_output": {"success": True, "skipped": True, "skip_reason": "No storage inventory"}}
+            ).execute()
+
+        tests = {
+            "default_encryption_enabled": {"passed": True},
+            "network_storage_encrypted": {"passed": True},
+            "local_storage_encrypted": {"skipped": True, "skip_reason": "local NVMe surface unavailable"},
+        }
+        with pytest.raises(pytest.skip.Exception, match="local NVMe surface unavailable"):
+            AtRestEncryptionCheck(config=_at_rest_encryption_config(tests)).execute()
+
+    def test_skipped_subtest_does_not_mask_failed_subtest(self) -> None:
+        """Fail closed when one subtest fails even if another required subtest is skipped."""
+        tests = {
+            "default_encryption_enabled": {"passed": True},
+            "network_storage_encrypted": {"passed": False, "error": "unencrypted EFS"},
+            "local_storage_encrypted": {"skipped": True, "skip_reason": "retired instance type"},
+        }
+        result = AtRestEncryptionCheck(config=_at_rest_encryption_config(tests)).execute()
+
+        assert result["passed"] is False
+        assert "network_storage_encrypted" in result["error"]
+
+    @pytest.mark.parametrize("bad_output", [None, [], "invalid"])
+    def test_non_dict_step_output_fails_cleanly(self, bad_output: Any) -> None:
+        """Fail with a clear contract error instead of raising when step_output is not a dict."""
+        result = AtRestEncryptionCheck(config={"step_output": bad_output}).execute()
+
+        assert result["passed"] is False
+        assert "JSON object" in result["error"]

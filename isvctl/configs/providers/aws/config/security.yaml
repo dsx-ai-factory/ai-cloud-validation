@@ -34,6 +34,7 @@
 #   6. Mutual TLS              - Verify mTLS north-south/east-west (SEC13-01)
 #   7. Insecure Protocols      - Verify SSLv3/TLS1.0/TLS1.1/plain HTTP disabled (SEC13-02)
 #   8. MFA Enforcement         - Verify admin interfaces (UI, CLI, API) require MFA
+#   8b. At-Rest Encryption     - Verify default, EBS, and local NVMe encryption at rest (SEC20-01)
 #   9. Cert Rotation Cycle     - Verify cert rotation cycle / auto-renewal (SEC09-01)
 #  10. KMS Options             - Verify provider- and customer-managed keys (SEC09-02)
 #  11. Centralized KMS         - Verify encrypted resources resolve to KMS (SEC09-03)
@@ -138,6 +139,13 @@ commands:
       - name: mfa_enforcement
         phase: test
         command: "python3 ../scripts/security/mfa_enforcement_test.py"
+        args: ["--region", "{{region}}"]
+        timeout: 60
+
+      # Test 7b: At-Rest Data Encryption (SEC20-01, read-only EC2/EBS posture)
+      - name: at_rest_encryption_test
+        phase: test
+        command: "python3 ../scripts/security/at_rest_encryption_test.py"
         args: ["--region", "{{region}}"]
         timeout: 60
 

@@ -5754,7 +5754,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/314[#314]
 | [[SEC20-01]]SEC20-01
 | SEC20
 |
-| offtake
+| offtake, security
 | operator
 |
 | INFO
@@ -5763,7 +5763,7 @@ a|
 | M5
 |
 | Verify all data at rest is encrypted via SED on local NVMe/SSD and network-attached storage
-| pending
+| published
 |
 
 .2+| Key Management

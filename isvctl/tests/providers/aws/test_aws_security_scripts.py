@@ -5120,3 +5120,256 @@ def test_teardown_cleanup_owned_iam_server_certs_retries_delete_conflict(
     assert errors == []
     assert delete_attempts == 3
     assert deleted == ["isv-sec13-test-aaaa1111"]
+
+
+class _FakeCallablePaginator:
+    """Paginator wrapper that invokes a callback returning a list of response pages."""
+
+    def __init__(self, handler: Any) -> None:
+        """Store the page-producing callback."""
+        self._handler = handler
+
+    def paginate(self, **kwargs: Any) -> list[dict[str, Any]]:
+        """Return pages produced by the callback."""
+        return list(self._handler(**kwargs))
+
+
+class FakeAtRestEc2:
+    """Fake EC2 client implementing get_paginator for SEC20-01 tests."""
+
+    def __init__(
+        self,
+        *,
+        default_encrypted: bool = True,
+        volume_pages: list[list[dict[str, Any]]] | None = None,
+        volumes: list[dict[str, Any]] | None = None,
+        instances: list[dict[str, Any]] | None = None,
+        instance_types: list[dict[str, Any]] | None = None,
+        errors: dict[str, ClientError] | None = None,
+    ) -> None:
+        """Store fake default-encryption, paginated volume, instance, and instance-type fixtures."""
+        self.default_encrypted = default_encrypted
+        self.volume_pages = volume_pages if volume_pages is not None else ([volumes] if volumes else [[]])
+        self.instances = instances or []
+        self.instance_types = instance_types or []
+        self.errors = errors or {}
+
+    def get_ebs_encryption_by_default(self) -> dict[str, bool]:
+        """Return fake EBS default encryption flag."""
+        if "get_ebs_encryption_by_default" in self.errors:
+            raise self.errors["get_ebs_encryption_by_default"]
+        return {"EbsEncryptionByDefault": self.default_encrypted}
+
+    def _describe_volumes_pages(self, **_kwargs: Any) -> list[dict[str, Any]]:
+        """Return fake paginated EBS volume responses."""
+        if "describe_volumes" in self.errors:
+            raise self.errors["describe_volumes"]
+        return [{"Volumes": page} for page in self.volume_pages]
+
+    def _describe_instances_pages(self, **_kwargs: Any) -> list[dict[str, Any]]:
+        """Return fake paginated EC2 instance responses."""
+        if "describe_instances" in self.errors:
+            raise self.errors["describe_instances"]
+        return [{"Reservations": [{"Instances": self.instances}]}] if self.instances else [{"Reservations": []}]
+
+    def _describe_instance_types_pages(
+        self,
+        InstanceTypes: list[str] | None = None,
+        Filters: list[dict[str, Any]] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Return fake EC2 instance-type metadata matching the requested names or filters."""
+        if "describe_instance_types" in self.errors:
+            raise self.errors["describe_instance_types"]
+        wanted: set[str] = set(InstanceTypes or [])
+        for flt in Filters or []:
+            if flt.get("Name") == "instance-type":
+                wanted.update(flt.get("Values", []))
+        return [{"InstanceTypes": [item for item in self.instance_types if item.get("InstanceType") in wanted]}]
+
+    def get_paginator(self, operation_name: str) -> _FakeCallablePaginator:
+        """Return a paginator for the requested EC2 read operation."""
+        handlers = {
+            "describe_volumes": self._describe_volumes_pages,
+            "describe_instances": self._describe_instances_pages,
+            "describe_instance_types": self._describe_instance_types_pages,
+        }
+        return _FakeCallablePaginator(handlers[operation_name])
+
+
+class FakeAtRestEfs:
+    """Fake EFS client implementing get_paginator for SEC20-01 tests."""
+
+    def __init__(
+        self,
+        *,
+        file_systems: list[dict[str, Any]] | None = None,
+        error: ClientError | None = None,
+    ) -> None:
+        """Store fake EFS file systems or an optional error."""
+        self.file_systems = file_systems or []
+        self.error = error
+
+    def _describe_file_systems_pages(self, **_kwargs: Any) -> list[dict[str, Any]]:
+        """Return fake EFS file system pages."""
+        if self.error is not None:
+            raise self.error
+        return [{"FileSystems": self.file_systems}]
+
+    def get_paginator(self, operation_name: str) -> _FakeCallablePaginator:
+        """Return a paginator for describe_file_systems."""
+        assert operation_name == "describe_file_systems"
+        return _FakeCallablePaginator(self._describe_file_systems_pages)
+
+
+def test_at_rest_encryption_passes_when_default_ebs_efs_and_nitro_nvme_encrypted() -> None:
+    """SEC20-01 passes when default encryption is on and all EBS, EFS, and local NVMe resources comply."""
+    module = _load_security_script("at_rest_encryption_test.py")
+    ec2 = FakeAtRestEc2(
+        default_encrypted=True,
+        volumes=[{"VolumeId": "vol-1", "Encrypted": True}],
+        instances=[
+            {"InstanceId": "i-ebs", "InstanceType": "m6i.large"},
+            {"InstanceId": "i-nvme", "InstanceType": "p5.48xlarge"},
+        ],
+        instance_types=[
+            {"InstanceType": "m6i.large", "InstanceStorageSupported": False},
+            {
+                "InstanceType": "p5.48xlarge",
+                "InstanceStorageSupported": True,
+                "InstanceStorageInfo": {"EncryptionSupport": "required"},
+            },
+        ],
+    )
+    efs = FakeAtRestEfs(file_systems=[{"FileSystemId": "fs-1", "Encrypted": True}])
+
+    result = module._run_at_rest_encryption_test(ec2, efs)
+
+    assert result["success"] is True
+    # 1 EBS volume + 1 EFS file system + 1 local NVMe instance (EBS-only instance is not counted)
+    assert result["resources_inspected"] == 3
+    assert result["unencrypted_resources"] == 0
+    assert result["tests"]["default_encryption_enabled"]["passed"] is True
+    assert result["tests"]["network_storage_encrypted"]["passed"] is True
+    assert result["tests"]["local_storage_encrypted"]["passed"] is True
+
+
+def test_at_rest_encryption_fails_when_default_disabled_or_volume_efs_or_local_unencrypted(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """SEC20-01 detects unencrypted EBS, EFS, and local storage without dumping resource IDs to stdout JSON."""
+    module = _load_security_script("at_rest_encryption_test.py")
+    ec2 = FakeAtRestEc2(
+        default_encrypted=False,
+        volumes=[
+            {"VolumeId": "vol-enc", "Encrypted": True},
+            {"VolumeId": "vol-plain", "Encrypted": False},
+        ],
+        instances=[{"InstanceId": "i-legacy", "InstanceType": "m3.medium"}],
+        instance_types=[
+            {
+                "InstanceType": "m3.medium",
+                "InstanceStorageSupported": True,
+                "InstanceStorageInfo": {"EncryptionSupport": "unsupported"},
+            }
+        ],
+    )
+    efs = FakeAtRestEfs(file_systems=[{"FileSystemId": "fs-plain", "Encrypted": False}])
+
+    result = module._run_at_rest_encryption_test(ec2, efs)
+    stderr_out = capsys.readouterr().err
+
+    assert result["success"] is False
+    assert result["resources_inspected"] == 4
+    assert result["unencrypted_resources"] == 3
+    assert result["tests"]["default_encryption_enabled"]["passed"] is False
+    assert result["tests"]["network_storage_encrypted"]["passed"] is False
+    assert result["tests"]["local_storage_encrypted"]["passed"] is False
+    assert "vol-plain" not in json.dumps(result)
+    assert "fs-plain" not in json.dumps(result)
+    assert "i-legacy" not in json.dumps(result)
+    assert "vol-plain" in stderr_out
+    assert "fs-plain" in stderr_out
+    assert "i-legacy" in stderr_out
+
+
+def test_at_rest_encryption_detects_unencrypted_volume_beyond_first_page() -> None:
+    """SEC20-01 inspects all pages so an unencrypted 26th volume on page 2 fails closed."""
+    module = _load_security_script("at_rest_encryption_test.py")
+    page1 = [{"VolumeId": f"vol-enc-{i}", "Encrypted": True} for i in range(25)]
+    page2 = [{"VolumeId": "vol-plain-26", "Encrypted": False}]
+    ec2 = FakeAtRestEc2(default_encrypted=True, volume_pages=[page1, page2])
+    efs = FakeAtRestEfs()
+
+    result = module._run_at_rest_encryption_test(ec2, efs)
+
+    assert result["success"] is False
+    assert result["resources_inspected"] == 26
+    assert result["unencrypted_resources"] == 1
+    assert result["tests"]["network_storage_encrypted"]["passed"] is False
+
+
+def test_at_rest_encryption_skips_local_subtest_for_retired_or_missing_metadata() -> None:
+    """SEC20-01 marks local_storage_encrypted skipped when catalog or InstanceStorageSupported is missing."""
+    module = _load_security_script("at_rest_encryption_test.py")
+    ec2 = FakeAtRestEc2(
+        default_encrypted=True,
+        volumes=[{"VolumeId": "vol-1", "Encrypted": True}],
+        instances=[
+            {"InstanceId": "i-retired", "InstanceType": "p3.2xlarge", "RootDeviceType": "ebs"},
+            {"InstanceId": "i-partial", "InstanceType": "m7i.large", "RootDeviceType": "ebs"},
+        ],
+        instance_types=[{"InstanceType": "m7i.large"}],
+    )
+    efs = FakeAtRestEfs()
+
+    result = module._run_at_rest_encryption_test(ec2, efs)
+
+    assert result["success"] is True
+    assert result["unencrypted_resources"] == 0
+    assert result["tests"]["default_encryption_enabled"]["passed"] is True
+    assert result["tests"]["network_storage_encrypted"]["passed"] is True
+    assert result["tests"]["local_storage_encrypted"]["skipped"] is True
+    assert "2 running instance(s)" in result["tests"]["local_storage_encrypted"]["skip_reason"]
+
+
+def test_at_rest_encryption_skips_when_region_has_no_storage_resources() -> None:
+    """SEC20-01 emits a structured skip when default encryption is on but no storage resources exist."""
+    module = _load_security_script("at_rest_encryption_test.py")
+    ec2 = FakeAtRestEc2(default_encrypted=True, volumes=[], instances=[])
+    efs = FakeAtRestEfs()
+
+    result = module._run_at_rest_encryption_test(ec2, efs)
+
+    assert result["skipped"] is True
+    assert result["resources_inspected"] == 0
+
+
+def test_at_rest_encryption_reports_client_errors() -> None:
+    """SEC20-01 fails cleanly when EC2 or EFS read APIs raise ClientError."""
+    module = _load_security_script("at_rest_encryption_test.py")
+    ec2 = FakeAtRestEc2(
+        errors={
+            "get_ebs_encryption_by_default": _client_error("GetEbsEncryptionByDefault"),
+            "describe_volumes": _client_error("DescribeVolumes"),
+            "describe_instances": _client_error("DescribeInstances"),
+        }
+    )
+    efs = FakeAtRestEfs(error=_client_error("DescribeFileSystems"))
+
+    result = module._run_at_rest_encryption_test(ec2, efs)
+
+    assert result["success"] is False
+    assert result["tests"]["default_encryption_enabled"]["passed"] is False
+    assert result["tests"]["network_storage_encrypted"]["passed"] is False
+    assert result["tests"]["local_storage_encrypted"]["passed"] is False
+
+    ec2_type_err = FakeAtRestEc2(
+        default_encrypted=True,
+        volumes=[{"VolumeId": "vol-1", "Encrypted": True}],
+        instances=[{"InstanceId": "i-1", "InstanceType": "p5.48xlarge"}],
+        errors={"describe_instance_types": _client_error("DescribeInstanceTypes")},
+    )
+    result_type_err = module._run_at_rest_encryption_test(ec2_type_err, FakeAtRestEfs())
+    assert result_type_err["success"] is False
+    assert result_type_err["tests"]["local_storage_encrypted"]["passed"] is False
+    assert "DescribeInstanceTypes" in result_type_err["tests"]["local_storage_encrypted"]["error"]

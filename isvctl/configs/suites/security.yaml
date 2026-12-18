@@ -164,6 +164,14 @@ tests:
           requires: []
           step: mfa_enforcement
 
+    at_rest_encryption:
+      checks:
+        AtRestEncryptionCheck:
+          test_id: "SEC20-01"
+          labels: ["offtake", "security"]
+          requires: []
+          step: at_rest_encryption_test
+
     cert_rotation:
       checks:
         CertRotationCycleCheck:
