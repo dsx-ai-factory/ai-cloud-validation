@@ -29,6 +29,7 @@ from isvtest.validations.security import (
     CentralizedKmsCheck,
     CertRotationCycleCheck,
     CustomerManagedKeyCheck,
+    FederatedSsoEnforcementCheck,
     InsecureProtocolsCheck,
     KmsEncryptionOptionCheck,
     LeastPrivilegePolicyCheck,
@@ -1199,3 +1200,178 @@ class TestMutualTlsCheck:
         }
         with pytest.raises(pytest.skip.Exception, match="No SEC13-01 endpoints configured"):
             MutualTlsCheck(config={"step_output": step_output}).execute()
+
+
+def _federated_sso_probes(
+    interfaces: list[str] | None = None,
+    *,
+    passed: bool = True,
+    rejection_stage: Any = "authentication",
+) -> list[dict[str, Any]]:
+    """Build per-interface rejection probes for SEC26-01 tests."""
+    targets = ["ui", "cli", "api", "admin"] if interfaces is None else interfaces
+    return [{"interface": iface, "passed": passed, "rejection_stage": rejection_stage} for iface in targets]
+
+
+def _federated_sso_config(
+    tests: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Build a FederatedSsoEnforcementCheck validation config."""
+    default_tests: dict[str, dict[str, Any]] = {
+        "sso_enforcement_enabled": {"passed": True, "message": "policy enabled for test tenant"},
+        "federated_login_allowed": {"passed": True, "message": "federated sign-in ok"},
+        "local_password_login_blocked": {
+            "passed": True,
+            "message": "local password blocked",
+            "probes": _federated_sso_probes(),
+        },
+        "non_federated_access_blocked": {
+            "passed": True,
+            "message": "non-federated access blocked",
+            "probes": _federated_sso_probes(),
+        },
+    }
+    return {
+        "step_output": {
+            "success": True,
+            "platform": "security",
+            "test_name": "federated_sso_enforcement",
+            "tests": tests if tests is not None else default_tests,
+        },
+    }
+
+
+class TestFederatedSsoEnforcementCheck:
+    """Tests for SEC26-01 federated SSO enforcement validation."""
+
+    def test_all_required_tests_and_interface_probes_pass(self) -> None:
+        """Pass when all behavioral subtests and per-interface auth-stage probes pass."""
+        result = FederatedSsoEnforcementCheck(config=_federated_sso_config()).execute()
+
+        assert result["passed"] is True
+        assert "admin, api, cli, ui" in result["output"]
+
+    def test_probe_interface_and_stage_matching_is_case_insensitive(self) -> None:
+        """Normalize interface names and rejection_stage before verifying coverage."""
+        cfg = _federated_sso_config()
+        probes = _federated_sso_probes(["UI", "CLI", "API", "Admin"], rejection_stage="Authentication")
+        cfg["step_output"]["tests"]["local_password_login_blocked"]["probes"] = probes
+        cfg["step_output"]["tests"]["non_federated_access_blocked"]["probes"] = probes
+
+        result = FederatedSsoEnforcementCheck(config=cfg).execute()
+
+        assert result["passed"] is True
+
+    def test_failed_subtest_reports_contract_key(self) -> None:
+        """Fail naming the contract key when any subtest fails."""
+        cfg = _federated_sso_config()
+        cfg["step_output"]["tests"]["local_password_login_blocked"] = {
+            "passed": False,
+            "error": "local password login succeeded",
+        }
+        result = FederatedSsoEnforcementCheck(config=cfg).execute()
+
+        assert result["passed"] is False
+        assert "local_password_login_blocked" in result["error"]
+
+    def test_missing_required_subtest_fails(self) -> None:
+        """Fail when a required subtest is omitted."""
+        cfg = _federated_sso_config()
+        del cfg["step_output"]["tests"]["non_federated_access_blocked"]
+        result = FederatedSsoEnforcementCheck(config=cfg).execute()
+
+        assert result["passed"] is False
+        assert "non_federated_access_blocked" in result["error"]
+
+    def test_missing_required_interface_probe_fails(self) -> None:
+        """Fail listing missing access surfaces when probes do not cover all four interfaces."""
+        cfg = _federated_sso_config()
+        cfg["step_output"]["tests"]["local_password_login_blocked"]["probes"] = _federated_sso_probes(["ui", "cli"])
+        result = FederatedSsoEnforcementCheck(config=cfg).execute()
+
+        assert result["passed"] is False
+        assert "local_password_login_blocked" in result["error"]
+        assert "api, admin" in result["error"]
+
+    def test_failed_probe_fails_even_if_subtest_passed_true(self) -> None:
+        """Fail closed when any individual interface probe did not pass."""
+        cfg = _federated_sso_config()
+        probes = _federated_sso_probes()
+        probes[2]["passed"] = False
+        cfg["step_output"]["tests"]["non_federated_access_blocked"]["probes"] = probes
+        result = FederatedSsoEnforcementCheck(config=cfg).execute()
+
+        assert result["passed"] is False
+        assert "non_federated_access_blocked" in result["error"]
+        assert "api" in result["error"]
+
+    @pytest.mark.parametrize("bad_stage", ["rbac", "timeout", "unknown", "", None])
+    def test_non_authentication_rejection_stage_fails(self, bad_stage: Any) -> None:
+        """Fail when rejection did not occur at the authentication stage."""
+        cfg = _federated_sso_config()
+        probes = _federated_sso_probes()
+        probes[0]["rejection_stage"] = bad_stage
+        cfg["step_output"]["tests"]["local_password_login_blocked"]["probes"] = probes
+        result = FederatedSsoEnforcementCheck(config=cfg).execute()
+
+        assert result["passed"] is False
+        assert "rejection_stage='authentication'" in result["error"]
+
+    @pytest.mark.parametrize("bad_probes", [[], None, "ui,cli,api,admin", ["ui"], [{"passed": True}]])
+    def test_invalid_probes_structure_fails(self, bad_probes: Any) -> None:
+        """Fail cleanly without raising when probes is missing, empty, or malformed."""
+        cfg = _federated_sso_config()
+        cfg["step_output"]["tests"]["local_password_login_blocked"]["probes"] = bad_probes
+        result = FederatedSsoEnforcementCheck(config=cfg).execute()
+
+        assert result["passed"] is False
+        assert "local_password_login_blocked" in result["error"]
+
+    def test_skipped_subtest_does_not_mask_failed_subtest(self) -> None:
+        """Fail closed when one subtest fails even if another required subtest is skipped."""
+        cfg = _federated_sso_config()
+        cfg["step_output"]["tests"]["local_password_login_blocked"] = {"passed": False, "error": "login succeeded"}
+        cfg["step_output"]["tests"]["non_federated_access_blocked"] = {"skipped": True, "skip_reason": "CLI skipped"}
+        result = FederatedSsoEnforcementCheck(config=cfg).execute()
+
+        assert result["passed"] is False
+        assert "local_password_login_blocked" in result["error"]
+
+    def test_skipped_subtest_does_not_mask_failed_interface_probe(self) -> None:
+        """Fail closed when an available interface probe fails even if another subtest is skipped."""
+        cfg = _federated_sso_config()
+        cfg["step_output"]["tests"]["sso_enforcement_enabled"] = {
+            "skipped": True,
+            "skip_reason": "policy read endpoint unavailable",
+        }
+        probes = _federated_sso_probes()
+        probes[2]["passed"] = False
+        cfg["step_output"]["tests"]["local_password_login_blocked"]["probes"] = probes
+        result = FederatedSsoEnforcementCheck(config=cfg).execute()
+
+        assert result["passed"] is False
+        assert "local_password_login_blocked" in result["error"]
+        assert "api" in result["error"]
+
+    @pytest.mark.parametrize("bad_output", [None, [], "invalid"])
+    def test_non_dict_step_output_fails_cleanly(self, bad_output: Any) -> None:
+        """Fail with a clear contract error instead of raising when step_output is not a dict."""
+        result = FederatedSsoEnforcementCheck(config={"step_output": bad_output}).execute()
+
+        assert result["passed"] is False
+        assert "JSON object" in result["error"]
+
+    def test_skips_when_step_or_subtest_marked_skipped(self) -> None:
+        """Skip when top-level step or a required subtest emits a structured skip."""
+        with pytest.raises(pytest.skip.Exception, match="SSO check unavailable"):
+            FederatedSsoEnforcementCheck(
+                config={"step_output": {"success": True, "skipped": True, "skip_reason": "SSO check unavailable"}}
+            ).execute()
+
+        cfg = _federated_sso_config()
+        cfg["step_output"]["tests"]["non_federated_access_blocked"] = {
+            "skipped": True,
+            "skip_reason": "CLI probe skipped",
+        }
+        with pytest.raises(pytest.skip.Exception, match="CLI probe skipped"):
+            FederatedSsoEnforcementCheck(config=cfg).execute()

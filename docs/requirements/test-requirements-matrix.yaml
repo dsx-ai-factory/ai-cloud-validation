@@ -3344,6 +3344,13 @@ mappings:
         coverage: full
     annotations: 'NSRG v0.7 clarity 2/5, no reference edge: MFA is not mentioned; only IAM authentication in general.'
     notes: ''
+  - test_id: SEC26-01
+    requirements:
+      - req_id: SEC26
+        source: offtake
+        coverage: full
+    annotations: ''
+    notes: ''
   - test_id: SEC04-02
     requirements:
       - req_id: SEC04

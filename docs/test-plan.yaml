@@ -5844,6 +5844,19 @@ domains:
                 test_id: SEC07-01
                 actor: tenant
                 status: published
+              - summary: Verify authorized administrators can enforce federated SSO for a tenant and restrict local password and non-federated login for regular users across UI, CLI, API, and admin interfaces
+                labels:
+                  - iam
+                  - offtake
+                  - security
+                priority: P1
+                milestone: M5
+                notes: ""
+                github_issues: []
+                req_id: SEC26
+                test_id: SEC26-01
+                actor: operator
+                status: published
       - name: Authorization
         capabilities:
           - description: RBAC

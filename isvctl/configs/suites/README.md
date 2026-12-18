@@ -424,6 +424,7 @@ Validations use `sinfo`/`srun` directly: partitions, GPU allocation, job schedul
 | `interconnect_protection` | test | `providers/my-isv/scripts/security/interconnect_protection_test.py` | SEC18-01: links to the NVIDIA POP are up with MACsec active |
 | `interconnect_fail_closed` | test | `providers/my-isv/scripts/security/interconnect_fail_closed_test.py` | SEC18-02: traffic is blocked while link protection is lost, restored after |
 | `mfa_enforcement` | test | `providers/my-isv/scripts/security/mfa_enforcement_test.py` | Administrative UI, CLI, and API access require MFA |
+| `federated_sso_enforcement` | test | `providers/my-isv/scripts/security/federated_sso_enforcement_test.py` | SEC26-01: federated SSO enforced; local password and non-federated login restricted |
 | `cert_rotation_test` | test | `providers/my-isv/scripts/security/cert_rotation_test.py` | SEC09-01: TLS certificate rotation cycle or auto-renewal |
 | `kms_encryption_options_test` | test | `providers/my-isv/scripts/security/kms_encryption_options_test.py` | SEC09-02: Provider-managed and customer-managed KMS options |
 | `centralized_kms_test` | test | `providers/my-isv/scripts/security/centralized_kms_test.py` | SEC09-03: Encrypted resources use centralized KMS |

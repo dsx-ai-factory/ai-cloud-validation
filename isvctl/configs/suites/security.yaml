@@ -164,6 +164,14 @@ tests:
           requires: []
           step: mfa_enforcement
 
+    federated_sso_enforcement:
+      checks:
+        FederatedSsoEnforcementCheck:
+          test_id: "SEC26-01"
+          labels: ["iam", "offtake", "security"]
+          requires: []
+          step: federated_sso_enforcement
+
     cert_rotation:
       checks:
         CertRotationCycleCheck:

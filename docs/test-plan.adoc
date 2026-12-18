@@ -5282,7 +5282,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/366[#366]
 | approved
 |
 
-.32+| Security & Identity
+.33+| Security & Identity
 .17+| Network Security
 .4+| BMC Security
 .4+|
@@ -5549,7 +5549,7 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/720[#720]
 | pending
 |
 
-.4+| Authentication
+.5+| Authentication
 | User Authentication
 |
 | [[SEC01-01]]SEC01-01
@@ -5601,8 +5601,8 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/295[#295]
 | published
 |
 
-| Admin Interface Security
-|
+.2+| Admin Interface Security
+.2+|
 | [[SEC07-01]]SEC07-01
 | SEC07
 | https://github.com/dsx-ai-factory/ai-cloud-validation/issues/298[#298]
@@ -5615,6 +5615,21 @@ a| https://github.com/dsx-ai-factory/ai-cloud-validation/issues/298[#298]
 | M5
 |
 | Verify all administrative interfaces (UI, CLI, API) are protected by Multi-Factor Authentication
+| published
+|
+
+| [[SEC26-01]]SEC26-01
+| SEC26
+|
+| iam, offtake, security
+| operator
+|
+| P1
+a|
+|
+| M5
+|
+| Verify authorized administrators can enforce federated SSO for a tenant and restrict local password and non-federated login for regular users across UI, CLI, API, and admin interfaces
 | published
 |
 

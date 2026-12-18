@@ -33,6 +33,7 @@
 #   SEC18-01: Interconnect link protection to the NVIDIA POP (InterconnectProtectionCheck)
 #   SEC18-02: Interconnect fails closed when protection is lost (InterconnectProtectionFailClosedCheck)
 #   SEC07-01: MFA enforcement (MfaEnforcedCheck)
+#   SEC26-01: Federated SSO enforcement (FederatedSsoEnforcementCheck)
 #   SEC09-01: Certificate rotation cycle (CertRotationCycleCheck)
 #   SEC09-02: Provider- and customer-managed KMS options (KmsEncryptionOptionCheck)
 #   SEC09-03: Centralized KMS (CentralizedKmsCheck)
@@ -142,6 +143,11 @@ commands:
         phase: test
         command: "python ../scripts/security/mfa_enforcement_test.py"
         args: ["--region", "{{region}}"]
+        timeout: 60
+
+      - name: federated_sso_enforcement
+        phase: test
+        command: "python ../scripts/security/federated_sso_enforcement_test.py"
         timeout: 60
 
       - name: cert_rotation_test
