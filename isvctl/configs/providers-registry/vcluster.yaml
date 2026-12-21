@@ -17,4 +17,4 @@ documentation_url: https://github.com/loft-sh/ai-cloud-validation-provider/blob/
 #   supported   maintained; its maintainers, not NVIDIA, state that `commit` passed the declared suites against `tested_with`
 #   deprecated  no longer maintained or validated; hidden from `isvctl provider list` unless --all
 #   demo        scripts only return dummy results; runs in demo mode and is never uploaded
-status: supported
+status: deprecated # reason: https://github.com/loft-sh/ai-cloud-validation-provider disappeared
