@@ -29,11 +29,14 @@ uv run isvctl test run \
   checks.
 - The claim must be Bound, ReadWriteMany and Filesystem-mode, and mountable on
   every selected node. The sweep writes only under `scale-test/` inside it, as
-  UID/GID 2000. Create that directory before the first run, writable by them:
-  storage-scale-test does not create it, and a missing one fails submit in phase
-  `test-dir-access` (reported as `API_UNAVAILABLE` or `TIMEOUT`). For example, from
-  a short-lived Pod that mounts the claim: `mkdir -p <mount>/scale-test && chmod 0777
-  <mount>/scale-test`.
+  UID/GID 2000; storage-scale-test does not create that directory. The preflight
+  step does, best effort: a short Job running as root on a selected node creates it
+  owned by 2000:2000 with mode 0775, or gives an existing one that owner when another
+  owner has it, and leaves it alone when 2000:2000 already owns it. It touches only that
+  directory (no `-R`, never `fsGroup`) and is deleted afterwards. Where root cannot
+  do that (a filesystem that squashes root, a namespace that refuses root Pods),
+  create the directory yourself, owned by 2000:2000 with mode 0775, before the run;
+  otherwise preflight fails setup saying so.
 - `setup_cluster` is `scripts/k8s/setup.sh`: it inventories the cluster kubectl
   points at and creates nothing. Check kubectl's context before you start (see
   [The cluster](#the-cluster)).
@@ -65,7 +68,7 @@ sweep from submit to release.
 | Phase | Step | Does |
 |---|---|---|
 | setup | `setup_cluster` | Provider: inventories the cluster; may also report its kubeconfig and the claim and nodes to use (`storage_perf`) |
-| setup | `preflight_storage_test` | Checks the inputs (as the run step does, plus any `--require-target`), counts the nodes the selector matches (`node_count`, `node_counts`), then runs `validate_env.sh`. A failure skips the test phase; teardown still runs |
+| setup | `preflight_storage_test` | Checks the inputs (as the run step does, plus any `--require-target`), counts the nodes the selector matches (`node_count`, `node_counts`), creates or fixes the claim's `scale-test/` directory from a short root Job (best effort; see [Running it](#running-it)), then runs `validate_env.sh`. A failure skips the test phase; teardown still runs |
 | test | `run_storage_test` | Submits the sweep, waits for it, collects it |
 | test | `evaluate_storage_test` | Reads the results and compares them with the floors |
 | teardown | `release_storage_test` | Releases every sweep under the results root that still holds cluster resources |
@@ -252,7 +255,7 @@ checkout (21 calls, enough for a 20-group batch). So each step has its own bound
 
 | Step | At most |
 |---|---|
-| `preflight_storage_test` | about 3.7 h: 120 s to count the nodes, the wait for the checkout, then 600 s for `validate_env.sh` |
+| `preflight_storage_test` | about 3.8 h: 120 s to count the nodes, about 4 min for the `scale-test/` Job, the wait for the checkout, then 600 s for `validate_env.sh` |
 | `run_storage_test` | the deadline, plus about 10.5 h: the wait for the checkout, then submit (3.5 h for a 20-group batch), cancel and collect |
 | `evaluate_storage_test` | the report extractor's limit: 1800 s, or 2 s per cell if larger |
 | `release_storage_test` | about 3.5 h for each sweep it releases (they are released one at a time) |
