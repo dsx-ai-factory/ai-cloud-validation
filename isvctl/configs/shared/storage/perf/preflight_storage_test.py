@@ -29,7 +29,8 @@ Runs in the setup phase, so a failure skips the test phase and the sweep. In ord
 3. A best-effort fix of the claim's scale-test directory, which storage-scale-test writes under
    but never creates. A short Job running as root on a selected node mounts the claim; if the
    directory is missing it creates it owned by the sweep's UID/GID (2000:2000) with mode 0775,
-   and if another owner has it, it gives it that owner. One the sweep owns is left as it is. Only that one directory is touched (no -R, never fsGroup). The Job is deleted
+   and if another owner has it, it gives it that owner. A directory the sweep already owns is
+   left as it is. Only that one directory is touched (no -R, never fsGroup). The Job is deleted
    however this ends. Its failure (a filesystem that squashes root, a namespace that refuses
    root Pods) does not fail the step: validate_env.sh then decides, and its error says how to
    create the directory by hand.
@@ -364,10 +365,11 @@ def _check(args: argparse.Namespace, result: dict[str, Any]) -> None:
         finally:
             restore()
             sst.unlock(checkout)
-    if ran.timed_out:
-        result["error"] = f"validate_env.sh did not finish within {sst.COMMAND_TIMEOUT_S}s"
-    elif ran.returncode != 0 or PASSED not in ran.stdout:
-        result["error"] = f"validate_env.sh failed: {_errors(ran)}"
+    if ran.timed_out or ran.returncode != 0 or PASSED not in ran.stdout:
+        if ran.timed_out:
+            result["error"] = f"validate_env.sh did not finish within {sst.COMMAND_TIMEOUT_S}s"
+        else:
+            result["error"] = f"validate_env.sh failed: {_errors(ran)}"
         if not prepared:
             result["error"] += (
                 f"; fixing {sst.TEST_PATH}/ on the claim did not work ({note}): create {sst.TEST_PATH}/ at the "

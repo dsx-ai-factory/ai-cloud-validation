@@ -504,6 +504,17 @@ def test_preflight_goes_on_when_the_test_directory_job_fails(
     )
     assert_schema("preflight_storage_test", out)
 
+    # A validate_env.sh that times out gives the same manual steps.
+    fake_validate(monkeypatch, ran(124, timed_out=True), job=job)
+
+    rc, out = preflight(perf, base)
+
+    assert rc == 1
+    assert out["error"].startswith(
+        f"validate_env.sh did not finish within {SST.COMMAND_TIMEOUT_S}s; "
+        f"fixing scale-test/ on the claim did not work ({note}): create scale-test/ at the claim's root yourself"
+    )
+
 
 def test_preflight_deletes_the_test_directory_job_when_interrupted(
     perf: InProcess, base: Path, monkeypatch: pytest.MonkeyPatch
