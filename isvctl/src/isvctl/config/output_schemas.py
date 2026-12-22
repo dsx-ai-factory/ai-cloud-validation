@@ -1855,7 +1855,10 @@ OUTPUT_SCHEMAS: dict[str, dict[str, Any]] = {
             "test_name": {"const": "preflight_storage_test"},
             "node_count": {"type": "integer", "minimum": 1, "description": "Nodes the node selector matches"},
             "node_counts": {"type": "string", "description": "sst.node_counts(node_count), ready for --nodes"},
-            "message": {"type": "string", "description": "What validate_env.sh checked and passed"},
+            "message": {
+                "type": "string",
+                "description": "What the scale-test/ Job did, then what validate_env.sh checked and passed",
+            },
             "error": {"type": "string", "description": "Bad inputs, no usable node, or validate_env.sh's errors"},
         },
         "if": {"properties": {"success": {"const": True}}, "required": ["success"]},

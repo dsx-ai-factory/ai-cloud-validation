@@ -26,7 +26,15 @@ Runs in the setup phase, so a failure skips the test phase and the sweep. In ord
 2. ``kubectl get nodes -l <selector>``, before the checkout wait: counts the matching nodes.
    No match fails the step. The count is reported as node_count, and sst.node_counts() of it
    as node_counts, ready for --nodes.
-3. validate_env.sh. It fails fast on a claim that does not mount, a test directory the
+3. A best-effort fix of the claim's scale-test directory, which storage-scale-test writes under
+   but never creates. A short Job running as root on a selected node mounts the claim; if the
+   directory is missing it creates it owned by the sweep's UID/GID (2000:2000) with mode 0775,
+   and if another owner has it, it gives it that owner. A directory the sweep already owns is
+   left as it is. Only that one directory is touched (no -R, never fsGroup). The Job is deleted
+   however this ends. Its failure (a filesystem that squashes root, a namespace that refuses
+   root Pods) does not fail the step: validate_env.sh then decides, and its error says how to
+   create the directory by hand.
+4. validate_env.sh. It fails fast on a claim that does not mount, a test directory the
    workload's UID/GID cannot write, an image the nodes cannot pull, or missing RBAC.
    validate_env.sh checks each claim and runs one short, deadline-bounded validation Job
    that mounts them (it sets runAsUser/runAsGroup, never fsGroup); the Job cleans itself
@@ -49,7 +57,7 @@ Output JSON:
     "test_name": "preflight_storage_test",
     "node_count": 2,
     "node_counts": "1,2",
-    "message": "validate_env.sh passed: <its summary lines>"
+    "message": "scale-test/ on the claim: <created | already usable | fixed ...>; validate_env.sh passed: <its summary lines>"
 }
 A failed check reports "error": what was wrong with the inputs, the node count, or
 validate_env.sh's errors.
@@ -58,8 +66,11 @@ validate_env.sh's errors.
 from __future__ import annotations
 
 import argparse
+import json
 import math
+import secrets
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -77,6 +88,23 @@ PASSED = "All validation checks passed successfully"
 DUMP_MARKER = "===== Kubernetes validation diagnostic: "
 # One list call; generous for a slow API server, and small beside validate_env.sh's limit.
 NODES_TIMEOUT_S = 120
+# The owner storage-scale-test's Pods write as (env.sh.template's KUBECTL_RUN_AS_USER and
+# KUBECTL_RUN_AS_GROUP, which the steps leave as they are) and the image it pins
+# (KUBECTL_DEFAULT_ELBENCHO_IMAGE): any node that can run the sweep can pull it, and it has sh and
+# stat. A test checks both against the vendored release.
+RUN_AS = "2000:2000"
+TEST_DIR_IMAGE = "docker.io/breuner/elbencho:v3.2-1"
+# The test-directory Job's deadline (covers an image pull); the step waits that long plus a margin.
+TEST_DIR_DEADLINE_S = 180
+# Run as root in the Job. Creates the directory if missing, re-owns it if the sweep's UID/GID does
+# not own it, and leaves it alone otherwise. Its last line is what it did, or the failing tool's error.
+TEST_DIR_SCRIPT = """\
+d=/claim/{path}; o={owner}
+if [ ! -d "$d" ]; then mkdir -m 0775 "$d" && chown "$o" "$d" && echo "created ($o, 0775)"; exit; fi
+s=$(stat -c %u:%g "$d") || exit
+if [ "$s" = "$o" ]; then echo "already owned by $o"; exit 0; fi
+chown "$o" "$d" && chmod ug+rwx "$d" && echo "fixed (was $s, now $o)"
+"""
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -195,6 +223,110 @@ def _count_nodes(selector: str, env: dict[str, str]) -> tuple[int, str | None]:
     return count, None if count else f"no node matches --node-selector {selector}; {hint}"
 
 
+def _test_dir_job(name: str, namespace: str, claim: str, selector: str) -> dict[str, Any]:
+    """The Job that creates or fixes *claim*'s scale-test directory (TEST_DIR_SCRIPT), as root."""
+    script = TEST_DIR_SCRIPT.format(path=sst.TEST_PATH, owner=RUN_AS)
+    labels = {"app.kubernetes.io/managed-by": "isvctl", "app.kubernetes.io/component": "storage-perf-test-dir"}
+    pod = {
+        "restartPolicy": "Never",
+        "nodeSelector": dict(label.split("=", 1) for label in selector.split(",")),
+        # Root to create and chown the directory; never fsGroup, which would re-own the whole claim.
+        "securityContext": {"runAsUser": 0, "runAsGroup": 0},
+        "containers": [
+            {
+                "name": "test-dir",
+                "image": TEST_DIR_IMAGE,
+                "imagePullPolicy": "IfNotPresent",
+                "command": ["sh", "-c", script],
+                "volumeMounts": [{"name": "claim", "mountPath": "/claim"}],
+            }
+        ],
+        "volumes": [{"name": "claim", "persistentVolumeClaim": {"claimName": claim}}],
+    }
+    return {
+        "apiVersion": "batch/v1",
+        "kind": "Job",
+        "metadata": {"name": name, "namespace": namespace, "labels": labels},
+        "spec": {
+            "backoffLimit": 0,
+            "activeDeadlineSeconds": TEST_DIR_DEADLINE_S,
+            "ttlSecondsAfterFinished": 300,
+            "template": {"spec": pod},
+        },
+    }
+
+
+def _kubectl_output(ran: sst.Ran) -> str:
+    """The last line kubectl printed (stdout, else stderr), for a short note."""
+    lines = (ran.stdout.strip() or ran.stderr.strip()).splitlines()
+    return lines[-1].strip()[-300:] if lines else f"exit {ran.returncode}"
+
+
+def _wait_for_job(name: str, namespace: str, env: dict[str, str]) -> bool:
+    """True once the Job is Complete; False once it is Failed, or no answer by its deadline plus 30 s."""
+    deadline = sst.CLOCK.monotonic() + TEST_DIR_DEADLINE_S + 30
+    status = [
+        "kubectl",
+        "get",
+        "job",
+        name,
+        "-n",
+        namespace,
+        "-o",
+        'jsonpath={.status.conditions[?(@.status=="True")].type}',
+    ]
+    while sst.CLOCK.monotonic() < deadline:
+        conditions = sst.run(status, NODES_TIMEOUT_S, env).stdout.split()
+        if "Complete" in conditions or "Failed" in conditions:
+            return "Complete" in conditions
+        sst.CLOCK.sleep(5)
+    return False
+
+
+def _prepare_test_dir(args: argparse.Namespace, env: dict[str, str]) -> tuple[bool, str]:
+    """Best effort: make the claim's scale-test directory exist and usable; (worked, what happened).
+
+    Runs _test_dir_job and deletes it however this ends, an interrupt included.
+    """
+    namespace, _, claim = args.claim.partition("/")
+    name = f"isvctl-storage-perf-test-dir-{secrets.token_hex(4)}"
+    delete = ["kubectl", "delete", "job", name, "-n", namespace, "--ignore-not-found", "--wait=false"]
+    restore = sst.install_interrupt_handler(hint=None, on_exit=lambda: sst.run(delete, NODES_TIMEOUT_S, env))
+    try:
+        with tempfile.NamedTemporaryFile("w", suffix=".json") as manifest:
+            json.dump(_test_dir_job(name, namespace, claim, args.node_selector), manifest)
+            manifest.flush()
+            created = sst.run(["kubectl", "create", "-f", manifest.name], NODES_TIMEOUT_S, env)
+        if created.returncode != 0:
+            return False, f"could not start the Job: {_kubectl_output(created)}"
+        done = _wait_for_job(name, namespace, env)
+        if not done:
+            # A Pod the namespace refuses (Pod Security) never runs, so it has no log: say why instead.
+            events = [
+                "kubectl",
+                "get",
+                "events",
+                "-n",
+                namespace,
+                "--field-selector",
+                f"involvedObject.name={name},reason=FailedCreate",
+                "-o",
+                "jsonpath={.items[-1:].message}",
+            ]
+            refused = sst.run(events, NODES_TIMEOUT_S, env).stdout.strip()
+            if refused:
+                return False, f"the Job could not start its Pod: {refused[:300]}"
+        note = _kubectl_output(
+            sst.run(["kubectl", "logs", f"job/{name}", "-n", namespace, "--tail=1"], NODES_TIMEOUT_S, env)
+        )
+        return done, note if done else f"the Job failed: {note}"
+    finally:
+        try:
+            sst.run(delete, NODES_TIMEOUT_S, env)
+        finally:
+            restore()
+
+
 def _check(args: argparse.Namespace, result: dict[str, Any]) -> None:
     """Check the inputs, count the nodes, then run validate_env.sh under the checkout's lock."""
     problem = _input_problem(args)
@@ -212,6 +344,8 @@ def _check(args: argparse.Namespace, result: dict[str, Any]) -> None:
         return
     result["node_count"] = count
     result["node_counts"] = sst.node_counts(count)
+    prepared, note = _prepare_test_dir(args, env)
+    sst.log(f"{sst.TEST_PATH}/ on the claim: {note}")
     # As long as the run step waits: another run's batch submit can hold it that long.
     checkout = sst.checkout_lock(base, sst.CHECKOUT_WAIT_S)
     if checkout is None:
@@ -231,13 +365,22 @@ def _check(args: argparse.Namespace, result: dict[str, Any]) -> None:
         finally:
             restore()
             sst.unlock(checkout)
-    if ran.timed_out:
-        result["error"] = f"validate_env.sh did not finish within {sst.COMMAND_TIMEOUT_S}s"
-    elif ran.returncode != 0 or PASSED not in ran.stdout:
-        result["error"] = f"validate_env.sh failed: {_errors(ran)}"
+    if ran.timed_out or ran.returncode != 0 or PASSED not in ran.stdout:
+        if ran.timed_out:
+            result["error"] = f"validate_env.sh did not finish within {sst.COMMAND_TIMEOUT_S}s"
+        else:
+            result["error"] = f"validate_env.sh failed: {_errors(ran)}"
+        if not prepared:
+            result["error"] += (
+                f"; fixing {sst.TEST_PATH}/ on the claim did not work ({note}): create {sst.TEST_PATH}/ at the "
+                f"claim's root yourself, owned by {RUN_AS} with mode 0775 (for example from a Pod running as root "
+                "that mounts the claim; a filesystem that squashes root needs it done from a client node or by "
+                "its admin)"
+            )
     else:
         result["success"] = True
-        result["message"] = f"validate_env.sh passed: {_summary(ran.stdout) or PASSED}"
+        passed = _summary(ran.stdout) or PASSED
+        result["message"] = f"{sst.TEST_PATH}/ on the claim: {note}; validate_env.sh passed: {passed}"
 
 
 def main(argv: list[str] | None = None) -> int:
