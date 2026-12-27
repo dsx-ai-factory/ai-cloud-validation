@@ -17,6 +17,7 @@
 
 import json
 import os
+from datetime import datetime
 from pathlib import Path
 from typing import Annotated
 
@@ -31,6 +32,7 @@ from isvreporter.client import (
     report_test_results,
     update_test_run,
 )
+from isvreporter.junit_parser import junit_end_time
 from isvreporter.platform import get_platform_from_config, is_valid_platform, normalize_platform
 from isvreporter.version import get_version, run_identity
 
@@ -185,6 +187,23 @@ def create(
     )
 
 
+def _utc_time(value: str | None, option: str) -> datetime | None:
+    """Parse an ISO 8601 time with a UTC offset; warn and return None otherwise.
+
+    A bad time must not stop `report update` from closing the run.
+    """
+    if value is None:
+        return None
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError:
+        parsed = None
+    if parsed is None or parsed.tzinfo is None:
+        typer.echo(f"Warning: Ignoring {option} {value!r}: expected ISO 8601 with a UTC offset", err=True)
+        return None
+    return parsed
+
+
 @app.command("update")
 def update(
     lab_id: Annotated[
@@ -207,13 +226,23 @@ def update(
         int | None,
         typer.Option("--duration-seconds", "-d", help="Test duration in seconds"),
     ] = None,
+    end_time: Annotated[
+        str | None,
+        typer.Option(
+            "--end-time",
+            help="Test end time (ISO 8601 with a UTC offset, defaults to the end of the --junit-xml suites, else now)",
+        ),
+    ] = None,
     complete_time: Annotated[
         str | None,
-        typer.Option("--complete-time", help="Test completion time (ISO 8601 format, defaults to now)"),
+        typer.Option("--complete-time", hidden=True, help="Deprecated alias of --end-time"),
     ] = None,
     calculate_duration_from: Annotated[
         str | None,
-        typer.Option("--calculate-duration-from", help="Calculate duration from this start time (ISO 8601 format)"),
+        typer.Option(
+            "--calculate-duration-from",
+            help="Calculate duration from this start time (ISO 8601 with a UTC offset) to the end time",
+        ),
     ] = None,
     log_file: Annotated[
         Path | None,
@@ -254,6 +283,12 @@ def update(
         isvctl report update --lab-id 3 --status FAILED \\
             --log-file pytest-output.log --junit-xml junit-validation.xml
     """
+    if complete_time is not None:
+        if end_time is not None:
+            raise typer.BadParameter("Use --end-time only; --complete-time is its deprecated alias.")
+        typer.echo("Warning: --complete-time is deprecated; use --end-time.", err=True)
+        end_time = complete_time
+
     endpoint, ssa_issuer, client_id, client_secret = _get_credentials()
 
     # Get test run ID
@@ -264,11 +299,6 @@ def update(
             err=True,
         )
         raise typer.Exit(1)
-
-    # Calculate duration if needed
-    final_duration = duration_seconds
-    if calculate_duration_from:
-        final_duration = calculate_duration(calculate_duration_from)
 
     # Read log file if provided
     log_output = None
@@ -281,16 +311,36 @@ def update(
         except Exception as e:
             typer.echo(f"Warning: Failed to read log file: {e}", err=True)
 
+    junit_content = None
+    if junit_xml:
+        try:
+            typer.echo(f"Reading JUnit XML: {junit_xml}")
+            junit_content = junit_xml.read_text()
+        except FileNotFoundError:
+            typer.echo(f"Warning: JUnit XML file not found: {junit_xml}", err=True)
+        except Exception as e:
+            typer.echo(f"Warning: Failed to read JUnit XML: {e}", err=True)
+
+    # Settled before anything is uploaded, so no input below can stop the run
+    # from being closed. A delayed or backfilled upload must not record the
+    # upload as the end of the run: the results carry when their suites finished.
+    end = _utc_time(end_time, "--end-time")
+    if end is None and junit_content is not None:
+        end = junit_end_time(junit_content)
+        if end is not None:
+            typer.echo(f"Using end time from JUnit XML: {end.isoformat()}")
+
+    final_duration = duration_seconds
+    if _utc_time(calculate_duration_from, "--calculate-duration-from") is not None:
+        final_duration = calculate_duration(calculate_duration_from, end and end.isoformat())
+
     # Get JWT token
     jwt_token = get_jwt_token(ssa_issuer, client_id, client_secret)
 
     # Upload JUnit XML test results first (if provided)
     results_upload_failed = False
-    if junit_xml:
+    if junit_content is not None:
         try:
-            typer.echo(f"Reading JUnit XML: {junit_xml}")
-            junit_content = junit_xml.read_text()
-
             report_test_results(
                 endpoint=endpoint,
                 lab_id=lab_id,
@@ -298,8 +348,6 @@ def update(
                 jwt_token=jwt_token,
                 junit_xml=junit_content,
             )
-        except FileNotFoundError:
-            typer.echo(f"Warning: JUnit XML file not found: {junit_xml}", err=True)
         except SystemExit:
             # report_test_results exits the process on an HTTP or network
             # failure, and SystemExit is not an Exception, so it used to travel
@@ -336,7 +384,7 @@ def update(
         jwt_token=jwt_token,
         status=status,
         duration_seconds=final_duration,
-        complete_time=complete_time,
+        complete_time=end and end.isoformat(),
         log_output=log_output,
         isv_software_version=isv_software_version,
         isv_test_version=identity.isv_test_version,

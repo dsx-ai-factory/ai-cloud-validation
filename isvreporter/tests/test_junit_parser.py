@@ -15,11 +15,12 @@
 
 """Tests for JUnit XML parser."""
 
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 
-from isvreporter.junit_parser import JUnitReport, TestResult, TestSuite, parse_junit_xml
+from isvreporter.junit_parser import JUnitReport, TestResult, TestSuite, junit_end_time, parse_junit_xml
 
 
 @pytest.fixture
@@ -252,3 +253,56 @@ def test_empty_junit_xml(tmp_path: Path) -> None:
     assert report.total_errors == 0
     assert report.total_skipped == 0
     assert len(report.results) == 0
+
+
+class TestJunitEndTime:
+    """When the results say the tests finished, independent of upload time."""
+
+    def test_latest_suite_end_converted_to_utc(self) -> None:
+        xml = """<testsuites>
+            <testsuite name="a" time="12.5" timestamp="2026-11-19T07:00:01-05:00"/>
+            <testsuite name="b" time="60" timestamp="2026-11-19T07:00:30-05:00"/>
+        </testsuites>"""
+        assert junit_end_time(xml) == datetime(2026, 11, 19, 12, 1, 30, tzinfo=UTC)
+
+    def test_root_testsuite(self) -> None:
+        xml = '<testsuite time="80" timestamp="2026-11-19T20:00:03+00:00"/>'
+        assert junit_end_time(xml) == datetime(2026, 11, 19, 20, 1, 23, tzinfo=UTC)
+
+    def test_nested_suites_include_the_root(self) -> None:
+        xml = """<testsuite time="3600" timestamp="2026-11-19T10:00:00+00:00">
+            <testsuite time="1" timestamp="2026-11-19T10:00:00+00:00"/>
+        </testsuite>"""
+        assert junit_end_time(xml) == datetime(2026, 11, 19, 11, 0, 0, tzinfo=UTC)
+
+    def test_fractional_seconds_are_kept(self) -> None:
+        xml = '<testsuite time="1.3" timestamp="2026-11-19T08:00:00.200+00:00"/>'
+        assert junit_end_time(xml) == datetime(2026, 11, 19, 8, 0, 1, 500000, tzinfo=UTC)
+
+    def test_unusable_duration_is_ignored(self) -> None:
+        xml = """<testsuites>
+            <testsuite time="inf" timestamp="2026-11-19T09:00:00+00:00"/>
+            <testsuite time="nan" timestamp="2026-11-19T09:00:00+00:00"/>
+            <testsuite time="1e300" timestamp="2026-11-19T09:00:00+00:00"/>
+            <testsuite time="5" timestamp="2026-11-19T08:00:00+00:00"/>
+        </testsuites>"""
+        assert junit_end_time(xml) == datetime(2026, 11, 19, 8, 0, 5, tzinfo=UTC)
+
+    def test_suite_without_offset_is_ignored(self) -> None:
+        xml = """<testsuites>
+            <testsuite time="5" timestamp="2026-11-19T23:00:00"/>
+            <testsuite time="5" timestamp="2026-11-19T08:00:00+00:00"/>
+        </testsuites>"""
+        assert junit_end_time(xml) == datetime(2026, 11, 19, 8, 0, 5, tzinfo=UTC)
+
+    @pytest.mark.parametrize(
+        "xml",
+        [
+            "<testsuite/>",
+            '<testsuite time="5" timestamp="2026-11-19T08:00:00"/>',
+            '<testsuite time="5" timestamp="not a date"/>',
+            "not xml",
+        ],
+    )
+    def test_no_usable_timestamp(self, xml: str) -> None:
+        assert junit_end_time(xml) is None
