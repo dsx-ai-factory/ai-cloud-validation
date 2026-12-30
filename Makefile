@@ -16,8 +16,8 @@ PJDFSTEST_REV := ededbeb2b44929972898afb87474b0937f78a877
 PJDFSTEST_DIR := isvtest/vendor/pjdfstest
 
 # Vendored storage-scale-test (source release; the Kubernetes sweep runs elbencho from the image the release pins)
-STORAGE_SCALE_TEST_VERSION := v2.1.0
-STORAGE_SCALE_TEST_SHA256 := 35d8c5085da51f4cc1822e02fa89c3228fb9e1b83e480506bea80f4ab201472f
+STORAGE_SCALE_TEST_VERSION := v3.0.0
+STORAGE_SCALE_TEST_SHA256 := 5e01d195958bbf3c8a28eb1ec51c49ddc9ddb90553ab7110c3df79783f7a60dd
 STORAGE_SCALE_TEST_TARBALL := storage-scale-test-$(STORAGE_SCALE_TEST_VERSION)-source.tar.gz
 STORAGE_SCALE_TEST_URL := https://github.com/NVIDIA/storage-scale-test/releases/download/$(STORAGE_SCALE_TEST_VERSION)/$(STORAGE_SCALE_TEST_TARBALL)
 STORAGE_SCALE_TEST_DIR := isvtest/vendor/storage-scale-test

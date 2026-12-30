@@ -435,7 +435,7 @@ def test_evaluate_refuses_a_run_argument_it_cannot_read(run: str, error: str, pe
 def test_evaluate_reads_the_document_the_extractor_writes(
     perf: InProcess, launcher: FakeLauncher, tmp_path: Path
 ) -> None:
-    """The step runs the extractor with --to-json and judges the document, not its exit status."""
+    """The step runs the extractor and judges the document it writes, not its exit status."""
     seen: list[list[str]] = []
 
     def extractor(args: list[str]) -> Any:
@@ -449,7 +449,7 @@ def test_evaluate_reads_the_document_the_extractor_writes(
     rc, out = evaluate_step(perf, launcher.base, tmp_path)
 
     assert rc == 0 and out["success"] is True
-    assert seen == [[str(tmp_path), "--to-json", "--live-detail", "none"]]
+    assert seen == [[str(tmp_path), "--live-detail", "none"]]
 
 
 def test_evaluate_reads_a_batch_document_from_its_reports_directory(
@@ -490,8 +490,8 @@ def test_evaluate_reads_a_batch_document_from_its_reports_directory(
             id="wrong-schema",
         ),
         pytest.param(
-            json.dumps({**document(), "schema_version": "2.0"}),
-            "has unsupported schema_version 2.0",
+            json.dumps({**document(), "schema_version": "1.0"}),
+            "has unsupported schema_version 1.0",
             id="unsupported-version",
         ),
     ],
@@ -521,15 +521,6 @@ def test_evaluate_rejects_a_document_it_cannot_trust(
     assert_schema("evaluate_storage_test", out)
 
 
-def test_evaluate_names_a_release_without_to_json(perf: InProcess, launcher: FakeLauncher, tmp_path: Path) -> None:
-    """An extractor that predates --to-json fails with a clear reason."""
-    launcher.extractor = lambda args: ran(2, stderr="extract-elbencho.py: error: unrecognized arguments: --to-json\n")
-
-    _, out = evaluate_step(perf, launcher.base, tmp_path)
-
-    assert "v2.1.0 or later" in out["tests"]["results_present"]["error"]
-
-
 @pytest.mark.parametrize(
     ("cells", "extract_timeout", "expected"),
     [(None, "0", 1800), (8, "0", 1800), (5624, "0", 11248), (5624, "30", 30)],
@@ -557,7 +548,7 @@ def test_evaluate_scales_its_extract_timeout_with_the_cells(
 
     assert rc == 1 and timeouts == [expected]
     assert out["tests"]["results_present"]["error"] == (
-        f"extractor timed out after {expected}s; rerun it offline: /sst/utils/extract-elbencho.py /r/elbencho-x --to-json --live-detail none"
+        f"extractor timed out after {expected}s; rerun it offline: /sst/utils/extract-filesystem.py /r/elbencho-x --live-detail none"
     )
 
 

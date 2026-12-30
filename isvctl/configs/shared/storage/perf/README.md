@@ -47,7 +47,7 @@ uv run isvctl test run \
   already provides. Elbencho itself runs in the benchmark Pods from the image the
   release pins.
 - `STORAGE_SCALE_TEST_BASE=/path/to/checkout` uses another storage-scale-test tree
-  (v2.1.0 or later). isvctl writes that tree's `env.sh`, so dedicate the tree to
+  (v3.0.0 or later). isvctl writes that tree's `env.sh`, so dedicate the tree to
   isvctl.
 - `make clean-vendor` removes the vendored tools (`make clean` leaves them), and
   `make vendor` downloads them again. `make vendor` also checks the release with its own
@@ -155,7 +155,7 @@ each as `--require-target name=value`; this one passes none (the
 The defaults are a smoke run: one node, two IO sizes, 10 s per phase. It proves
 the sweep runs and reports real numbers, not sustained performance. For longer
 sweeps, storage-scale-test's
-[BENCHMARK_RECIPES_FILESYSTEM.md](https://github.com/NVIDIA/storage-scale-test/blob/v2.1.0/BENCHMARK_RECIPES_FILESYSTEM.md)
+[BENCHMARK_RECIPES_FILESYSTEM.md](https://github.com/NVIDIA/storage-scale-test/blob/v3.0.0/BENCHMARK_RECIPES_FILESYSTEM.md)
 has ready-made shapes, starting with its quick validation recipe.
 
 ### Batches
@@ -178,7 +178,7 @@ or per run as JSON:
 
 `run_storage_test` writes one workload file per group and runs them as one
 storage-scale-test
-[prepared batch](https://github.com/NVIDIA/storage-scale-test/blob/v2.1.0/docs/FILESYSTEM_TESTING.md#prepared-filesystem-batches):
+[prepared batch](https://github.com/NVIDIA/storage-scale-test/blob/v3.0.0/docs/FILESYSTEM_TESTING.md#prepared-filesystem-batches):
 `--batch` with the first group, `--append` for each further one (1 to 20 groups),
 then `--start`. The groups run one after another in one attempt on the same claim
 and nodes. The batch stops at its first failed execution, so later groups do not
@@ -395,7 +395,7 @@ Each run writes under `_output/storage-perf/` in the directory isvctl runs from:
 - `results/elbencho-<UTC timestamp>/` is a sweep directory, storage-scale-test's results:
   logs, per-cell CSVs, its reports, and `results.json`, the machine-readable
   document `evaluate_storage_test` reads (see storage-scale-test's
-  [MACHINE_READABLE_RESULTS.md](https://github.com/NVIDIA/storage-scale-test/blob/v2.1.0/docs/MACHINE_READABLE_RESULTS.md),
+  [MACHINE_READABLE_RESULTS.md](https://github.com/NVIDIA/storage-scale-test/blob/v3.0.0/docs/MACHINE_READABLE_RESULTS.md),
   including its jq spot checks). `evaluate_storage_test` passes `results_present`
   only when the document's own `batch_outcome.complete` is true.
 - `results/filesystem-batch-<UTC timestamp>/` is a [batch](#batches) directory: one
@@ -464,9 +464,9 @@ Links to storage-scale-test's docs are to the pinned release
 (`STORAGE_SCALE_TEST_VERSION` in the Makefile). It documents the rest: what
 `NEXT_ACTION` asks for, lock refusals and the diagnostics a failed command leaves
 in the sweep directory, in
-[FILESYSTEM_TESTING.md](https://github.com/NVIDIA/storage-scale-test/blob/v2.1.0/docs/FILESYSTEM_TESTING.md#kubernetes-access-and-troubleshooting),
+[FILESYSTEM_TESTING.md](https://github.com/NVIDIA/storage-scale-test/blob/v3.0.0/docs/FILESYSTEM_TESTING.md#kubernetes-access-and-troubleshooting),
 and every lifecycle state in
-[KUBERNETES_ELBENCHO_LIFECYCLE.md](https://github.com/NVIDIA/storage-scale-test/blob/v2.1.0/docs/KUBERNETES_ELBENCHO_LIFECYCLE.md).
+[KUBERNETES_ELBENCHO_LIFECYCLE.md](https://github.com/NVIDIA/storage-scale-test/blob/v3.0.0/docs/KUBERNETES_ELBENCHO_LIFECYCLE.md).
 
 ### Releasing a sweep teardown cannot
 

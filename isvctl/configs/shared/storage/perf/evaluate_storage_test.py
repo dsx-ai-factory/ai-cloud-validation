@@ -17,8 +17,8 @@
 """Evaluate a storage-scale-test sweep: did it produce real, complete numbers?
 
 The run's last test-phase step. It reads the run step's result and the
-machine-readable results document (results.json) that storage-scale-test's extractor writes
-with --to-json, and reports the headline numbers. It passes when the run step finished the
+machine-readable results document (results.json) that storage-scale-test's extractor writes,
+and reports the headline numbers. It passes when the run step finished the
 sweep with state SUCCESS, every execution's results parsed completely with write and read
 rates, and the floors are met. Whether the sweep released its cluster resources is checked
 on the teardown step's own output.
@@ -187,7 +187,7 @@ def _number(value: Any) -> float:
 
 
 def _load_results(base: Path, sweep_dir: str, timeout: int) -> tuple[dict[str, Any] | None, str | None]:
-    """Run storage-scale-test's extractor with --to-json and read the document it writes.
+    """Run storage-scale-test's extractor and read the results document it writes.
 
     Returns (document, error). The document is judged on its contents, not the exit
     status, as storage-scale-test documents; a stale document is removed first so a
@@ -197,10 +197,8 @@ def _load_results(base: Path, sweep_dir: str, timeout: int) -> tuple[dict[str, A
     document = (root / BATCH_REPORTS if (root / BATCH_MANIFEST).is_file() else root) / RESULTS_JSON
     document.unlink(missing_ok=True)
     # The live-sample summary is the slow part of extraction, and nothing here reads it.
-    command = [str(base / sst.EXTRACTOR), sweep_dir, "--to-json", "--live-detail", "none"]
+    command = [str(base / sst.EXTRACTOR), sweep_dir, "--live-detail", "none"]
     proc = sst.run(command, timeout)
-    if "unrecognized arguments: --to-json" in proc.stderr:
-        return None, "this storage-scale-test has no --to-json; v2.1.0 or later is required"
     if proc.timed_out:
         # The results are all on disk, so the report does not need the cluster or this run.
         return None, f"extractor timed out after {timeout}s; rerun it offline: {' '.join(command)}"
@@ -214,7 +212,7 @@ def _load_results(base: Path, sweep_dir: str, timeout: int) -> tuple[dict[str, A
         return None, f"{document} is not JSON: {exc}"
     if not isinstance(loaded, dict) or loaded.get("schema") != RESULTS_SCHEMA:
         return None, f"{document} is not a {RESULTS_SCHEMA} document"
-    if not str(loaded.get("schema_version", "")).startswith("1."):
+    if not str(loaded.get("schema_version", "")).startswith("2."):
         return None, f"{document} has unsupported schema_version {loaded.get('schema_version')}"
     return loaded, None
 
