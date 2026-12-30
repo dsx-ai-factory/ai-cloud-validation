@@ -471,7 +471,7 @@ def document(*executions: dict[str, Any]) -> dict[str, Any]:
     complete = all(e["ledger_state"] == "success" and e["result_state"] == "complete" for e in executions)
     return {
         "schema": EVALUATE.RESULTS_SCHEMA,
-        "schema_version": "1.0",
+        "schema_version": "2.0",
         "batch_outcome": {"complete": complete},
         "executions": list(executions),
     }

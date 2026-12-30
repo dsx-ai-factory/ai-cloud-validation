@@ -44,7 +44,7 @@ If the step stops before it collects, the teardown step (release_storage_test.py
 sweep. Both steps hold the results root's lock while they run (REFUSED if another run or teardown
 has it).
 
-Prerequisites: the vendored storage-scale-test release, or a tree (v2.1.0+) used only by isvctl, the tools
+Prerequisites: the vendored storage-scale-test release, or a tree (v3.0.0+) used only by isvctl, the tools
 it needs (bash 4.4+, kubectl, flock, GNU tar and timeout; isvctl's Python 3.12+), and an existing
 Bound ReadWriteMany claim that the selected nodes can mount.
 
