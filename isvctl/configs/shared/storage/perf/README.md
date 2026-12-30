@@ -8,9 +8,10 @@ reported real write and read numbers. The benchmark is
 Kubernetes); the shared steps in `isvctl/configs/shared/storage/perf/` drive it,
 so a provider only names the claim and the nodes to use.
 
-There is no official performance bar: a provider sets its own floors (see
+The one-off sweep has no performance bar of its own: a provider sets its own floors (see
 [Floors](#floors)). A pass means the sweep ran, reported numbers and met them; with no
-floors set it only reports the measured numbers.
+floors set it only reports the measured numbers. The [acceptance run](#acceptance-run)
+checks targets you set from your performance requirements.
 
 ## Running it
 
@@ -28,7 +29,9 @@ uv run isvctl test run \
 - The overlay replaces the storage config's step list, so this run does only the
   performance sweep. Run the plain storage config separately for the functional
   checks.
-- The claim must be Bound, ReadWriteMany and Filesystem-mode, and mountable on
+- The claim must be Bound, ReadWriteMany and Filesystem-mode (`kubectl get pvc -n
+  <namespace> <claim> -o jsonpath='{.status.phase} {.spec.accessModes} {.spec.volumeMode}'`
+  prints `Bound ["ReadWriteMany"] Filesystem`), and mountable on
   every selected node. The sweep writes only under `scale-test/` inside it, as
   UID/GID 2000. Create that directory before the first run, writable by them:
   storage-scale-test does not create it, and a missing one fails submit in phase
@@ -105,7 +108,8 @@ A step that exits 0 has its JSON output validated against a schema in
 ## The cluster
 
 Every step, and storage-scale-test's own `kubectl` calls, use `KUBECONFIG`, or
-kubectl's current context when it is unset. So run `--phase teardown` with the same kubeconfig and context as the
+kubectl's current context when it is unset, so make sure `KUBECONFIG` and its current
+context point at the cluster to test. Run `--phase teardown` with the same kubeconfig and context as the
 run, and do not switch context while a run is going. To keep a whole run on one
 cluster, point `KUBECONFIG` at a file for that cluster. storage-scale-test also
 checks that each lifecycle command reaches the cluster its sweep runs on. A
@@ -115,7 +119,21 @@ cluster's `kubeconfig_path`, which the run and teardown steps then use.
 A results root belongs to one cluster. Teardown checks every sweep under it
 against the current cluster, so sweeps that ran on another cluster read as
 unreleased there, and teardown reports `released: false` on every run until they
-are moved out. Run each cluster from its own directory.
+are moved out. Run each cluster from its own directory: point `uv run` at the checkout
+and give the configs by absolute path, so `_output/` lands in that directory:
+
+```bash
+mkdir -p ~/perf-runs/my-cluster && cd ~/perf-runs/my-cluster
+uv run --project /path/to/ai-cloud-validation isvctl test run \
+    -f /path/to/ai-cloud-validation/isvctl/configs/providers/my-isv/config/storage.yaml \
+    -f /path/to/ai-cloud-validation/isvctl/configs/providers/my-isv/config/overlays/storage-perf.yaml \
+    --capability kubernetes --label performance
+```
+
+These directories still share the checkout's vendored storage-scale-test: each run
+writes its `env.sh` and holds its lock while it submits, so runs from several directories
+take turns submitting (see [Locks and unreleased sweeps](#locks-and-unreleased-sweeps)). To
+give a directory its own copy, set `STORAGE_SCALE_TEST_BASE` (see [Running it](#running-it)).
 
 ## Settings
 
@@ -126,7 +144,7 @@ variable.
 | Setting | Default | Meaning |
 |---|---|---|
 | `storage_perf_claim` | `$STORAGE_PERF_CLAIM` | Required. The existing claim to test, as `namespace/claim` |
-| `storage_perf_node_selector` | `$STORAGE_PERF_NODE_SELECTOR` | Required. Labels of the nodes that run the benchmark, e.g. `storage-test=true` |
+| `storage_perf_node_selector` | `$STORAGE_PERF_NODE_SELECTOR` | Required. Labels of the nodes that run the benchmark, e.g. `storage-test=true`. Several labels are comma-separated and a node needs all of them, as in `kubectl get nodes -l`: `pool=bench,tier=fast` |
 | `storage_perf_nodes` | `1` | Node counts to sweep (storage-scale-test `--nodes` syntax, e.g. `1,2`) |
 | `storage_perf_io_sizes` | `r4K,1M` | IO sizes; an `r` prefix means random IO. No `WRITE,READ` pairs: storage-scale-test v2.1.0 cannot collect them on Kubernetes |
 | `storage_perf_threads` | `1` | Threads per node |
@@ -220,6 +238,17 @@ that succeeded with complete results and a single IO size count. It reports them
 selection pools all its groups by MB/s. An incomplete sweep reports neither, so isvctl
 skips a step that uses them.
 
+isvctl does not print a passing step's output. To see a sweep's picks, run the evaluate
+step again on its sweep directory (see [Results](#results)) with the same targets, and read
+`selection` and `next_groups` from its output, for example the sequential multi-node
+section's (the command assumes the checkout is the working directory):
+
+```bash
+uv run python isvctl/configs/shared/storage/perf/evaluate_storage_test.py \
+    --run '{"results_dir": "_output/storage-perf/results/elbencho-<timestamp>"}' \
+    --min-write-mbps=7000 --min-read-mbps=7000 | jq '{selection, next_groups}'
+```
+
 ### Time limits
 
 The deadline (`storage_perf_wait_timeout_s`) limits only how long `run_storage_test` waits
@@ -306,8 +335,9 @@ that resolution. Collecting took under 2 min; `evaluate_storage_test` took about
 The `storage-perf-acceptance` overlay runs the sequential throughput and random IOPS
 acceptance sections one after another, each a run step and an evaluate step, against
 eight targets you set (MB/s, 10^6 bytes per second, for sequential; IOPS for random).
-There are no defaults. Put them in a targets file and pass it last. The values below are
-examples: use your own requirements.
+A requirement in GB/s is 1000 times that in MB/s: 12 GB/s is `12000`. A number given as
+`12` is read as 12 MB/s. There are no defaults. Put them in a targets file and pass it
+last. The values below are examples: use your own requirements.
 `isvctl/configs/providers/my-isv/config/overlays/storage-perf-acceptance-targets.example.yaml`
 is a commented template of the same file.
 
@@ -355,7 +385,9 @@ uv run isvctl test run \
 ```
 
 On aarch64 nodes with 64K pages, add `--set tests.settings.storage_perf_random_io_size=r64K`
-to either command (see the table below).
+to either command (see the table below). `kubectl get nodes -l <selector> -o
+custom-columns=NAME:.metadata.name,ARCH:.status.nodeInfo.architecture` shows each node's
+architecture, and `getconf PAGESIZE` on a node prints its page size (65536 for 64K pages).
 
 ### Acceptance settings
 
@@ -366,7 +398,7 @@ of them is missing or not a number above 0, and its error lists them all.
 | Setting | Default | Meaning |
 |---|---|---|
 | `storage_perf_claim` | `$STORAGE_PERF_CLAIM` | Required. The existing claim to test, as `namespace/claim` |
-| `storage_perf_node_selector` | `$STORAGE_PERF_NODE_SELECTOR` | Required. Labels of the nodes that run the benchmark |
+| `storage_perf_node_selector` | `$STORAGE_PERF_NODE_SELECTOR` | Required. Labels of the nodes that run the benchmark, comma-separated (see [Settings](#settings)) |
 | `storage_perf_multi_node_min_write_mbps` | none | Required. Sequential multi-node write target, MB/s |
 | `storage_perf_multi_node_min_read_mbps` | none | Required. Sequential multi-node read target, MB/s |
 | `storage_perf_sustained_min_write_mbps` | none | Required. Sustained write target, MB/s |
@@ -466,14 +498,29 @@ Each run writes under `_output/storage-perf/` in the directory isvctl runs from:
 - `results/filesystem-batch-<UTC timestamp>/` is a [batch](#batches) directory: one
   `groups/<id>/` per group, and the document under `reports/results.json`.
 - `results/` also holds the generated target and workload files, the progress
-  logs (`run-logs/`) and the steps' lock file (`.lock`).
+  logs (`run-logs/`, one per run step, each naming its sweep directory on its `submit`
+  or `batch` line) and the steps' lock file (`.lock`).
+
+An acceptance run makes one sweep directory per section, in the order of the
+[acceptance sections](#acceptance-run): sorted by timestamp, they are sequential
+single-node, sequential multi-node, sequential sustained (a `filesystem-batch-*`),
+random single-node and random multi-node. Only the sustained section can be missing from
+a run that got past setup (it needs the multi-node section's picks), so the four
+`elbencho-*` directories keep that order.
+
+The record of a run is `_output/junit-validation.xml`, which holds every check's
+message with the measured numbers against each target, and `_output/storage-perf/results/`,
+which holds the raw results each number came from. Keep both. A `--phase teardown` run
+rewrites `_output/junit-validation.xml` with its own results, so copy the run's file
+before a recovery teardown.
 
 In CI, keep `_output/storage-perf/results/` as an artifact even when the job
 fails, so a sweep can still be released from a copy of its sweep directory.
 
 To evaluate a sweep that the teardown step collected (the run step was interrupted), run
 the evaluate step on its sweep directory; it writes `results.json` and
-`report.txt` there, and reports the headline numbers and `results_present`:
+`report.txt` there, and reports the headline numbers and `results_present` (the command
+assumes the checkout is the working directory):
 
 ```bash
 python isvctl/configs/shared/storage/perf/evaluate_storage_test.py \
