@@ -167,6 +167,7 @@ Validates PCI bus configuration for GPU passthrough.
 |---------|---------------|
 | `pci_gpu_count` | NVIDIA GPU devices on PCI bus match expected count |
 | `pcie_link_gpu{N}` | PCIe generation and link width (current/max) |
+| `pcie_link_width` | Reported as failed when `expected_link_width` is set and the width of fewer than `expected_gpus` GPUs could be read |
 | `iommu_groups` | IOMMU group assignment for GPU devices |
 | `gpu{N}_bar_mem` | GPU BAR memory region |
 | `acs` | PCI Access Control Services status |
