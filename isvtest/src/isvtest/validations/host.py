@@ -537,7 +537,8 @@ class PciBusCheck(BaseValidation):
     Config:
         host, key_file, user: SSH connection details
         expected_gpus: Expected GPU count (optional, default: 1)
-        expected_link_width: Expected PCIe link width e.g. "x16" (optional)
+        expected_link_width: Expected PCIe link width e.g. "x16" (optional). Fails when the
+            width of fewer than expected_gpus GPUs could be read.
     """
 
     description: ClassVar[str] = "Validates PCI bus configuration for GPU devices"
@@ -597,6 +598,7 @@ class PciBusCheck(BaseValidation):
                 self.report_subtest(f"pci_dev_{i}", True, f"{bdf}: {desc}")
 
             # --- Check 2: PCIe link speed and width per GPU ---
+            links_read = 0
             exit_code, stdout, _ = run_ssh_command(
                 ssh,
                 "nvidia-smi --query-gpu=index,pci.bus_id,pcie.link.gen.current,"
@@ -607,6 +609,7 @@ class PciBusCheck(BaseValidation):
                 for line in stdout.strip().split("\n"):
                     fields = [f.strip() for f in line.split(",")]
                     if len(fields) >= 6:
+                        links_read += 1
                         idx, bus, gen_cur, gen_max, w_cur, w_max = fields[:6]
                         degraded = gen_cur != gen_max or w_cur != w_max
                         msg = f"GPU {idx}: Gen{gen_cur}/{gen_max}, x{w_cur}/{w_max}"
@@ -635,6 +638,15 @@ class PciBusCheck(BaseValidation):
                     self.report_subtest("pcie_link", True, stdout.strip()[:80])
                 else:
                     self.report_subtest("pcie_link", True, "Link info not available")
+
+            # The lspci fallback covers one device at most, so it cannot stand in for the
+            # per-GPU readings.
+            if expected_link_width and links_read < expected_gpus:
+                self.report_subtest(
+                    "pcie_link_width",
+                    False,
+                    f"Link width read for {links_read} of {expected_gpus} GPU(s), cannot verify {expected_link_width}",
+                )
 
             # --- Check 3: IOMMU groups ---
             exit_code, stdout, _ = run_ssh_command(
@@ -1720,7 +1732,8 @@ class BmInfiniBandCheck(BaseValidation):
 
     Config:
         host, key_file, user: SSH connection details
-        expected_ports (int): Expected number of active IB ports (optional)
+        expected_ports (int): Expected number of active IB ports (optional). When set, a host
+            without usable ibstat output fails instead of being skipped.
     """
 
     description: ClassVar[str] = "InfiniBand interface status via SSH"
@@ -1751,6 +1764,9 @@ class BmInfiniBandCheck(BaseValidation):
             # Check if ibstat is available
             exit_code, stdout, _ = run_ssh_command(ssh, "ibstat 2>/dev/null")
             if exit_code != 0 or not stdout.strip():
+                if expected_ports:
+                    self.set_failed(f"No ibstat output on {host}, cannot verify {expected_ports} expected port(s)")
+                    return
                 pytest.skip(f"InfiniBand not available on {host}")
 
             # Parse ibstat output for CA (Channel Adapter) and port status
