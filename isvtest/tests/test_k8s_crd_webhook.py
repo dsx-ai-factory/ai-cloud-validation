@@ -235,6 +235,7 @@ def test_label_value_is_not_numeric_and_matches_selectors(uuid_prefix: str) -> N
     commands: list[str] = []
 
     def fake_apply(_args: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        """Record applied manifests and simulate webhook rejections."""
         docs = _docs(kwargs["input"])
         applied_docs.extend(docs)
         if any(
@@ -246,6 +247,7 @@ def test_label_value_is_not_numeric_and_matches_selectors(uuid_prefix: str) -> N
         return _completed()
 
     def fake_run_command(cmd: str, *_args: Any, **_kwargs: Any) -> CommandResult:
+        """Record kubectl commands and simulate their responses."""
         commands.append(cmd)
         if " get " in cmd and " -o json" in cmd:
             return _ok(stdout=_custom_resource_json())
