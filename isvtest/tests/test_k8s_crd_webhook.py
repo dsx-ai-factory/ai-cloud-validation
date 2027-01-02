@@ -19,11 +19,13 @@ from __future__ import annotations
 
 import json
 import subprocess
+import uuid
 from base64 import b64decode
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import Any
 from unittest.mock import patch
 
+import pytest
 import yaml
 from cryptography import x509
 
@@ -213,6 +215,57 @@ def test_crd_webhook_check_passes_with_expected_manifests_and_probes() -> None:
     assert any(" wait --for=condition=Available " in cmd for cmd in commands)
     assert any(" wait --for=condition=Established " in cmd for cmd in commands)
     assert any(" delete namespace " in cmd for cmd in commands)
+
+
+def _webhook_label_values(node: Any) -> Iterator[Any]:
+    """Yield every ``isvtest-crd-webhook`` value found in Kubernetes documents."""
+    if isinstance(node, dict):
+        if "isvtest-crd-webhook" in node:
+            yield node["isvtest-crd-webhook"]
+        node = list(node.values())
+    if isinstance(node, list):
+        for child in node:
+            yield from _webhook_label_values(child)
+
+
+@pytest.mark.parametrize("uuid_prefix", ["03694263", "12e00005", "0e123456", "a1b2c3d4"])
+def test_label_value_is_not_numeric_and_matches_selectors(uuid_prefix: str) -> None:
+    """The run's label value must stay a string for kubectl and match everywhere it is used."""
+    applied_docs: list[dict[str, Any]] = []
+    commands: list[str] = []
+
+    def fake_apply(_args: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        """Record applied manifests and simulate webhook rejections."""
+        docs = _docs(kwargs["input"])
+        applied_docs.extend(docs)
+        if any(
+            (doc.get("metadata") or {}).get("labels", {}).get("webhook-e2e-test") == "webhook-disallow" for doc in docs
+        ):
+            return _completed(returncode=1, stderr="the crd contains unwanted label")
+        if any((doc.get("data") or {}).get("webhook-e2e-test") == "webhook-disallow" for doc in docs):
+            return _completed(returncode=1, stderr="the custom resource contains unwanted data")
+        return _completed()
+
+    def fake_run_command(cmd: str, *_args: Any, **_kwargs: Any) -> CommandResult:
+        """Record kubectl commands and simulate their responses."""
+        commands.append(cmd)
+        if " get " in cmd and " -o json" in cmd:
+            return _ok(stdout=_custom_resource_json())
+        return _ok()
+
+    fixed_uuid = uuid.UUID(uuid_prefix + "0" * 24)
+    with patch("isvtest.validations.k8s_crd_webhook.uuid.uuid4", return_value=fixed_uuid):
+        check = _run_check(apply_func=fake_apply, run_command=fake_run_command)
+
+    assert check.passed
+    label_values = set(_webhook_label_values(applied_docs))
+    assert len(label_values) == 1
+    label_value = label_values.pop()
+    # PyYAML reads its own unquoted output back as str, so a type check proves nothing.
+    with pytest.raises(ValueError):
+        float(label_value)
+    assert label_value.endswith(uuid_prefix)
+    assert any(" label namespace " in cmd and f" isvtest-crd-webhook={label_value} " in cmd for cmd in commands)
 
 
 def test_fails_when_crd_rejection_is_not_enforced() -> None:

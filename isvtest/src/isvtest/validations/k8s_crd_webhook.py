@@ -67,7 +67,7 @@ class _CertBundle:
 class _RuntimeNames:
     """Names generated for one ephemeral CRD webhook validation run."""
 
-    suffix: str
+    label_value: str
     namespace: str
     secret: str
     service: str
@@ -168,7 +168,7 @@ class K8sCrdWebhookCheck(BaseValidation):
             self.set_failed(f"Failed to create namespace {self._names.namespace}: {command_detail(result)}")
             return False
 
-        label = shlex.quote(f"{_LABEL_KEY}={self._names.suffix}")
+        label = shlex.quote(f"{_LABEL_KEY}={self._names.label_value}")
         label_result = self.run_command(f"{self._kubectl_base} label namespace {namespace} {label} --overwrite")
         if label_result.exit_code != 0:
             self.set_failed(f"Failed to label namespace {self._names.namespace}: {command_detail(label_result)}")
@@ -328,7 +328,7 @@ class K8sCrdWebhookCheck(BaseValidation):
             "metadata": {
                 "name": name,
                 "namespace": self._names.namespace,
-                "labels": {_LABEL_KEY: self._names.suffix},
+                "labels": {_LABEL_KEY: self._names.label_value},
             },
             "data": data,
         }
@@ -359,7 +359,7 @@ class K8sCrdWebhookCheck(BaseValidation):
         metadata = _metadata(doc)
         metadata["name"] = self._names.secret
         metadata["namespace"] = self._names.namespace
-        metadata.setdefault("labels", {})[_LABEL_KEY] = self._names.suffix
+        metadata.setdefault("labels", {})[_LABEL_KEY] = self._names.label_value
         doc["data"] = {"tls.crt": self._certs.tls_crt, "tls.key": self._certs.tls_key}
         return doc
 
@@ -368,7 +368,7 @@ class K8sCrdWebhookCheck(BaseValidation):
         metadata = _metadata(doc)
         metadata["name"] = self._names.service
         metadata["namespace"] = self._names.namespace
-        metadata.setdefault("labels", {})[_LABEL_KEY] = self._names.suffix
+        metadata.setdefault("labels", {})[_LABEL_KEY] = self._names.label_value
         doc["spec"]["selector"] = {"app": self._names.deployment}
         doc["spec"]["ports"][0]["port"] = _SERVICE_PORT
         doc["spec"]["ports"][0]["targetPort"] = "https"
@@ -379,10 +379,10 @@ class K8sCrdWebhookCheck(BaseValidation):
         metadata = _metadata(doc)
         metadata["name"] = self._names.deployment
         metadata["namespace"] = self._names.namespace
-        metadata.setdefault("labels", {})[_LABEL_KEY] = self._names.suffix
+        metadata.setdefault("labels", {})[_LABEL_KEY] = self._names.label_value
         selector_labels = {"app": self._names.deployment}
         doc["spec"]["selector"]["matchLabels"] = selector_labels
-        doc["spec"]["template"]["metadata"]["labels"] = {**selector_labels, _LABEL_KEY: self._names.suffix}
+        doc["spec"]["template"]["metadata"]["labels"] = {**selector_labels, _LABEL_KEY: self._names.label_value}
         container = doc["spec"]["template"]["spec"]["containers"][0]
         container["image"] = self._image
         container["args"] = [
@@ -401,7 +401,7 @@ class K8sCrdWebhookCheck(BaseValidation):
         crd_name = self._names.deny_crd_name if disallowed else self._names.crd_name
         metadata["name"] = crd_name
         labels = metadata.setdefault("labels", {})
-        labels[_LABEL_KEY] = self._names.suffix
+        labels[_LABEL_KEY] = self._names.label_value
         if disallowed:
             labels["webhook-e2e-test"] = "webhook-disallow"
         else:
@@ -423,9 +423,9 @@ class K8sCrdWebhookCheck(BaseValidation):
             service["name"] = self._names.service
             service["port"] = _SERVICE_PORT
             if "objectSelector" in webhook:
-                webhook["objectSelector"]["matchLabels"] = {_LABEL_KEY: self._names.suffix}
+                webhook["objectSelector"]["matchLabels"] = {_LABEL_KEY: self._names.label_value}
             if "namespaceSelector" in webhook:
-                webhook["namespaceSelector"]["matchLabels"] = {_LABEL_KEY: self._names.suffix}
+                webhook["namespaceSelector"]["matchLabels"] = {_LABEL_KEY: self._names.label_value}
         return doc
 
     def _mutate_custom_resource_webhook_doc(self, doc: dict[str, Any], name: str) -> dict[str, Any]:
@@ -519,7 +519,8 @@ def _make_names(namespace_prefix: str) -> _RuntimeNames:
     group = f"crd-webhook-{suffix}.isvtest.nvidia.com"
     deny_group = f"crd-webhook-deny-{suffix}.isvtest.nvidia.com"
     return _RuntimeNames(
-        suffix=suffix,
+        # The prefix stops kubectl reading hex such as 03694263 or 12e00005 as a number.
+        label_value=f"run-{suffix}",
         namespace=namespace,
         secret="crd-webhook-certs",
         service="crd-webhook",
